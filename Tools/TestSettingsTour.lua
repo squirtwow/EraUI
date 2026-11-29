@@ -18,7 +18,7 @@ local S = M.S
 do
  local E, f = Session("ROGUE")
  local keys = E.SettingsTour.NewsKeys(f)
- equal(E.SettingsTour.Release() .. " " .. #keys, "1.8.9 0", "1.8.9: a fix only, no new options, so no Show me what's new")
+ equal(E.SettingsTour.Release() .. " " .. #keys, "1.8.11 0", "1.8.11: a fix only, no new options, so no Show me what's new")
  equal(table.concat(E.SettingsTour.NewsKeys(f, "1.8.8"), ","), "darkBagAddonSlots,chatArrowKeys", "1.8.8: Show me what's new leads to Bag Addon Windows and Arrow Keys in Chat, in page order")
  equal(table.concat(E.SettingsTour.NewsKeys(f, "1.8.7"), ","), "plainNameStrip", "1.8.7: Show me what's new leads to Plain Target Name Strip")
  equal(#E.SettingsTour.NewsKeys(f, "1.8.6"), 0, "1.8.6: no new options, so no Show me what's new")

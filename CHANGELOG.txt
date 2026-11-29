@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.11
+
+### Fixed
+- Inspect: every slot shows its tooltip on the first hover.
+
 ## 1.8.10
 
 ### Added

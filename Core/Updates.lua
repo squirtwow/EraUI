@@ -6,6 +6,14 @@ local _, EraUI = ...
 
 local UPDATES = {
     {
+        version = "1.8.11",
+        sections = {
+            { "Fixed", {
+                "Inspect: every slot shows its tooltip on the first hover.",
+            } },
+        },
+    },
+    {
         version = "1.8.10",
         sections = {
             { "Added", {

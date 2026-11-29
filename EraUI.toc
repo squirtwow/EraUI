@@ -2,7 +2,7 @@
 ## Title: EraUI
 ## Notes: Classic interface for WoW Forever, with EraUI quality-of-life options.
 ## Author: Squirt
-## Version: 1.8.10
+## Version: 1.8.11
 ## SavedVariables: EraUIDB, EraUIClassicDB
 ## SavedVariablesPerCharacter: EraUIClassicCharDB
 ## IconTexture: Interface\AddOns\EraUI\Media\EraUIIcon.tga
@@ -219,6 +219,7 @@ Modules\TrinketSets.lua
 Modules\TrinketSetList.lua
 Modules\TrinketKeys.lua
 Modules\TrinketAlerts.lua
+Modules\InspectItems.lua
 Modules\MinimapTools.lua
 Modules\MinimapZoom.lua
 Modules\QuestSparkles.lua
