@@ -209,6 +209,18 @@ for _, owner in ipairs({ details.BorderFrame, details.BackFrame }) do
     for _, piece in ipairs({ owner:GetRegions() }) do Equal(game.State(piece).alpha, 0, "their border art faded") end
 end
 for _, key in ipairs({ "Top", "Bottom", "Background" }) do Equal(game.State(rewards[key]).alpha, 0, "the rewards' " .. key) end
+-- The rewards sit over the foot of the text, so they get parchment of their
+-- own in place of the faded background (else "Rewards" shows over the words).
+local container = details.RewardsFrameContainer
+local rewardsPaper = Look.OwnPiece(container, "questRewardsParchment")
+True(rewardsPaper ~= nil, "parchment behind the rewards")
+local rp = game.State(rewardsPaper)
+True(rp.file:find("QuestBG") ~= nil, "the same parchment")
+Equal(rp.layer .. rp.sublevel, "BACKGROUND-2", "behind the rewards' words")
+Equal(rp.points.TOPLEFT[2], container, "filling the rewards")
+True(rewardsPaper:IsShown(), "shown")
+True(rp.coords[3] >= 4 / 512 and rp.coords[4] <= 336 / 512 and rp.coords[3] < rp.coords[4], "cut from inside the page's parchment")
+True(Look.OwnPiece(container, "questRewardsEdge") ~= nil, "a faint line over the rewards")
 for _, words2 in ipairs({ game.detailTitle, game.detailBody, game.detailDeep, rewards.Label }) do
     Colour(game.State(words2).textColour, 0.18, 0.12, 0.06, "the details' words in brown ink")
 end
@@ -232,6 +244,7 @@ Equal(details:GetNumPoints(), 1, "the details back on one anchor")
 Equal(text:GetNumPoints(), 1, "so is the text area")
 False(floor:IsShown(), "the floor put away")
 False(paper:IsShown(), "the parchment put away")
+False(rewardsPaper:IsShown(), "the rewards' parchment too")
 True(ns.needsReload, "a reload asked for the rest")
 local measured = #game.rewardHeights
 game.Flush()

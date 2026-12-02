@@ -835,6 +835,9 @@ function Mock.New(options)
     local rewardButton = New("Button", nil, info)
     game.detailButtonText = New("FontString", nil, rewardButton, "ARTWORK")
     local container = New("Frame", nil, details)
+    -- As the game ships it: over the foot of the text, 23 up, 124 high (its least).
+    container:SetSize(307, 124)
+    container:SetPoint("BOTTOMLEFT", details, "BOTTOMLEFT", 0, 23)
     rawset(details, "RewardsFrameContainer", container)
     local rewards = New("Frame", nil, container)
     st[rewards].width, st[rewards].height = 307, 160

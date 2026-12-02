@@ -120,6 +120,46 @@ local function Ink(frame)
     end
 end
 
+-- The game lays its rewards over the foot of the text (taller as you scroll
+-- down) and lets the text run under them, hidden by the rewards' own
+-- background. That's faded for the 1.x look, so EraUI's parchment goes
+-- behind the rewards instead, cut from the same spot of the page as the
+-- parchment behind it so the two meet without a seam (2 Dec 2026: Squirt saw
+-- "Rewards" over the quest text until he scrolled).
+local PAPER_U, PAPER_V = { 8 / 512, 300 / 512 }, { 4 / 512, 336 / 512 }
+
+local function CutRewardsPaper()
+    local paper, details = MP.rewardsPaper, Details()
+    local container = details and details.RewardsFrameContainer
+    if not (paper and container) then return end
+    local tall, high = Look.Number(details:GetHeight()), Look.Number(container:GetHeight())
+    local foot, bottom = Look.Number(details:GetBottom()), Look.Number(container:GetBottom())
+    if not (tall and high and tall > 0) then return end
+    local up = (foot and bottom) and (bottom - foot) or 23
+    local top, low = tall - up - high, tall - up
+    local span = PAPER_V[2] - PAPER_V[1]
+    local v1 = PAPER_V[1] + span * math.max(0, top) / tall
+    local v2 = PAPER_V[1] + span * math.min(tall, low) / tall
+    Look.Crop(paper, PAPER_U[1], PAPER_U[2], v1, v2)
+end
+
+local function RewardsPaper(details)
+    local container = details.RewardsFrameContainer
+    if MP.rewardsPaper or type(container) ~= "table" then return end
+    local paper = Look.OwnTexture(container, "questRewardsParchment", "BACKGROUND", -2)
+    Look.Art(paper, "questParchment")
+    Look.Fill(paper, container)
+    MP.rewardsPaper = paper
+    local edge = Look.OwnTexture(container, "questRewardsEdge", "BORDER", 0)
+    edge:SetColorTexture(INK[1], INK[2], INK[3], 0.35)
+    edge:ClearAllPoints()
+    edge:SetPoint("TOPLEFT", container, "TOPLEFT", 8, 0)
+    edge:SetPoint("TOPRIGHT", container, "TOPRIGHT", -8, 0)
+    edge:SetHeight(1)
+    MP.rewardsEdge = edge
+    Look.HookScript(container, "OnSizeChanged", function() Look.Try(CutRewardsPaper) end, "questMapPane")
+end
+
 local function DressDetails()
     if not MP.active then return end
     Stretch()
@@ -141,6 +181,10 @@ local function DressDetails()
     end
     Ink(Look.Path(details, "ScrollFrame", "Contents"))
     Ink(rewards)
+    RewardsPaper(details)
+    Look.Shown(MP.rewardsPaper, true)
+    Look.Shown(MP.rewardsEdge, true)
+    CutRewardsPaper()
 end
 
 ---------------------------------------------------------------------------
@@ -329,6 +373,8 @@ local function PaneOff()
     MP.worn = false
     Look.Shown(MP.floor, false)
     Look.Shown(MP.paper, false)
+    Look.Shown(MP.rewardsPaper, false)
+    Look.Shown(MP.rewardsEdge, false)
     local details = Details()
     if details then
         GiveBack(details)
