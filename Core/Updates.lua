@@ -6,6 +6,19 @@ local _, EraUI = ...
 
 local UPDATES = {
     {
+        version = "1.8.12",
+        sections = {
+            { "Added", {
+                "Context Menus (Windows & Tooltips): dark right-click menus and dropdown lists, in Dark Mode.",
+            } },
+            { "Fixed", {
+                "The training guide lists Beast Training for hunters.",
+                "The junk summary at a vendor no longer repeats, and says nothing when you have no junk.",
+                "On the map's quest details, Rewards no longer sits over the quest text.",
+            } },
+        },
+    },
+    {
         version = "1.8.11",
         sections = {
             { "Fixed", {

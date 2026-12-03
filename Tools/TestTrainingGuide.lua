@@ -273,6 +273,11 @@ do
  knownIDs[7328]=true;rows=M:Collect()
  equal(Find(7328),nil,"rank 1 learned from the quest");equal(Find(10322).ready,true,"then rank 2 is ready")
  equal(Find(10324).ready,true,"and rank 3 with it")
+ -- Beast Training comes from Training the Beast, like Feed Pet (Squirt, 30 Nov).
+ local listed=false
+ for _,row in ipairs(E.TrainingData.classes.HUNTER)do if row[1]==5149 then listed=row[2]==10 end end
+ equal(listed,true,"Beast Training is in the hunter list at level 10")
+ equal(E.ClassQuests[5149]and E.ClassQuests[5149].NightElf.name,"Training the Beast","Beast Training: from Training the Beast")
  E.ClassQuests=nil
  level=old;knownIDs={};items={};options={};UnitClass=function()return "Hunter","HUNTER"end
 end

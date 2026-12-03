@@ -96,6 +96,9 @@ const newRank='A new rank with BaseLevel 0 and no Classic reference; its SpellLe
 // ability lists (Trainer, 6 Nov 2026) agree; a player was told by the
 // trainer list that Poised is trained at 18.
 const newSpell='A new Forever spell with BaseLevel 0 and no Classic reference; its SpellLevel, Wowhead Forever\'s tooltip and warcraft.wiki.gg\'s Forever ability list (Trainer) give this level';
+// (Beast Training 5149 is not made here: its skill line, 261, isn't a class
+// skill. Its row and its levelAudit record are by hand, 2-3 Dec 2026: put
+// them back after a regeneration.)
 const levelsById=new Map([[1299445,[40,newRank]],[1299446,[50,newRank]],[1299447,[60,newRank]],
  [1328825,[18,newSpell]],[1328829,[32,newSpell]],[1329283,[24,newSpell]],[1329549,[44,newSpell]]]);
 // Shank's two ranks have no rank text in the client (build 70790), so the

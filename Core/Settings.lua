@@ -27,6 +27,8 @@ local DEPENDS = {
     darkBagAddonSlots="darkBagButtons",
     darkAuraBorders="darkMode", darkAuraShadows="darkAuraBorders", darkMenuBar="darkMode",
     darkWindows="darkMode", blackPages="darkWindows", darkDebuffLines="darkAuraBorders",
+    -- On Windows & Tooltips, its parent on Appearance: greyed there, never indented.
+    contextMenus="darkMode",
     -- On Appearance > Style, its parent on Casting: greyed there, never indented.
     roundedCastBars="castBars",
     -- Thick Frames the same with Unit Frames (Frames & Nameplates); its two
@@ -522,7 +524,7 @@ local settingHelp = {
     autoSummon = "Accepts a summon after one second, outside combat. Hold Shift to skip.",
     autoResurrect = "Accepts a resurrection outside combat. Hold Shift to skip.",
     releasePvP = "Releases your spirit one second after you die, in battlegrounds only. Hold Shift to skip.",
-    contextMenus = "Classic borders and buttons for right-click menus.",
+    contextMenus = "In Dark Mode, right-click menus and dropdown lists in near black with the tooltips' grey border. Follows the Darkness slider. The rows stay the game's.",
     tooltipIDs = "Item, spell and NPC ID numbers on tooltips, where the game gives them. They show from your next hover.",
     spellbookCombatDrag = "Lets you drag spells from the spellbook to your bars in a fight, with the game's own spell buttons.",
     floatingComboPoints = "Your combo points as orbs below your character. Hover them and right-click the + to move or resize; left-click it to lock.",
@@ -1494,7 +1496,8 @@ local function BuildToggleRows(frame)
     local addons = MakeCheck(frame, "Plain AddOn List", "plainAddonList", nil, "The AddOn list as one plain list, no category headings.", false)
     addons.searchText = addons.searchText .. " addon addons add-on add-ons list plain flat category categories heading headings"
         .. " grouped nested old"
-    MakeCheck(frame, "Context Menus", "contextMenus", nil, "Not implemented yet.", true)
+    local menus = MakeCheck(frame, "Context Menus", "contextMenus", nil, "Dark right-click menus, in Dark Mode.", false)
+    menus.searchText = menus.searchText .. " right click right-click rightclick menu menus dropdown list dark mode"
     MakeCheck(frame, "Tooltips", "tooltipSkin", nil, "Dark tooltips with grey borders, item comparisons included.", false)
     MakeCheck(frame, "Tooltip IDs", "tooltipIDs", nil, "Item, spell and NPC IDs when exposed by this client. Re-hover to update.", false)
     -- Screen & Cursor.

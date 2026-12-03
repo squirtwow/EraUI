@@ -278,6 +278,7 @@ E.TrainingData={build="1.60.1.70790",notTaught={1038,19977,19978,19979,25890,258
   {1515,10,0,0,nil,"Tame Beast",""},
   {2641,10,0,0,nil,"Dismiss Pet",""},
   {6991,10,0,0,nil,"Feed Pet",""},
+  {5149,10,0,0,nil,"Beast Training",""},
   {13165,10,0,0,400,"Aspect of the Hawk","Rank 1"},
   {13549,10,1978,0,400,"Serpent Sting","Rank 2"},
   {19883,10,0,0,400,"Track Humanoids",""},

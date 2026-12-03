@@ -1889,6 +1889,16 @@
       "source": "corroborated-classic-ability"
     },
     {
+      "id": 5149,
+      "name": "Beast Training",
+      "classMask": 4,
+      "baseLevel": 0,
+      "spellLevel": 10,
+      "level": 10,
+      "source": "forever-level-by-id",
+      "evidence": "Taught by the quest Training the Beast (seen in game 30 Nov 2026), not a trainer; its SpellLevel and Wowhead Forever give 10. Added by hand: its skill line 261 is outside the generator's class skills"
+    },
+    {
       "id": 2120,
       "name": "Flamestrike",
       "classMask": 128,

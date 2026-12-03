@@ -1466,10 +1466,15 @@ do
  f.presetChoices[1]:Click(); Flush()
  equal(card.unavailable == true and card.tickMark:IsShown() == false and table.concat(card.tagIds, ","), "SOON", "a preset click keeps a Coming soon row on SOON")
  f:SetSetupMode(false); Flush()
- -- Context Menus is Coming soon too, last on Windows & Tooltips (after
- -- Plain AddOn List, 2026-11-07).
+ -- Context Menus, last on Windows & Tooltips (after Plain AddOn List,
+ -- 2026-11-07): coming soon until 2026-12-03, needs Dark Mode now.
  Open(f, "windows")
- equal(f.checks.contextMenus.unavailable == true and M.Keys(f)[9], "contextMenus", "Context Menus SOON, last of the windows")
+ equal(f.checks.contextMenus.unavailable == false and M.Keys(f)[9], "contextMenus", "Context Menus no longer coming soon, last of the windows")
+ E.settings.darkMode = nil; f:RefreshDependencies()
+ equal(f.checks.contextMenus.dependencyDisabled, true, "Context Menus greyed out without Dark Mode")
+ E.settings.darkMode = true; f:RefreshDependencies()
+ equal(f.checks.contextMenus.dependencyDisabled, false, "Context Menus available with Dark Mode")
+ E.settings.darkMode = nil; f:RefreshDependencies()
 end
 
 -- The mage's secure conjure buttons over the class tab.
@@ -3013,7 +3018,7 @@ do
   cursorRingSize = "Default: 48.", cursorTrailLength = "Default: 0.25s.", cursorCastColour = "Default: white.",
   damageFont = "Needs a log out to apply. A /reload won't do it.  Default: Pepsi.", damageTextScale = "Default: 1.00x.",
   appearanceChoice = "Needs /reload to apply.  Default: Classic.", presets = "", rewardProfile = "", moreFECM = "", moreFEC = "", moreFECP = "",
-  hideKeybindText = "Default: Off.", darkModeDarkness = "Default: 58.", contextMenus = "Coming soon: not finished yet.  Default: Off.",
+  hideKeybindText = "Default: Off.", darkModeDarkness = "Default: 58.", contextMenus = "Switch on Dark Mode first (Appearance > Style). Needs /reload to apply.  Default: Off.",
  }
  for key, want in pairs(expect) do
   local _, _, extras = M.Hover(f, f.checks[key])
@@ -3335,7 +3340,7 @@ do
   end
  end
  equal(newCount, 33, "updated from 1.5.5: the thirty-three options of 1.6.0, 1.7.0, 1.7.1, 1.7.3, 1.8.0, 1.8.2, 1.8.3, 1.8.4, 1.8.7 and 1.8.8 say just added")
- equal(looked == worded and looked > newCount, true, "every row with words checked (" .. looked .. ": the thirty-one just added and the coming soon ones, none experimental)")
+ equal(looked == worded and looked == newCount, true, "every row with words checked (" .. looked .. ": the just added ones; nothing is coming soon or experimental)")
  -- Clean Minimap's Style row: its name and "just added" stop short of its
  -- Hover and Drawer buttons (the glyph widths, never under the game's), as
  -- they show to an account that updated.
@@ -3349,7 +3354,7 @@ do
  Updated(nil, nil)
  E.settings.darkMode, E.settings.darkAuraBorders, E.settings.darkWindows = nil, nil, nil
  E.settings.cleanMinimap = nil
- equal(table.concat(f.checks.contextMenus.tagIds, ","), "SOON", "Context Menus says coming soon")
+ equal(table.concat(f.checks.contextMenus.tagIds, ","), "", "Context Menus no longer says coming soon")
  -- A fresh install ("" from), or a version other than the one running
  -- (the account's next update decides again), says nothing.
  for _, case in ipairs({{"", "9.9.9"}, {"1.5.5", "1.7.0"}, {"1.5.5", ""}, {"1.5.5", nil}, {"dev", "9.9.9"}, {"9.9.9", "9.9.9"}}) do
@@ -3364,8 +3369,8 @@ do
  -- Search results carry the same words, after the option's name. (Dark Bag
  -- Buttons' Bag Addon Windows comes first: it's on Dark Mode too and says
  -- windows.)
- equal(table.concat(M.Results(f, "dark windows"), ","), "darkBagAddonSlots,darkWindows,tooltipSkin",
-  "dark windows finds Bag Addon Windows, Dark Windows (and Tooltip Skin, on Windows & Tooltips)")
+ equal(table.concat(M.Results(f, "dark windows"), ","), "darkBagAddonSlots,darkWindows,contextMenus,tooltipSkin",
+  "dark windows finds Bag Addon Windows, Dark Windows (and Context Menus and Tooltip Skin, on Windows & Tooltips)")
  local result = f.visibleRows[2]
  equal(result.target.settingKey .. " " .. table.concat(result.tagIds, ","), "darkWindows NEW", "a result shows its option's words")
  TagLook(result, "the Dark Windows result")

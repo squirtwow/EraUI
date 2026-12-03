@@ -43,6 +43,13 @@ function Module:JunkSummary()
             end
         end
     end
+    -- Nothing to sell says nothing, and the same total again within a
+    -- minute (opening and closing a vendor) isn't repeated (Squirt, 2 Dec
+    -- 2026: "Junk in bags: 0 items" over and over).
+    if count==0 and not unknown then return end
+    local now=GetTime()
+    if self.junkSaid and self.junkSaid.count==count and self.junkSaid.value==value and now-self.junkSaid.at<60 then return end
+    self.junkSaid={count=count,value=value,at=now}
     EraUI:Print("Junk in bags: "..count.." items, "..GetMoneyString(value)..(unknown and " (some item prices are not loaded yet)." or "."))
 end
 

@@ -60,7 +60,7 @@ local taming={
 Q[1515]=taming -- Tame Beast
 Q[883]=taming -- Call Pet
 Q[2641]=taming -- Dismiss Pet
--- Feed Pet and Revive Pet come next, from the same hunter.
+-- Feed Pet, Revive Pet and Beast Training come next, from the same hunter.
 local training={
  Human={name="Training the Beast",npc="Josephine Carson",spot="Goldshire",where="Elwynn Forest"},
  Dwarf={name="Training the Beast",npc="Grif Wildheart",spot="Kharanos",where="Dun Morogh"},
@@ -72,6 +72,7 @@ local training={
 }
 Q[6991]=training -- Feed Pet
 Q[982]=training -- Revive Pet
+Q[5149]=training -- Beast Training (Squirt had it after handing this in, 30 Nov)
 
 -- Shaman -----------------------------------------------------------------------
 
