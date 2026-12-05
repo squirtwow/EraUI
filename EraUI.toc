@@ -2,7 +2,7 @@
 ## Title: EraUI
 ## Notes: Classic interface for WoW Forever, with EraUI quality-of-life options.
 ## Author: Squirt
-## Version: 1.8.12
+## Version: 1.8.13
 ## SavedVariables: EraUIDB, EraUIClassicDB
 ## SavedVariablesPerCharacter: EraUIClassicCharDB
 ## IconTexture: Interface\AddOns\EraUI\Media\EraUIIcon.tga
@@ -199,6 +199,7 @@ Modules\HunterFeed.lua
 Modules\MageSupplies.lua
 Modules\RoguePoisons.lua
 Modules\MerchantTools.lua
+Modules\AmmoRestock.lua
 Modules\BagItemLevels.lua
 Modules\CharacterItemLevels.lua
 Modules\HealerMana.lua

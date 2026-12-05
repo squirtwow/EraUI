@@ -6,6 +6,14 @@ local _, EraUI = ...
 
 local UPDATES = {
     {
+        version = "1.8.13",
+        sections = {
+            { "Added", {
+                "Ammo Restock (Bags & Vendors > Vendors): at an ammo vendor, a panel tops your arrows or shot up to your amount.",
+            } },
+        },
+    },
+    {
         version = "1.8.12",
         sections = {
             { "Added", {

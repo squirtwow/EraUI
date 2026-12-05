@@ -84,7 +84,7 @@ local EXPECTED = {
     {"OTHER", {"statTrackerSpeed", "statTrackerDurability"}}}}}},
   {"bags", "Bags & Vendors", "Bags, loot and merchants.", {
    {"bagsloot", "Bags & Loot", {{"BAGS", {"bagsBank", "bagSpace", "bagItemLevels", "bagArrowArmourColour", "bagBigCounts", "lootWindow", "fastAutoLoot", "discardCheapestJunk", "openClams"}}}},
-   {"vendors", "Vendors", {{"VENDORS", {"merchantSkin", "autoSellJunk", "autoRepair", "vendorPrice", "junkValueSummary", "durabilityWarning"}}}}}},
+   {"vendors", "Vendors", {{"VENDORS", {"merchantSkin", "autoSellJunk", "autoRepair", "ammoRestock", "ammoRestockTarget", "ammoRestockAuto", "vendorPrice", "junkValueSummary", "durabilityWarning"}}}}}},
  }},
  {group = "SOCIAL", tabs = {
   {"chat", "Chat & Names", "Chat, names and EraUI's own messages.", {
@@ -2360,7 +2360,8 @@ do
  E.settings.bagItemLevels = true
  E.settings.healerMana = true
  E.settings.trinketBar = true
- local ONE_OF = {abilityTrailSeconds = true, abilityTrailBorderColour = true}
+ -- Also Ammo Restock's two folded rows: on its page's list, hidden while it's off.
+local ONE_OF = {abilityTrailSeconds = true, abilityTrailBorderColour = true, ammoRestockTarget = true, ammoRestockAuto = true}
  equal(#f.groupHeadings, 4, "four groups")
  local icons, abouts, index = {}, {}, 0
  for g, group in ipairs(EXPECTED) do
@@ -3614,6 +3615,7 @@ do
  E.settings.actionRings = true
  E.settings.healerMana = true
  E.settings.trinketBar = true
+ E.settings.ammoRestock = true
  local sliders = 0
  for key, row in pairs(f.checks) do
   if row.rowKind == "slider" then
@@ -3632,9 +3634,9 @@ do
    sliders = sliders + 1
   end
  end
- equal(sliders, 22, "every slider row measured (Darkness, damage text size, seven cursor sliders, the drawer's icons per row, the Stat Tracker's Panel Size"
+ equal(sliders, 23, "every slider row measured (Darkness, damage text size, seven cursor sliders, the drawer's icons per row, the Stat Tracker's Panel Size"
   .. " and Stats per Line, Square Minimap's Square Size, Ability Trail's Speed, Travel Distance and Show For, Action Rings' Ring Size, Healer Mana's"
-  .. " Bar Width, Size and Low Mana Colour, the Trinket Bar's Icon Size and Icons per Row; its lines' sliders in their own block)")
+  .. " Bar Width, Size and Low Mana Colour, the Trinket Bar's Icon Size and Icons per Row, Ammo Restock's Ammo to Carry; its lines' sliders in their own block)")
  E.settings.cursorRing, E.settings.cursorCastRing, E.settings.cursorTrail = nil, nil, nil
  E.settings.cleanMinimap, E.settings.cleanMinimapStyle = nil, nil
  E.settings.statTracker = nil

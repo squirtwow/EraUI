@@ -152,7 +152,7 @@ local TABS = {
             {id = "bagsloot", name = "Bags & Loot", sections = {S("Bags", {"bagsBank", "bagSpace", "bagItemLevels", "bagArrowArmourColour", "bagBigCounts",
                 "lootWindow", "fastAutoLoot", "discardCheapestJunk", "openClams"})}},
             {id = "vendors", name = "Vendors", sections = {S("Vendors", {"merchantSkin", "autoSellJunk", "autoRepair",
-                "vendorPrice", "junkValueSummary", "durabilityWarning"})}},
+                "ammoRestock", "ammoRestockTarget", "ammoRestockAuto", "vendorPrice", "junkValueSummary", "durabilityWarning"})}},
         }},
     chat = {name = "Chat & Names", icon = "Interface\\Icons\\INV_Letter_15",
         about = "Chat, names and EraUI's own messages.", sections = {

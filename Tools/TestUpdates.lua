@@ -192,8 +192,10 @@ E.version="1.8.11"
 check(E.ReleaseVersion()=="1.8.11" and E.PreviousRelease()=="1.8.10","1.8.11: its own notes, and 1.8.10 before it")
 E.version="1.8.12"
 check(E.ReleaseVersion()=="1.8.12" and E.PreviousRelease()=="1.8.11","1.8.12: its own notes, and 1.8.11 before it")
+E.version="1.8.13"
+check(E.ReleaseVersion()=="1.8.13" and E.PreviousRelease()=="1.8.12","1.8.13: its own notes, and 1.8.12 before it")
 E.version="1.9.0"
-check(E.ReleaseVersion()=="1.8.12" and E.PreviousRelease()=="1.8.12","a version newer than every note: the newest notes, and they're the release before")
+check(E.ReleaseVersion()=="1.8.13" and E.PreviousRelease()=="1.8.13","a version newer than every note: the newest notes, and they're the release before")
 E.version="1.5.5"
 check(E.ReleaseVersion()=="1.5.5" and E.PreviousRelease()=="1.5.4","an older release: its own, and the one under it")
 E.version="dev"

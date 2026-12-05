@@ -101,6 +101,8 @@ local FOLDS = {
     cursorTrailClassColour="cursorTrail", cursorTrailSize="cursorTrail", cursorTrailOpacity="cursorTrail",
     cursorTrailLength="cursorTrail", cursorTrailColour="cursorTrail",
     cleanMinimapStyle="cleanMinimap", minimapDrawerColumns="cleanMinimap",
+    -- Ammo to Carry and Buy When the Vendor Opens, under Ammo Restock.
+    ammoRestockTarget="ammoRestock", ammoRestockAuto="ammoRestock",
     castBarCustomColour="castBarColour", statTrackerNameCustomColour="statTrackerNameColour",
     abilityTrailBorderColour="abilityTrailBorder",
     -- Show Their Level, under Class-coloured Friends.
@@ -512,6 +514,9 @@ local settingHelp = {
     advancedCastLatency = "A red zone at the end of the bar, as long as your world latency. It shows whenever the cast's length can be read.",
     advancedCastBatch = "With Create All or a number of crafts, the bar shows which one you're on, like 4 / 133, and the time left for them all.",
     fastAutoLoot = "Takes all the loot at once, without the loot window. Not in combat; hold Shift to skip.",
+    ammoRestock = "At a vendor that sells your bow's arrows or your gun's shot, a panel beside the merchant buys what you need to get back up to your amount.",
+    ammoRestockTarget = "How much ammo you want to carry. All your arrows (or all your shot) count, whatever kind they are.",
+    ammoRestockAuto = "Buys your ammo as soon as you open the vendor, without the click.",
     junkValueSummary = "When you open a merchant, says in chat how many grey items you carry and what they sell for.",
     durabilityWarning = "Warns you once when any gear you wear drops to 20% durability or less. Repairing resets it.",
     linkToggle = "Clicking an item or spell link in chat a second time closes its tooltip.",
@@ -1096,6 +1101,11 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
             return
         end
         if key == "durabilityWarning" and EraUI.modules.ExtraQoL then EraUI.modules.ExtraQoL:CheckDurability() end
+        -- Ammo Restock: its panel shows or hides at once at an open vendor.
+        if key == "ammoRestock" or key == "ammoRestockAuto" then
+            if EraUI.modules.AmmoRestock then EraUI.modules.AmmoRestock:Refresh() end
+            EraUI:Status(label .. (value and " enabled." or " disabled.")); return
+        end
         if key == "chatArrowKeys" then
             if EraUI.modules.ExtraQoL then EraUI.modules.ExtraQoL:ApplyChatArrows() end
             EraUI:Status(label .. (value and " enabled." or " disabled.")); return
@@ -1460,6 +1470,19 @@ local function BuildToggleRows(frame)
     MakeCheck(frame, "Merchant", "merchantSkin", nil, "Classic merchant and buyback windows.", false)
     MakeCheck(frame, "Auto-sell Junk", "autoSellJunk", nil, "Sell grey items at merchants.", false)
     MakeCheck(frame, "Auto-repair", "autoRepair", nil, "Repair using your own gold.", false)
+    -- Ammo Restock, its amount and its auto-buy tick folded under it.
+    local ammo = MakeCheck(frame, "Ammo Restock", "ammoRestock", nil, "Tops your arrows or shot up at a vendor.", false)
+    ammo.searchText = ammo.searchText .. " ammo ammunition arrow arrows bullet bullets shot quiver restock buy vendor hunter"
+    local carry = Rows.Slider(frame, "ammoRestockTarget", "Ammo to Carry", {low = 200, high = 4000, step = 100,
+        read = function() return tonumber(EraUI:GetSavedSetting("ammoRestockTarget")) or 1000 end,
+        save = function(value)
+            EraUI:SetSetting("ammoRestockTarget", value)
+            if EraUI.modules.AmmoRestock then EraUI.modules.AmmoRestock:Refresh() end
+        end})
+    carry.searchText = "ammo ammunition arrow arrows bullet bullets shot amount carry restock"
+    carry.summary = "All your arrows or shot together."
+    local auto = MakeCheck(frame, "Buy When the Vendor Opens", "ammoRestockAuto", nil, "No click needed.", false)
+    auto.searchText = auto.searchText .. " ammo arrows bullets shot auto automatic restock vendor"
     MakeCheck(frame, "Vendor Prices", "vendorPrice", nil, "Add missing item selling prices.", false)
     MakeCheck(frame, "Junk Value Summary", "junkValueSummary", nil, "Report grey-item vendor value when opening a merchant, before sales.", false)
     MakeCheck(frame, "Low Durability Warning", "durabilityWarning", nil, "Warn once when equipped gear falls to 20% or less; resets after repair.", false)
