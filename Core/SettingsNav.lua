@@ -91,7 +91,12 @@ local TABS = {
         about = "Unit frames, portraits and nameplates.", subs = {
             {id = "unit", name = "Unit Frames", sections = {S("Unit frames", {"unitFrames", "matchFocusSize",
                 "disableAggroHighlight", "portraitDebuffs", "classIconPortraitMine", "classIconPortraitOthers", "hideRestInCities"})}},
-            {id = "plates", name = "Nameplates", sections = {S("Nameplates", {"friendlyNameplates", "enemyNameplates"})}},
+            -- Debuff Sizes on Nameplates under Enemy Nameplates; Everyone's
+            -- Debuffs and its three size sliders (the preview under the last)
+            -- shown only while it's ticked, its lists box then under Friendly
+            -- Nameplates in the left column (Core/SettingsPlateDebuffs.lua).
+            {id = "plates", name = "Nameplates", sections = {S("Nameplates", {"friendlyNameplates", "enemyNameplates",
+                "plateDebuffGroups", "plateDebuffAnyone", "plateDebuffLarge", "plateDebuffMedium", "plateDebuffSmall"})}},
         }},
     map = {name = "Map & Minimap", icon = "Interface\\Icons\\INV_Misc_Map_01",
         about = "The minimap and the world map.", sections = {

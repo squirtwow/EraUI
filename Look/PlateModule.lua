@@ -205,6 +205,14 @@ local function FullOff()
     if tonumber(kept) and type(ns.SetCVar) == "function" then Look.Try(ns.SetCVar, SIMPLE, kept) end
 end
 
+-- Debuff Sizes on Nameplates, Everyone's Debuffs, a size or a list changed
+-- in /era: the plates follow at once (Look/PlateDebuffs.lua). False when
+-- some of it waits for the fight to end. Handed over, nothing is done.
+function ns.RefreshPlateDebuffs()
+    if ns.PlatesHandedOver() or not P.Debuffs then return true end
+    return P.Debuffs.Refresh()
+end
+
 ns.RegisterModule("namePlates", { apply = PlatesOn, restore = PlatesOff })
 ns.RegisterModule("classColorPlates", { apply = ColoursOn, restore = ColoursOff })
 ns.RegisterModule("fullPlates", { apply = FullOn, restore = FullOff })

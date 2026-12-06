@@ -23,7 +23,12 @@ local layouts = {
     -- The mini-games window's place and the account's best scores (Modules/MiniGames.lua),
     -- and their levels, coins and unlocks (Modules/MiniGameProgress.lua; the newer stamp wins).
     miniGamePosition=true, miniGameBest=true, miniGameProgress=true,
+    -- Debuff Sizes on Nameplates' Large and Medium lists, once changed
+    -- (Look/PlateDebuffList.lua): kept as DebuffList cleans them.
+    plateDebuffLargeList=true, plateDebuffMediumList=true,
 }
+-- Tables kept only as a cleaner leaves them, so nothing odd in one can stop a backup.
+local cleaned = {}
 local reminderTypes = {
     reminderGroup="boolean", reminderCombat="boolean", reminderSize="number", reminderClickable="boolean", reminderMana="boolean", reminderRage="boolean",
     reminderCombatClick="boolean", reminderPoisonClick="boolean",
@@ -145,6 +150,30 @@ local function Sets(value)
     return out
 end
 P.Sets = Sets
+
+-- A Debuff Sizes on Nameplates list for the backup: up to 60 entries, each
+-- a name (64 letters at most) and up to 40 whole-number spell IDs, in order.
+-- An entry without both is left out; an empty list stays empty (you took
+-- every name off it).
+local function DebuffList(value)
+    if type(value) ~= "table" then return nil end
+    local out = {}
+    for _, entry in ipairs(value) do
+        if #out >= 60 then break end
+        local name = type(entry) == "table" and Short(entry.name)
+        if name and name ~= "" and type(entry.ids) == "table" then
+            local ids = {}
+            for _, id in ipairs(entry.ids) do
+                if #ids >= 40 then break end
+                if Finite(id) and id > 0 and id % 1 == 0 then ids[#ids + 1] = id end
+            end
+            if #ids > 0 then out[#out + 1] = {name = name, ids = ids} end
+        end
+    end
+    return out
+end
+P.DebuffList = DebuffList
+cleaned.plateDebuffLargeList, cleaned.plateDebuffMediumList = DebuffList, DebuffList
 
 -- A character's class tools for the backup, without the Training Guide's
 -- trainer quotes: a cache the next trainer visit fills again, and by far the
@@ -277,7 +306,11 @@ end
 local function Snapshot(db)
     local out = {}
     for key, value in pairs(db or {}) do
-        if type(value) == SettingType(key) then out[key] = value end
+        if type(value) == SettingType(key) then
+            local clean = cleaned[key]
+            if clean then value = clean(value) end
+            out[key] = value
+        end
     end
     return out
 end

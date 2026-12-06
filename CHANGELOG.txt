@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.14
+
+### Added
+- Debuff Sizes on Nameplates (Frames & Nameplates): crowd control big, key debuffs medium, the rest small, each size and list your own.
+
 ## 1.8.13
 
 ### Added

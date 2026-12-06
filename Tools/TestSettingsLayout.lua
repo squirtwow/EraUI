@@ -46,7 +46,11 @@ local EXPECTED = {
   {"frames", "Frames & Nameplates", "Unit frames, portraits and nameplates.", {
    {"unit", "Unit Frames", {{"UNIT FRAMES", {"unitFrames", "matchFocusSize", "disableAggroHighlight", "portraitDebuffs",
     "classIconPortraitMine", "classIconPortraitOthers", "hideRestInCities"}}}},
-   {"plates", "Nameplates", {{"NAMEPLATES", {"friendlyNameplates", "enemyNameplates"}}}}}},
+   -- Debuff Sizes on Nameplates under Enemy Nameplates; Everyone's Debuffs
+   -- and its three sizes (the preview box under the last) shown only while
+   -- it's ticked; its lists box under Friendly Nameplates (its own block below).
+   {"plates", "Nameplates", {{"NAMEPLATES", {"friendlyNameplates", "enemyNameplates", "plateDebuffGroups", "plateDebuffAnyone",
+    "plateDebuffLarge", "plateDebuffMedium", "plateDebuffSmall"}}}}}},
   {"map", "Map & Minimap", "The minimap and the world map.", {
    {"main", nil, {{"MINIMAP", {"minimap", "squareMinimap", "squareMinimapScale", "cleanMinimap", "cleanMinimapStyle", "minimapDrawerColumns",
     "coordinates", "rememberMinimapZoom"}},
@@ -232,6 +236,11 @@ local PARENT = {
  -- Its Square Size slider shows only with it, laid out under Minimap at its
  -- indent (GROUPS; checked in its own block below).
  squareMinimap = "minimap", squareMinimapScale = "minimap",
+ -- Debuff Sizes on Nameplates works on Enemy Nameplates' look: under it,
+ -- greyed while it's off. Everyone's Debuffs and its sizes the same way as
+ -- Square Size (own block below).
+ plateDebuffGroups = "enemyNameplates", plateDebuffAnyone = "enemyNameplates", plateDebuffLarge = "enemyNameplates",
+ plateDebuffMedium = "enemyNameplates", plateDebuffSmall = "enemyNameplates",
  -- Show Their Level, folded under Class-coloured Friends (its own block below).
  classColourFriendsLevel = "classColourFriends",
  -- Arrow Colour by Armour, folded under Bag Item Levels (its own block below).
@@ -2360,6 +2369,8 @@ do
  E.settings.bagItemLevels = true
  E.settings.healerMana = true
  E.settings.trinketBar = true
+ -- Debuff Sizes on Nameplates on: its tick, sizes, preview and lists show.
+ E.settings.plateDebuffGroups = true
  -- Also Ammo Restock's two folded rows: on its page's list, hidden while it's off.
 local ONE_OF = {abilityTrailSeconds = true, abilityTrailBorderColour = true, ammoRestockTarget = true, ammoRestockAuto = true}
  equal(#f.groupHeadings, 4, "four groups")
@@ -2419,6 +2430,8 @@ local ONE_OF = {abilityTrailSeconds = true, abilityTrailBorderColour = true, amm
      -- Casting's Ability Trail page (its own sub-tab, every row of it
      -- always on show), and Chat & Names with Thank for Buffs' or Name in
      -- Chat's rows open (one row past the window since Arrow Keys in Chat).
+     -- Nameplates fits with Debuff Sizes on Nameplates open: its lists sit
+     -- in the left column beside its sizes and preview (Squirt, 7 Dec 2026).
      local long = id == "character" or (id == "casting" and sub[1] == "trail") or id == "chat"
      equal(f.settingsContent:GetHeight() <= f.settingsScroll:GetHeight() + .01 and not f.settingsScrollHint:IsShown(), not long,
       id .. " > " .. sub[1] .. (long and " scrolls, its long options open" or " fits without scrolling"))
@@ -2431,6 +2444,7 @@ local ONE_OF = {abilityTrailSeconds = true, abilityTrailBorderColour = true, amm
  E.settings.cursorRing, E.settings.cursorCastRing, E.settings.cursorTrail = nil, nil, nil
  E.settings.statTracker, E.settings.statTrackerNameColour = nil, nil
  E.settings.squareMinimap = nil
+ E.settings.plateDebuffGroups = nil
  E.settings.abilityTrail, E.settings.abilityTrailScroll = nil, nil
  E.settings.thankBuffs = nil
  E.settings.nameInChat = nil
@@ -3616,6 +3630,7 @@ do
  E.settings.healerMana = true
  E.settings.trinketBar = true
  E.settings.ammoRestock = true
+ E.settings.plateDebuffGroups = true
  local sliders = 0
  for key, row in pairs(f.checks) do
   if row.rowKind == "slider" then
@@ -3634,9 +3649,10 @@ do
    sliders = sliders + 1
   end
  end
- equal(sliders, 23, "every slider row measured (Darkness, damage text size, seven cursor sliders, the drawer's icons per row, the Stat Tracker's Panel Size"
+ equal(sliders, 26, "every slider row measured (Darkness, damage text size, seven cursor sliders, the drawer's icons per row, the Stat Tracker's Panel Size"
   .. " and Stats per Line, Square Minimap's Square Size, Ability Trail's Speed, Travel Distance and Show For, Action Rings' Ring Size, Healer Mana's"
-  .. " Bar Width, Size and Low Mana Colour, the Trinket Bar's Icon Size and Icons per Row, Ammo Restock's Ammo to Carry; its lines' sliders in their own block)")
+  .. " Bar Width, Size and Low Mana Colour, the Trinket Bar's Icon Size and Icons per Row, Ammo Restock's Ammo to Carry, Debuff Sizes on Nameplates'"
+  .. " Large, Medium and Small Size; its lines' sliders in their own block)")
  E.settings.cursorRing, E.settings.cursorCastRing, E.settings.cursorTrail = nil, nil, nil
  E.settings.cleanMinimap, E.settings.cleanMinimapStyle = nil, nil
  E.settings.statTracker = nil
@@ -3645,6 +3661,7 @@ do
  E.settings.actionRings = nil
  E.settings.healerMana = nil
  E.settings.trinketBar = nil
+ E.settings.plateDebuffGroups = nil
  Open(f, "quests")
  equal(f.checks.rewardProfile.text:GetText():find("^Reward Profile: ") ~= nil, true, "the reward profile row in Title Case")
 end
@@ -4064,6 +4081,328 @@ do
  end
  f:SetSetupMode(false); Flush()
  E.settings.minimap, E.settings.squareMinimap, E.settings.squareMinimapScale = true, nil, nil
+end
+
+-- Debuff Sizes on Nameplates (Frames & Nameplates > Nameplates): a tick
+-- under Enemy Nameplates, greyed while that's off, handed over with it to
+-- Forever Enhanced Nameplates; off by default, live (no reload), with its
+-- own chat line. While it's ticked: Everyone's Debuffs and Large, Medium and
+-- Small Size (14 to 60 px; 34, 26 and 20) at its indent, the preview under
+-- Small Size (an enemy plate of EraUI's own in the 1.x look, its debuffs in
+-- rows over the name as the plates lay them out, two icons a size,
+-- following the sliders), and in the left column under Friendly Nameplates
+-- the Large and Medium lists' box (add by name or ID, x, Reset), so the page
+-- fits without scrolling (Squirt, 7 Dec 2026). Bigger CC Icons, which it
+-- replaced, is gone. Search words, footer words.
+do
+ local E, f = Session("ROGUE")
+ local era = _G.EraUI; local real = {}; assert(loadfile("Core/Init.lua"))("EraUI", real); _G.EraUI = era
+ local KEYS = {"plateDebuffGroups", "plateDebuffAnyone", "plateDebuffLarge", "plateDebuffMedium", "plateDebuffSmall"}
+ local d = real.settingDefaults
+ equal(tostring(d.plateDebuffGroups) .. " " .. tostring(d.plateDebuffAnyone) .. " " .. tostring(d.plateDebuffLarge) .. " " .. tostring(d.plateDebuffMedium)
+  .. " " .. tostring(d.plateDebuffSmall), "false false 34 26 20", "off, Everyone's Debuffs off, 34 / 26 / 20 px by default (Core/Init.lua)")
+ local reload = false
+ for _, key in ipairs(KEYS) do if real.reloadSettings[key] then reload = true end end
+ equal(reload, false, "all apply without a reload")
+ equal(f.checks.plateBigCC == nil and f.checks.plateBigCCScale == nil and d.plateBigCC == nil, true, "Bigger CC Icons is gone")
+ for key in pairs(real.reloadSettings) do E.reloadSettings[key] = true end
+ for _, key in ipairs(KEYS) do E.settingDefaults[key] = d[key] end
+ E.settings.enemyNameplates = true
+ f:RefreshDependencies()
+ Open(f, "frames", "plates")
+ local tick, anyone, friendly = f.checks.plateDebuffGroups, f.checks.plateDebuffAnyone, f.checks.friendlyNameplates
+ equal(f.checks.plateDebuffLists, nil, "no lists row of its own: the box hangs under Friendly Nameplates")
+ local large, medium, small = f.checks.plateDebuffLarge, f.checks.plateDebuffMedium, f.checks.plateDebuffSmall
+ local preview = small.inlinePanel
+ local rows = E.PlateDebuffRows
+ equal(Keys(f), "friendlyNameplates,enemyNameplates,plateDebuffGroups", "off: Debuff Sizes on Nameplates under Enemy Nameplates, the rest hidden")
+ equal(tick.text:GetText() .. " / " .. tick.rowKind .. " / " .. tostring(tick:GetChecked()) .. " / " .. tostring(tick.depth) .. " / "
+  .. tostring(tick.dependencyDisabled), "Debuff Sizes on Nameplates / tick / false / 1 / false", "a tick row under Enemy Nameplates, off, not greyed")
+ equal(table.concat(tick.tagIds, ","), "", "no words after its name (not in What's New's list until it's released)")
+ equal(preview ~= nil and preview:IsShown(), false, "no preview while it's off")
+ equal(rows.box == nil or not rows.box:IsShown(), true, "no list box while it's off")
+ local _, help, extras = M.Hover(f, tick)
+ equal(help, "Debuff Sizes on Nameplates  Debuffs on enemy nameplates in three sizes: crowd control big, key debuffs medium, the rest small."
+  .. " Your own lists are on the left.", "its words")
+ equal(M.LinesIn(help, 570, 12) <= 2 and not Has(help, EM), true, "two footer lines at most, no em dash")
+ equal(extras, "Default: Off.", "no reload line, off by default")
+ M.NoOverlaps(f, "Nameplates, Debuff Sizes off"); M.Fits(f, "Nameplates, Debuff Sizes off")
+ -- Live, with its own chat line; its rows open at once.
+ local calls, status, answer = 0, nil, true
+ local realClassic, realStatus = E.Classic, E.Status
+ E.Classic = setmetatable({RefreshPlateDebuffs = function() calls = calls + 1; return answer end}, {__index = realClassic})
+ E.Status = function(_, m) status = m end
+ tick:Click(); Flush()
+ equal(tostring(E.settings.plateDebuffGroups) .. " " .. calls .. " " .. status, "true 1 Debuff Sizes on Nameplates enabled.", "a click switches it on, live")
+ equal(Keys(f), "friendlyNameplates,enemyNameplates,plateDebuffGroups,plateDebuffAnyone,plateDebuffLarge,plateDebuffMedium,plateDebuffSmall",
+  "its rows open right under it")
+ for _, row in ipairs({anyone, large, medium, small}) do
+  equal(row.depth == 1 and math.abs(row:GetLeft() - tick:GetLeft()) < .01, true, row.settingKey .. " at its indent")
+ end
+ equal(large.rowKind .. " " .. large.labelText .. " " .. large.info.low .. "-" .. large.info.high .. " " .. large.info.step .. " " .. tostring(large.wide),
+  "slider Large Size 14-60 1 nil", "half-line sliders, 14 to 60 px")
+ equal(large.text:GetText() .. " / " .. medium.text:GetText() .. " / " .. small.text:GetText(), "Large Size: 34 px / Medium Size: 26 px / Small Size: 20 px",
+  "at 34, 26 and 20")
+ for _, case in ipairs({{large, "Default: 34 px."}, {medium, "Default: 26 px."}, {small, "Default: 20 px."}, {anyone, "Default: Off."}}) do
+  local _, rowHelp, rowExtras = M.Hover(f, case[1])
+  equal(rowExtras, case[2], case[1].settingKey .. " says its default")
+  equal(M.LinesIn(rowHelp, 570, 12) <= 2 and not Has(rowHelp, EM), true, case[1].settingKey .. ": two footer lines at most, no em dash")
+ end
+ local _, anyHelp = M.Hover(f, anyone)
+ equal(anyHelp, "Everyone's Debuffs  Medium and Small show everyone's debuffs, not only yours. Large always shows anyone's crowd control.",
+  "Everyone's Debuffs says Large always shows anyone's")
+ -- Everyone's Debuffs: live, its own line; in a fight it says when.
+ calls = 0
+ anyone:Click(); Flush()
+ equal(tostring(E.settings.plateDebuffAnyone) .. " " .. calls .. " " .. status, "true 1 Debuff Sizes on Nameplates: Everyone's Debuffs enabled.",
+  "Everyone's Debuffs: live")
+ answer = false
+ anyone:Click(); Flush()
+ equal(tostring(E.settings.plateDebuffAnyone) .. " " .. status,
+  "false Debuff Sizes on Nameplates: Everyone's Debuffs disabled. The plates change when this fight ends.", "in a fight: says the plates wait")
+ answer = true
+ -- The preview: under Small Size, an enemy plate as it will look.
+ equal(preview:IsShown() and preview:GetParent() == f.settingsContent, true, "the preview shows under Small Size, in the page")
+ equal(N(preview:GetTop() - (small:GetBottom() - 6)) .. " " .. N(preview:GetLeft() - small:GetLeft()) .. " " .. N(preview:GetWidth() - small:GetWidth()),
+  "0 0 0", "6 under the slider, its width")
+ local prows, plate, name = preview.rows, preview.plate, preview.name
+ local icons = {prows[1].icons[1], prows[2].icons[1], prows[3].icons[1]}
+ equal(N(plate:GetWidth()) .. "x" .. N(plate:GetHeight()) .. " " .. N(preview.health:GetWidth()) .. "x" .. N(preview.health:GetHeight()) .. " "
+  .. N(preview.health:GetLeft() - plate:GetLeft()), "128x16 102x8 5", "the plate 128 x 16 round a 102 x 8 bar 5 in, as Look/PlateDress.lua draws it")
+ equal(preview.border.texture, "Interface\\AddOns\\EraUI\\Media\\Classic\\Nameplate-Border",
+  "the 1.x border art with its level slot (no Look here: the bundled file itself)")
+ equal(N(preview.border:GetWidth()) .. "x" .. N(preview.border:GetHeight()), "128x16", "the border over the whole plate")
+ equal(preview.level:GetText(), "32", "a level in the slot")
+ equal(N(name:GetBottom() - plate:GetTop()) .. " " .. name:GetText(), "2 Defias Pillager", "the name 2 over the plate")
+ local order = {}
+ for _, row in ipairs(prows) do
+  local names = {}
+  for _, icon in ipairs(row.icons) do names[#names + 1] = icon.file:match("([^\\]+)$") end
+  order[#order + 1] = row.which .. ":" .. table.concat(names, "+")
+ end
+ equal(table.concat(order, " "), "large:Spell_Shadow_MindSteal+Ability_Rogue_KidneyShot medium:Ability_Warrior_SavageBlow+Ability_ShockWave"
+  .. " small:Ability_Gouge+Ability_Rogue_Garrote", "Blind and Kidney Shot large, Mortal Strike and Hamstring medium, Rend and Garrote small")
+ equal(prows[1].icons[2].art.texture, "Interface\\Icons\\Ability_Rogue_KidneyShot", "no spell icons here: their own files")
+ equal(N(icons[1]:GetWidth()) .. " " .. N(prows[1].icons[2]:GetWidth()) .. " " .. N(icons[2]:GetWidth()) .. " " .. N(icons[3]:GetHeight()), "34 34 26 20",
+  "each row at its size")
+ -- As Look/PlateDebuffs.lua lines them up: Large beside the plate, 4 past
+ -- its border (the level slot), centred on it, growing right; Medium then
+ -- Small side by side on one line from 4 over the name at the plate's left,
+ -- bottoms lined up, 2 apart.
+ local l1, l2, m1, m2, s1, s2 = prows[1].icons[1], prows[1].icons[2], prows[2].icons[1], prows[2].icons[2], prows[3].icons[1], prows[3].icons[2]
+ local function Mid(r) local _, y = r:GetCenter(); return y end
+ equal(N(l1:GetLeft() - plate:GetRight()) .. " " .. N(Mid(l1) - Mid(plate)) .. " " .. N(l2:GetLeft() - l1:GetRight()) .. " " .. N(l2:GetBottom() - l1:GetBottom()),
+  "4 0 2 0", "Large beside the plate: 4 past its border, centred on it, the next 2 to the right")
+ equal(N(m1:GetBottom() - name:GetTop()) .. " " .. N(m1:GetLeft() - plate:GetLeft()) .. " " .. N(m2:GetLeft() - m1:GetRight()) .. " "
+  .. N(s1:GetLeft() - m2:GetRight()) .. " " .. N(s2:GetLeft() - s1:GetRight()) .. " " .. N(s1:GetBottom() - m1:GetBottom()) .. " " .. N(s2:GetBottom() - m1:GetBottom()),
+  "4 0 2 2 2 0 0", "Medium then Small on one line, 4 over the name at the plate's left, 2 apart, bottoms lined up")
+ equal(s2:GetRight() <= plate:GetLeft() + 128 + .01, true, "the line fits over the plate's width")
+ local function Inside()
+  for _, row in ipairs(prows) do
+   for _, icon in ipairs(row.icons) do
+    if not (icon:GetTop() <= preview:GetTop() + .01 and icon:GetBottom() >= preview:GetBottom() - .01 and icon:GetRight() <= preview:GetRight() + .01) then return false end
+   end
+  end
+  return plate:GetBottom() >= preview:GetBottom()
+ end
+ equal(Inside(), true, "every icon inside the box")
+ equal(icons[1].label, nil, "no name written beside each icon")
+ M.NoOverlaps(f, "Nameplates with Debuff Sizes"); M.Fits(f, "Nameplates with Debuff Sizes")
+ M.SubOptionsFollow(f, "Nameplates with Debuff Sizes", ParentOf(E))
+ -- Each move saves, refreshes the plates and the preview follows; the box grows to fit.
+ calls = 0
+ large.slider:SetValue(60)
+ equal(E.settings.plateDebuffLarge .. " " .. large.text:GetText() .. " " .. calls .. " " .. N(icons[1]:GetWidth()), "60 Large Size: 60 px 1 60",
+  "a move saves, refreshes the plates, the preview's icon follows")
+ equal(N(Mid(l1) - Mid(plate)) .. " " .. tostring(Inside()), "0 true", "Large at 60: still centred on the plate, the box grew to hold it")
+ medium.slider:SetValue(60); small.slider:SetValue(60); Flush()
+ equal(N(icons[2]:GetWidth()) .. " " .. N(icons[3]:GetWidth()) .. " " .. tostring(Inside()), "60 60 true",
+  "all at 60: the box grew, every icon still inside")
+ equal(N(m2:GetLeft() - m1:GetRight()) .. " " .. N(s1:GetLeft() - plate:GetLeft()) .. " " .. N(s1:GetBottom() - m1:GetTop()) .. " " .. N(s2:GetLeft() - s1:GetRight()),
+  "2 0 2 2", "too wide for the plate: Small wraps to a line of its own above, 2 up, as the game's layout wraps")
+ M.NoOverlaps(f, "Nameplates, the biggest preview"); M.Fits(f, "Nameplates, the biggest preview")
+ small.slider:SetValue(2)
+ equal(E.settings.plateDebuffSmall .. " " .. N(icons[3]:GetWidth()), "14 14", "never less than 14")
+ -- A saved value it can't read: its default; beyond its ends: the nearest.
+ for _, case in ipairs({{"big", "34"}, {0 / 0, "34"}, {400, "60"}, {-5, "14"}}) do
+  E.settings.plateDebuffLarge = case[1]
+  large:SetChecked()
+  equal(large.text:GetText() .. " " .. N(icons[1]:GetWidth()), "Large Size: " .. case[2] .. " px " .. case[2], "saved " .. tostring(case[1]) .. ": shows " .. case[2])
+ end
+ -- In a fight a move says once that the plates wait.
+ answer, status = false, nil
+ medium.slider:SetValue(30)
+ equal(status, "Debuff Sizes on Nameplates: the plates change when this fight ends.", "a size moved in a fight: said")
+ status = nil
+ medium.slider:SetValue(31)
+ equal(status, nil, "said once a drag")
+ answer = true
+ for _, key in ipairs({"plateDebuffLarge", "plateDebuffMedium", "plateDebuffSmall"}) do E.settings[key] = nil end
+ for _, row in ipairs({large, medium, small}) do row:SetChecked() end
+ Flush()
+ -- Enemy Nameplates off: greyed; a move puts a slider back.
+ E.settings.enemyNameplates = false
+ f:RefreshDependencies()
+ local _, _, grey = M.Hover(f, tick)
+ equal(tostring(tick.dependencyDisabled) .. " / " .. grey, "true / Switch on Enemy Nameplates first.  Default: Off.", "Enemy Nameplates off: greyed, named")
+ calls = 0
+ large.slider:SetValue(50)
+ equal(tostring(E.settings.plateDebuffLarge) .. " " .. large.slider:GetValue() .. " " .. calls, "nil 34 0", "greyed: a move saves nothing, the slider goes back")
+ E.settings.enemyNameplates = true
+ f:RefreshDependencies()
+ -- The list box: in the left column under Friendly Nameplates (that row's
+ -- inline box), Large over Medium, beside the sizes and preview.
+ local box = rows.box
+ equal(box.hint:GetText(), "Type a name or spell ID. Every other debuff is Small.", "the box says how to add, until something is done")
+ equal(box ~= nil and box:IsShown() and box:GetParent() == f.settingsContent and friendly.inlinePanel == box, true,
+  "the list box shows under Friendly Nameplates, in the page")
+ equal(N(box:GetTop() - (friendly:GetBottom() - 6)) .. " " .. N(box:GetLeft() - friendly:GetLeft()) .. " " .. N(box:GetWidth()), "0 0 352",
+  "6 under it, the left column's width")
+ equal(box:GetRight() <= f.checks.enemyNameplates:GetLeft() and box:GetTop() > preview:GetBottom() and box:GetBottom() < tick:GetTop(), true,
+  "beside Enemy Nameplates' column, level with its sizes and preview")
+ equal(f.settingsContent:GetHeight() <= f.settingsScroll:GetHeight() + .01 and not f.settingsScrollHint:IsShown(), true,
+  "the whole option fits without scrolling at the default size")
+ local colL, colM = box.columns[1], box.columns[2]
+ local function Names(column)
+  local out = {}
+  for _, cell in ipairs(column.cells) do if cell:IsShown() then out[#out + 1] = cell.text:GetText() end end
+  return table.concat(out, ",")
+ end
+ local LARGE = "Blind,Sap,Gouge,Kidney Shot,Cheap Shot,Fear,Psychic Scream,Intimidating Shout,Howl of Terror,Polymorph,Hammer of Justice,"
+  .. "Death Coil,Seduction,Spell Lock,Intimidation,Hibernate,Freezing Trap,Scatter Shot,Wyvern Sting"
+ equal(Names(colL), LARGE, "the Large list EraUI comes with (pets' crowd control too)")
+ equal(Names(colM), "Mortal Strike,Wound Poison,Aimed Shot,Hamstring,Crippling Poison,Frost Nova,Entangling Roots,Counterspell,Kick,Silence",
+  "the Medium list EraUI comes with")
+ equal(colL.title:GetText() .. " / " .. colM.title:GetText(), "Large / Medium", "each list named")
+ local function Inside(label)
+  for _, column in ipairs(box.columns) do
+   equal(column:GetLeft() >= box:GetLeft() - .01 and column:GetRight() <= box:GetRight() + .01, true, label .. ": " .. column.which .. " column inside the box")
+   for _, cell in ipairs(column.cells) do
+    if cell:IsShown() then
+     equal(cell:GetLeft() >= column:GetLeft() - .01 and cell:GetRight() <= column:GetRight() + .01 and cell:GetBottom() >= box:GetBottom() - .01, true,
+      label .. ": " .. cell.text:GetText() .. " inside its column and the box")
+    end
+   end
+   equal(column.reset:GetRight() <= column:GetRight() + .01 and column.reset:GetLeft() >= column.add:GetRight() - .01
+    and column.add:GetLeft() >= column.edit:GetRight() - .01 and column.edit:GetLeft() >= column.title:GetLeft() + column.title:GetStringWidth() - .01, true,
+    label .. ": " .. column.which .. " name, box, Add and Reset on one line, none over another")
+  end
+  equal(colL:GetBottom() >= colM:GetTop() - .01, true, label .. ": Large over Medium")
+  equal(colM:GetBottom() >= box:GetBottom() + 16 - .01, true, label .. ": the names clear of the line at the bottom")
+ end
+ Inside("the lists")
+ M.NoOverlaps(f, "Nameplates with the lists"); M.Fits(f, "Nameplates with the lists")
+ -- Add by name (Enter or Add), by ID; never twice; unknown said.
+ local realSpell = C_Spell
+ C_Spell = {GetSpellInfo = function(what)
+  if what == "Rend" or what == 772 then return {name = "Rend", spellID = 772} end
+  if what == 2094 then return {name = "Blind", spellID = 2094} end
+  return nil
+ end}
+ calls = 0
+ colL.edit:SetText("Rend"); colL.add:Click(); Flush()
+ equal(box.hint:GetText() .. " / " .. colL.edit:GetText() .. " / " .. calls, "Added Rend to Large. /  / 1", "Add: added, the box emptied, the plates told")
+ equal(Names(colL), LARGE .. ",Rend", "Rend last on Large")
+ equal(#E.settings.plateDebuffLargeList .. " " .. E.settings.plateDebuffLargeList[20].name, "20 Rend", "the whole list saved once changed")
+ colL.edit:SetText("772"); colL.edit:Fire("OnEnterPressed"); Flush()
+ equal(box.hint:GetText() .. " / " .. colL.edit:GetText(), "Rend is already on the Large list. / 772", "Enter adds too; never twice")
+ colL.edit:SetText("")
+ colM.edit:SetText("Nope"); colM.add:Click(); Flush()
+ equal(box.hint:GetText(), "No spell called Nope found. Try its spell ID.", "an unknown name: said, nothing added")
+ equal(Names(colM):find("Nope", 1, true), nil, "nothing added")
+ Inside("one more on Large")
+ -- Suggestions as you type: the debuffs whose names fit, icon, name and who puts it on, best first.
+ local drop = colM.drop
+ equal(drop ~= nil and drop:IsShown(), false, "no suggestions until you type")
+ colM.edit:SetText("ham"); colM.edit:Fire("OnTextChanged", true); Flush()
+ local function Offered(column)
+  local out = {}
+  for _, row in ipairs(column.drop.rows) do if row:IsShown() and row.entry then out[#out + 1] = row.name:GetText() .. "=" .. row.who:GetText() end end
+  return table.concat(out, ",")
+ end
+ equal(drop:IsShown() and Offered(colM), "Hammer of Justice=Paladin,Hamstring=Warrior,Improved Hamstring=Warrior",
+  "typing ham: names starting with it first, then holding it, with who puts each on")
+ equal(drop.rows[1].icon.texture, "Interface\\Icons\\INV_Misc_QuestionMark", "each row its spell's icon (no spell icons here: the question mark)")
+ equal(drop:GetParent() == f and drop:GetTop() <= colM.edit:GetBottom() and math.abs(drop:GetLeft() - colM.edit:GetLeft()) < .01, true,
+  "under the box, on the window (never cut off by the page)")
+ equal(colM.lit, 1, "the best one lit")
+ colM.edit:Fire("OnArrowPressed", "DOWN"); colM.edit:Fire("OnArrowPressed", "DOWN")
+ equal(colM.lit, 3, "Down moves the light")
+ colM.edit:Fire("OnArrowPressed", "UP")
+ equal(colM.lit, 2, "Up moves it back")
+ colM.edit:Fire("OnEnterPressed"); Flush()
+ equal(box.hint:GetText() .. " / " .. tostring(drop:IsShown()) .. " / " .. colM.edit:GetText(), "Hamstring is already on the Medium list. / false / ham",
+  "Enter takes the lit one (already there: said, the words kept); the list closes")
+ colM.edit:SetText("spell l"); colM.edit:Fire("OnTextChanged", true); Flush()
+ equal(Offered(colM), "Spell Lock=Warlock pet", "pets' spells too: Spell Lock, a warlock pet's")
+ colM.edit:SetText("seduc"); colM.edit:Fire("OnTextChanged", true); Flush()
+ drop.rows[1]:Click(); Flush()
+ equal(box.hint:GetText() .. " / " .. tostring(drop:IsShown()) .. " / " .. colM.edit:GetText(), "Moved Seduction from Large to Medium. / false / ",
+  "a click on a suggestion adds it (moved from the other list), the box emptied")
+ equal(Names(colM):find("Seduction", 1, true) ~= nil and Names(colL):find("Seduction", 1, true) == nil, true, "now on Medium, off Large")
+ colL.edit:SetText("blin"); colL.edit:Fire("OnTextChanged", true); Flush()
+ equal(colL.drop:IsShown(), true, "Large's box suggests too")
+ colL.edit:Fire("OnEscapePressed"); Flush()
+ equal(tostring(colL.drop:IsShown()) .. " / " .. colL.edit:GetText() .. " / " .. tostring(colL.edit:HasFocus()), "false /  / false",
+  "Escape closes it, empties the box and lets go of the keyboard")
+ colL.edit:SetText("zzzz"); colL.edit:Fire("OnTextChanged", true); Flush()
+ equal(colL.drop:IsShown(), false, "nothing fits: nothing shown")
+ colL.edit:SetText("blin"); colL.edit:Fire("OnTextChanged", true); colL.edit:SetFocus(); Flush()
+ colL.edit:ClearFocus(); Flush()
+ equal(colL.drop:IsShown(), false, "clicking away from the box closes it")
+ colL.edit:SetText("blin"); colL.edit:Fire("OnTextChanged", true); Flush()
+ colL.drop:Fire("OnEvent", "GLOBAL_MOUSE_DOWN"); Flush()
+ equal(tostring(colL.drop:IsShown()) .. " " .. tostring(colL.edit:HasFocus()), "false false", "a click anywhere else closes it too")
+ colL.edit:SetText("")
+ colM.reset:Click(); colL.reset:Click(); Flush()
+ -- x takes one off; in a fight it says the plates wait.
+ colL.cells[1].remove:Click(); Flush()
+ equal(box.hint:GetText() .. " / " .. Names(colL):sub(1, 3), "Took Blind off Large. / Sap", "x: Blind off")
+ answer = false
+ colL.cells[1].remove:Click(); Flush()
+ equal(box.hint:GetText(), "Took Sap off Large. The plates change when this fight ends.", "in a fight: said")
+ answer = true
+ -- Reset: the list EraUI comes with.
+ colL.reset:Click(); Flush()
+ equal(box.hint:GetText() .. " / " .. tostring(E.settings.plateDebuffLargeList) .. " / " .. colL.title:GetText(),
+  "Large is back to the list EraUI comes with. / nil / Large", "Reset: nothing saved, back to EraUI's own")
+ equal(Names(colL), LARGE, "and every name back")
+ C_Spell = realSpell
+ -- Search finds them all, with no preview or list box.
+ for _, query in ipairs({"debuff", "debuffs", "size", "sizes", "bigger", "cc", "crowd control", "blind", "fear", "sap", "kidney", "cheap shot",
+  "polymorph", "mortal strike", "nameplate", "plates", "list", "spells", "important"}) do
+  local found = M.Results(f, query)
+  local hit = false
+  for _, key in ipairs(found) do if key == "plateDebuffGroups" then hit = true end end
+  equal(hit, true, "searching " .. query .. " finds Debuff Sizes on Nameplates")
+ end
+ local found = M.Results(f, "everyone")
+ local any = false
+ for _, key in ipairs(found) do if key == "plateDebuffAnyone" then any = true end end
+ equal(any, true, "searching everyone finds Everyone's Debuffs")
+ equal(preview:IsShown() or box:IsShown(), false, "search shows no preview and no list box")
+ f.searchBox:SetText(""); Flush()
+ Open(f, "frames", "plates")
+ equal(preview:IsShown() and box:IsShown(), true, "back on its page: the preview and the lists again")
+ equal(box.hint:GetText(), "Type a name or spell ID. Every other debuff is Small.", "the last thing said went with the page: the box's own hint again")
+ Open(f, "frames", "unit")
+ equal(preview:IsShown() or box:IsShown(), false, "another sub-tab: neither")
+ Open(f, "frames", "plates")
+ -- Handed over to Forever Enhanced Nameplates: greyed, says who has it.
+ E.NamePlatesHandedOver = function() return true end
+ f:RefreshDependencies()
+ equal(tick.handedOver, true, "handed over with Enemy Nameplates")
+ E.NamePlatesHandedOver = nil
+ f:RefreshDependencies()
+ -- Unticked: its rows, preview and lists fold away at once, live.
+ tick:Click(); Flush()
+ equal(tostring(E.settings.plateDebuffGroups) .. " " .. status .. " " .. Keys(f),
+  "false Debuff Sizes on Nameplates disabled. friendlyNameplates,enemyNameplates,plateDebuffGroups", "off again: live, its rows folded")
+ equal(preview:IsShown() or box:IsShown(), false, "and the preview and lists with them")
+ M.NoOverlaps(f, "Nameplates folded again"); M.Fits(f, "Nameplates folded again")
+ E.Classic, E.Status = realClassic, realStatus
+ for _, key in ipairs(KEYS) do E.settings[key] = nil end
+ E.settings.plateDebuffLargeList, E.settings.plateDebuffMediumList = nil, nil
 end
 
 -- Cast Bar Colour (Casting): a whole line under its own Colour

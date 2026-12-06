@@ -292,6 +292,11 @@ function M.Session(c, ready, soon, char, setup)
  assert(loadfile("Core/SettingsNav.lua"))("EraUI", E)
  assert(loadfile("Core/SettingsTour.lua"))("EraUI", E)
  assert(loadfile("Core/Settings.lua"))("EraUI", E)
+ -- Debuff Sizes on Nameplates' rows and its lists (the plates themselves
+ -- are Tools/TestNamePlateHandover.lua's).
+ assert(loadfile("Core/SettingsPlateDebuffs.lua"))("EraUI", E)
+ assert(loadfile("Look/PlateDebuffSpells.lua"))("EraUI", E)
+ assert(loadfile("Look/PlateDebuffList.lua"))("EraUI", E)
  -- Action Bars > Action Rings' rows (built by Settings' Initialize). The
  -- rings themselves aren't loaded here (Tools/TestRings.lua runs them).
  assert(loadfile("Modules/RingRows.lua"))("EraUI", E)

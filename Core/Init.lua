@@ -153,6 +153,18 @@ local defaults = {
     portraitDebuffs = false,
     friendlyNameplates = true,
     enemyNameplates = true,
+    -- Debuff Sizes on Nameplates (needs Enemy Nameplates; Look/PlateDebuffs.lua):
+    -- an enemy plate's debuffs in Large, Medium and Small rows from the game's
+    -- own aura containers, the game's debuff row and CC box faded meanwhile;
+    -- off by default, applies live (a change in a fight waits for its end).
+    -- Its Large and Medium lists (plateDebuffLargeList, plateDebuffMediumList)
+    -- have no default here: nil is the built-in list (Look/PlateDebuffList.lua),
+    -- saved once you change one.
+    plateDebuffGroups = false,
+    plateDebuffAnyone = false, -- Everyone's Debuffs: Medium and Small show anyone's debuffs, not only yours (Large always does)
+    plateDebuffLarge = 34, -- Large Size in pixels, 14 to 60; unreadable: 34
+    plateDebuffMedium = 26, -- Medium Size, 14 to 60; unreadable: 26
+    plateDebuffSmall = 20, -- Small Size, 14 to 60; unreadable: 20
     disableAggroHighlight = false,
     lootWindow = true,
     castBars = true,

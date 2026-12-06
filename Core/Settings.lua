@@ -41,6 +41,12 @@ local DEPENDS = {
     -- indented under it. Its Square Size slider is greyed with it, and shows
     -- only while it's ticked (SHOWN_WITH).
     squareMinimap="minimap", squareMinimapScale="squareMinimap",
+    -- Debuff Sizes on Nameplates works on EraUI's enemy plates: greyed while
+    -- Enemy Nameplates is off, indented under it. Everyone's Debuffs and its
+    -- three size sliders the same way as Square Size (SHOWN_WITH, GROUPS);
+    -- its lists (Core/SettingsPlateDebuffs.lua) only show with it.
+    plateDebuffGroups="enemyNameplates", plateDebuffAnyone="plateDebuffGroups", plateDebuffLarge="plateDebuffGroups",
+    plateDebuffMedium="plateDebuffGroups", plateDebuffSmall="plateDebuffGroups",
     -- On Tooltips Too: greyed while Hide Surnames is off, indented under it.
     hideSecondaryNamesTooltips="hideSecondaryNames",
     -- Ability Trail's Spell ID is a line in its tooltip: greyed while
@@ -54,6 +60,7 @@ local DEPEND_NAMES = {
     afkScreen = "AFK Screen", darkMode = "Dark Mode", darkAuraBorders = "Dark Aura Borders",
     darkBagButtons = "Dark Bag Buttons", darkWindows = "Dark Windows", castBars = "Cast Bars", thickFrames = "Thick Frames", minimap = "Minimap",
     squareMinimap = "Square Minimap", hideSecondaryNames = "Hide Surnames", abilityTrailTooltip = "Tooltip",
+    enemyNameplates = "Enemy Nameplates", plateDebuffGroups = "Debuff Sizes on Nameplates",
 }
 -- The row each of those switches is on (Dark Mode is the Classic / Dark Mode choice).
 local DEPEND_ROWS = {darkMode = "appearanceChoice"}
@@ -84,6 +91,7 @@ local NEEDS_CHOICE = {statTrackerPerLine = {"statTrackerLayout", "line", "Set La
 local HANDED_OVER = {
     friendlyNameplates = "Forever Enhanced Nameplates handles friendly plates.",
     enemyNameplates = "Forever Enhanced Nameplates handles enemy plates.",
+    plateDebuffGroups = "Forever Enhanced Nameplates handles enemy plates.",
     revealMap = "Another map addon is showing the unexplored areas.",
 }
 local HANDED_OVER_HELP = "Forever Enhanced Nameplates is on and handles nameplates, so EraUI leaves them alone. Your choice here is kept for when it's off."
@@ -131,6 +139,11 @@ local FOLD_CHOICES = {minimapDrawerColumns = {"cleanMinimapStyle", "drawer"}, ca
 local SHOWN_WITH = {statTrackerLayout = "statTracker", statTrackerShow = "statTracker", statTrackerGains = "statTracker",
     statTrackerTitle = "statTracker", statTrackerScale = "statTracker", statTrackerPerLine = "statTracker",
     statTrackerNameColour = "statTracker", statTrackerNameCustomColour = "statTracker", squareMinimapScale = "squareMinimap"}
+-- Debuff Sizes on Nameplates' tick and sliders, shown while it's on (its
+-- lists box opens with it too: Core/SettingsPlateDebuffs.lua).
+for _, key in ipairs({"plateDebuffAnyone", "plateDebuffLarge", "plateDebuffMedium", "plateDebuffSmall"}) do
+    SHOWN_WITH[key] = "plateDebuffGroups"
+end
 -- Ability Trail's Speed and Travel Distance, while Scrolling Icons is on.
 -- Show For is the other way round (SHOWN_WITHOUT): only while it's off,
 -- for the still row. All three sit under it (GROUPS).
@@ -180,6 +193,8 @@ end
 -- after Square Minimap, at its indent (it shows with Square Minimap and is
 -- greyed through it: SHOWN_WITH, DEPENDS).
 local GROUPS = {rewardProfile = "rewardUpgradeHighlight", comboPointRed = "floatingComboPoints", squareMinimapScale = "minimap",
+    plateDebuffAnyone = "enemyNameplates", plateDebuffLarge = "enemyNameplates", plateDebuffMedium = "enemyNameplates",
+    plateDebuffSmall = "enemyNameplates",
     abilityTrailSpeed = "abilityTrailScroll", abilityTrailDistance = "abilityTrailScroll", abilityTrailSeconds = "abilityTrailScroll"}
 -- Options that go with another one but show on their own, never under it
 -- (Ability Trail's page, with You): "just added" and What's New's step are
@@ -365,6 +380,11 @@ local settingHelp = {
     legacyWindow = "The Legacy window (Y) in the 1.x look, matching your spellbook. Rewards, challenges and the Legacy Tree work as before.",
     friendlyNameplates = "Classic art and lettering on friendly nameplates. Your nameplate settings are kept.",
     enemyNameplates = "Classic art and lettering on enemy and neutral nameplates. Threat colours, casts and auras stay the game's.",
+    plateDebuffGroups = "Debuffs on enemy nameplates in three sizes: crowd control big, key debuffs medium, the rest small. Your own lists are on the left.",
+    plateDebuffAnyone = "Medium and Small show everyone's debuffs, not only yours. Large always shows anyone's crowd control.",
+    plateDebuffLarge = "How big the Large debuffs are: crowd control such as Blind, Sap, Fear and Polymorph. The preview shows all three.",
+    plateDebuffMedium = "How big the Medium debuffs are: key ones such as Mortal Strike, Hamstring and Frost Nova.",
+    plateDebuffSmall = "How big every other debuff is. The preview under it shows the three sizes.",
     lootWindow = "Classic loot window and item art. Looting, tooltips and scrolling work as before.",
     otherWindows = "Classic frames for windows without a switch of their own: trade, taxi, macros, calendar, inspect, the add-on list and more.",
     damageMeterSkin = "A Classic look for Blizzard's Damage Meter: dark frame, grey border, Classic bars and fonts. Its own options keep working.",
@@ -580,6 +600,10 @@ local function DefaultText(key)
     if key == "abilityTrailIgnored" or key == "abilityTrailPlace" or key == "abilityTrailUnlock" or key == "actionRingEditor" then return nil end
     if key == "healerManaUnlock" or key == "healerManaPlace" then return nil end
     if key == "trinketBarUnlock" or key == "trinketBarPlace" or key == "trinketBarSets" then return nil end
+    if key == "plateDebuffLarge" or key == "plateDebuffMedium" or key == "plateDebuffSmall" then
+        local size = EraUI.settingDefaults[key]
+        return type(size) == "number" and ("Default: " .. size .. " px.") or nil
+    end
     if key == "trinketBarSize" then return "Default: 36 px." end
     if key == "trinketGridColumns" then return "Default: 6." end
     if key == "trinketBarOpen" then return "Default: Hover." end
@@ -820,6 +844,24 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
             if classic.RefreshSquareMinimap then done=classic.RefreshSquareMinimap()~=false end
             local note=(value and EraUI:GetSetting("minimap")==false) and " It shows once Minimap is applied." or ""
             EraUI:Status("Square Minimap "..(value and "enabled." or "disabled.")..note..(done and "" or " The minimap changes when combat ends."))
+            return
+        end
+        -- Debuff Sizes on Nameplates and Everyone's Debuffs: the enemy plates
+        -- follow at once (Look/PlateDebuffs.lua); what a fight holds back
+        -- follows when it ends. The tick opens or closes its rows, and its
+        -- lists in the left column (Core/SettingsPlateDebuffs.lua).
+        if key=="plateDebuffGroups" or key=="plateDebuffAnyone" then
+            if key=="plateDebuffGroups" then
+                if EraUI.PlateDebuffRows and EraUI.PlateDebuffRows.Sync then EraUI.PlateDebuffRows.Sync() end
+                if parent.RefreshFolds then parent:RefreshFolds() end
+            end
+            local classic=EraUI.Classic or {}
+            local done=true
+            if classic.RefreshPlateDebuffs then done=classic.RefreshPlateDebuffs()~=false end
+            local note=(value and key=="plateDebuffGroups" and EraUI:GetSetting("enemyNameplates")==false)
+                and " It shows once Enemy Nameplates is applied." or ""
+            local name=key=="plateDebuffGroups" and "Debuff Sizes on Nameplates " or "Debuff Sizes on Nameplates: Everyone's Debuffs "
+            EraUI:Status(name..(value and "enabled." or "disabled.")..note..(done and "" or " The plates change when this fight ends."))
             return
         end
         -- Remember Minimap Zoom: listens, or stops, at once; switched on, it
@@ -1408,6 +1450,8 @@ local function BuildToggleRows(frame)
         .. " ironforge undercity thunder bluff darnassus player portrait"
     MakeCheck(frame, "Friendly Nameplates", "friendlyNameplates", nil, "Classic look on friendly nameplates.", false)
     MakeCheck(frame, "Enemy Nameplates", "enemyNameplates", nil, "Classic look on enemy and neutral nameplates.", false)
+    -- Debuff Sizes on Nameplates' rows (Core/SettingsPlateDebuffs.lua), with this file's ticks.
+    if EraUI.PlateDebuffRows then EraUI.PlateDebuffRows.Build(frame, MakeCheck) end
     -- Casting.
     MakeCheck(frame, "Cast Bars", "castBars", nil, "Player, target, focus, boss and nameplate casts.", false)
     MakeCheck(frame, "Advanced Cast Bar", "advancedCastBar", nil, "Icon, time and latency. Hover + on its preview to move or resize.", false)

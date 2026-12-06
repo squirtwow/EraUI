@@ -6,6 +6,14 @@ local _, EraUI = ...
 
 local UPDATES = {
     {
+        version = "1.8.14",
+        sections = {
+            { "Added", {
+                "Debuff Sizes on Nameplates (Frames & Nameplates): crowd control big, key debuffs medium, the rest small, each size and list your own.",
+            } },
+        },
+    },
+    {
         version = "1.8.13",
         sections = {
             { "Added", {

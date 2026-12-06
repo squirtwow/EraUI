@@ -3,7 +3,10 @@
 -- 102 x 8 health bar in the shaded fill, the name above, debuffs above the
 -- name, and the cast bar in the same border underneath. Friendly players in
 -- blue (green while PvP flagged), or every player in class colour while
--- "Class colored nameplates" is on.
+-- "Class colored nameplates" is on. With Debuff Sizes on Nameplates, an
+-- enemy plate's debuffs in three sizes instead of the game's own row
+-- (Look/PlateDebuffs.lua, P.Debuffs, asked from P.Dress, P.Keep and
+-- P.Release).
 --
 -- Only the plate's own children are touched (never the protected plate
 -- base), so this also runs in a fight. EraUI's pieces and its notes about
@@ -296,11 +299,29 @@ function P.Dead(unitFrame)
     end
 end
 
+-- Not a friend (a secret answer counts as one, so it's left alone): the
+-- plates Debuff Sizes on Nameplates works on (Look/PlateDebuffs.lua).
+function P.Enemy(unitFrame)
+    local unit = unitFrame and unitFrame.unit
+    if type(unit) ~= "string" or Look.Secret(unit) then return false end
+    local fine, friend = pcall(UnitIsFriend, "player", unit)
+    if not fine or Look.Secret(friend) then return false end
+    return not friend
+end
+
+-- Debuff Sizes on Nameplates' look at one plate, if that file is loaded.
+local function Debuffs(unitFrame)
+    local debuffs = P.Debuffs
+    if debuffs then Look.Try(debuffs.Plate, unitFrame) end
+end
+
 function P.Release(unitFrame)
     if P.deadHidden[unitFrame] then
         P.deadHidden[unitFrame] = nil
         DeadParts(unitFrame, 1)
     end
+    -- Its debuff sizes off and the game's own icons back.
+    if P.Debuffs then Look.Try(P.Debuffs.Release, unitFrame) end
     if not P.dressed[unitFrame] then return end
     P.dressed[unitFrame] = nil
     local pieces = P.pieces[unitFrame]
@@ -345,6 +366,7 @@ function P.Dress(unitFrame)
     if castBar and pieces.castLeft then DressCast(castBox, castBar, pieces) end
     P.dressed[unitFrame] = true
     P.Dead(unitFrame)
+    Debuffs(unitFrame)
 end
 
 function P.DressAll()
@@ -361,7 +383,9 @@ end
 -- or one the game has laid out again (its health box back on the game's own
 -- two points, where EraUI gives it one), is dressed whole; one whose side is
 -- no longer allowed leaves the look. Otherwise only what can change: the
--- fill shaded again when the game put its own art back, and the colour.
+-- fill shaded again when the game put its own art back, the colour, and
+-- Debuff Sizes on Nameplates (a plate first seen in a fight gets it here
+-- once the fight ends).
 function P.Keep(unitFrame)
     if not P.dressed[unitFrame] then return P.Dress(unitFrame) end
     if not Allowed(unitFrame) then return P.Release(unitFrame) end
@@ -373,6 +397,7 @@ function P.Keep(unitFrame)
     if Atlased(fill) then Shade(fill) end
     P.Colour(unitFrame)
     P.Dead(unitFrame)
+    Debuffs(unitFrame)
 end
 
 -- The cast bar's look alone, put back after the game's own cast bar has

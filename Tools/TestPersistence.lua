@@ -558,6 +558,64 @@ E:SetSetting("squareMinimap",false);E:SetSetting("squareMinimapScale",100);E:Sav
 E,flush,fire=Session()
 equal(tostring(EraUIDB.squareMinimap).." "..tostring(EraUIDB.squareMinimapScale),"false 100","back to off and 100% stays so")
 flush()
+-- Debuff Sizes on Nameplates (Nameplates): two ticks and three sizes, off,
+-- 34, 26 and 20 by default, all live; Bigger CC Icons, which it replaced, is gone.
+local function Plates(db)
+    return tostring(db.plateDebuffGroups).." "..tostring(db.plateDebuffAnyone).." "..tostring(db.plateDebuffLarge).." "
+        ..tostring(db.plateDebuffMedium).." "..tostring(db.plateDebuffSmall)
+end
+equal(Plates(E.settingDefaults),"false false 34 26 20","Debuff Sizes on Nameplates off, Everyone's Debuffs off, 34 / 26 / 20 px by default")
+equal(E.settingDefaults.plateBigCC==nil and E.settingDefaults.plateBigCCScale==nil,true,"Bigger CC Icons has no default any more")
+local live=true
+for _,key in ipairs({"plateDebuffGroups","plateDebuffAnyone","plateDebuffLarge","plateDebuffMedium","plateDebuffSmall"}) do
+    if E.reloadSettings[key] then live=false end
+end
+equal(live,true,"all apply live, not on reload")
+for _,key in ipairs({"plateDebuffGroups","plateDebuffAnyone","plateDebuffLarge","plateDebuffMedium","plateDebuffSmall"}) do E:SetSetting(key,nil) end
+E:SaveSettings();flush()
+older=copy(EraUIDB)
+equal(Plates(older),"nil nil nil nil nil","a save from before Debuff Sizes on Nameplates")
+E,flush,fire=Session(older)
+equal(Plates(EraUIDB),"false false 34 26 20","an older save gets it off at 34 / 26 / 20")
+flush()
+E:SetSetting("plateDebuffGroups",true);E:SetSetting("plateDebuffAnyone",true);E:SetSetting("plateDebuffLarge",48)
+E:SetSetting("plateDebuffMedium",30);E:SetSetting("plateDebuffSmall",16);E:SaveSettings();flush()
+E,flush,fire=Session()
+equal(Plates(EraUIDB),"true true 48 30 16","switched on with new sizes: survives missing SavedVariables")
+flush()
+E:SetSetting("plateDebuffLarge","big");E:SaveSettings();flush()
+E,flush,fire=Session()
+equal(EraUIDB.plateDebuffLarge,34,"a broken size isn't backed up: 34 after SavedVariables are lost")
+flush()
+-- Its lists: nothing saved until changed (the built-in lists); a changed
+-- list is kept whole, in order, and backed up only as clean entries.
+equal(E.settingDefaults.plateDebuffLargeList==nil and E.settingDefaults.plateDebuffMediumList==nil,true,"no list default: nil is the built-in list")
+equal(EraUIDB.plateDebuffLargeList==nil and EraUIDB.plateDebuffMediumList==nil,true,"not saved until changed")
+E:SetSetting("plateDebuffLargeList",{{name="Rend",ids={772,6546}},{name="Blind",ids={2094}}})
+E:SetSetting("plateDebuffMediumList",{})
+E:SaveSettings();flush()
+E,flush,fire=Session()
+local large=EraUIDB.plateDebuffLargeList
+equal(type(large)=="table" and #large==2 and large[1].name.." "..table.concat(large[1].ids,",").." / "..large[2].name,"Rend 772,6546 / Blind",
+    "a changed Large list survives missing SavedVariables, in order, every rank")
+equal(type(EraUIDB.plateDebuffMediumList)=="table" and #EraUIDB.plateDebuffMediumList,0,"an emptied Medium list stays empty, not back to the built-in one")
+flush()
+E:SetSetting("plateDebuffLargeList",{{name="Kick",ids={1766,"x",0/0,-1,2.5,1767}},{name="",ids={1}},"junk",{name="None",ids={}},
+    {name=string.rep("a",90),ids={1}}})
+E:SaveSettings();flush()
+E,flush,fire=Session()
+large=EraUIDB.plateDebuffLargeList
+equal(#large.." "..large[1].name.." "..table.concat(large[1].ids,",").." "..#large[2].name,"2 Kick 1766,1767 64",
+    "odd entries never stop the backup: bad IDs and entries left out, names cut to 64")
+flush()
+E:SetSetting("plateDebuffLargeList",nil);E:SetSetting("plateDebuffMediumList",nil)
+for _,key in ipairs({"plateDebuffGroups","plateDebuffAnyone","plateDebuffLarge","plateDebuffMedium","plateDebuffSmall"}) do
+    E:SetSetting(key,E.settingDefaults[key])
+end
+E:SaveSettings();flush()
+E,flush,fire=Session()
+equal(Plates(EraUIDB).." "..tostring(EraUIDB.plateDebuffLargeList),"false false 34 26 20 nil","back to off, default sizes and the built-in lists stays so")
+flush()
 -- Cast Bar Colour (Casting): a choice and a hex colour, both strings, live.
 equal(E.settingDefaults.castBarColour.." "..E.settingDefaults.castBarCustomColour,"auto C7CCD6","Match look by default, Custom at the light grey")
 equal(E.reloadSettings.castBarColour or E.reloadSettings.castBarCustomColour,nil,"Cast Bar Colour applies live, not on reload")

@@ -76,6 +76,9 @@ local function Own()
         if key == "SetTextColor" then return function(self, r, g, b) ownState[self].colour = { r, g, b } end end
         if key == "SetTexture" then return function(self, file) ownState[self].file = file end end
         if key == "SetTexCoord" then return function(self, ...) ownState[self].crop = { ... } end end
+        if key == "SetPoint" then return function(self, ...) ownState[self].point = { ... } end end
+        if key == "SetAlpha" then return function(self, alpha) ownState[self].alpha = alpha end end
+        if key == "CreateTexture" or key == "CreateFontString" then return function() return Own() end end
         if type(key) == "string" and key:match("^%u") then return function() end end
     end })
 end
@@ -153,8 +156,10 @@ local function World()
         SetCVar = function(name, value) cvarWrites[#cvarWrites + 1] = name .. "=" .. tostring(value); cvars[name] = tostring(value) end,
     }
     -- Frames of ours: events and scripts kept; a Blizzard parent counts as a call on it.
-    CreateFrame = function(_, _, parent)
+    CreateFrame = function(kind, _, parent, template)
         if IsGame(parent) then calls[#calls + 1] = S[parent].name .. ":CreateFrame" end
+        -- The game's aura container, where a test stands one in (Debuff Sizes on Nameplates below).
+        if kind == "AuraContainer" and AuraContainerStandIn then return AuraContainerStandIn(parent, template) end
         local f = Own()
         local events, scripts, hooks = {}, {}, {}
         rawset(f, "events", events)
@@ -198,7 +203,8 @@ local function Classic(db, allowed)
     -- Core/Integration.lua's question (each side's /era switch).
     function ns.PlateAllowed(unitFrame) return allowed == nil or allowed(unitFrame) end
     assert(loadfile("Core/Utils.lua"))("EraUI", E)
-    for _, file in ipairs({ "Look/Base.lua", "Look/PlateDress.lua", "Look/PlateModule.lua" }) do
+    for _, file in ipairs({ "Look/Base.lua", "Look/PlateDress.lua", "Look/PlateDebuffSpells.lua", "Look/PlateDebuffList.lua", "Look/PlateDebuffs.lua",
+        "Look/PlateModule.lua" }) do
         assert(loadfile(file))("EraUI", E)
     end
     return ns, E
@@ -840,6 +846,478 @@ do
     driver.scripts.OnEvent(driver, "NAME_PLATE_UNIT_ADDED", SECRET)
     driver.scripts.OnEvent(driver, "NAME_PLATE_UNIT_REMOVED", SECRET)
     Equal(P.byUnit[1] == nil, true, "a secret token is never kept")
+end
+
+-- Debuff Sizes on Nameplates ------------------------------------------------------
+-- (Look/PlateDebuffs.lua, Look/PlateDebuffList.lua; Bigger CC Icons, which it
+-- replaced, is gone.) On an enemy plate in EraUI's look: one of the game's
+-- aura containers, made once per plate frame out of a fight, in a holder of
+-- EraUI's own on the plate's aura frame, with Large, Medium and Small groups
+-- (spell lists in, both lists out), each at its slider's size, a row each
+-- from the game's debuff row upward; the game's debuff row and CC boxes
+-- faded while it's on, given back when it's off, the plate leaves the look,
+-- its side isn't allowed, it turns friendly or the unit goes. Never a
+-- friendly plate, never a key on a plate, nothing at all while handed over.
+local function GameBoxes(plate)
+    local auras, tag = plate.UnitFrame.AurasFrame, S[plate].name
+    local cc = Game(tag .. ".CrowdControlListFrame")
+    local loss = Game(tag .. ".LossOfControlFrame")
+    rawset(auras, "CrowdControlListFrame", cc)
+    rawset(auras, "LossOfControlFrame", loss)
+    return auras.DebuffListFrame, cc, loss
+end
+-- The last alpha put on a game box, as text, or "-" if never.
+local function Alpha(box) local last = Last(box, "SetAlpha"); return last and string.format("%g", last[1]) or "-" end
+
+-- The game's aura container, standing in: what it is told is kept, and as
+-- each group is added it makes its icons (ten, as the game's batch) and runs
+-- the group's look on each, as the game does.
+local stand, standIns, standRefuse = {}, {}, {}
+local buttonSize, dressed = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
+local function Button()
+    local button = Own()
+    rawset(button, "SetSize", function(self, w, h) buttonSize[self] = w .. "x" .. h end)
+    rawset(button, "SetIcon", function(self) dressed[self] = true end)
+    rawset(button, "GetFrameLevel", function() return 3 end)
+    return button
+end
+local function StandIn(parent, template)
+    local box = {}
+    local rec = { parent = parent, template = template, groups = {}, order = {}, unit = "none", enabled = true, updates = 0, calls = {} }
+    stand[box] = rec
+    standIns[#standIns + 1] = box
+    local function Method(name, fn)
+        box[name] = function(_, ...)
+            rec.calls[#rec.calls + 1] = name
+            if standRefuse[name] then error("refused: " .. name) end
+            if fn then return fn(...) end
+        end
+    end
+    for _, name in ipairs({ "SetSize", "EnableMouse", "SetEditModePreviewEnabled" }) do Method(name) end
+    Method("SetPoint", function(...) rec.point = { ... } end)
+    Method("SetFlowLayoutAnchorPoint", function(point) rec.anchor = point end)
+    Method("SetFlowLayoutGrowthDirection", function(across, up) rec.grow = across .. "," .. up end)
+    Method("SetFlowLayoutMaximumLineSize", function(width) rec.lineSize = width end)
+    Method("SetEnabled", function(on) rec.enabled = on end)
+    Method("SetUnit", function(unit) rec.unit = unit end)
+    Method("UpdateAllAuras", function() rec.updates = rec.updates + 1 end)
+    Method("AddAuraGroup", function(key, filter, options)
+        assert(rec.groups[key] == nil, "group " .. key .. " added twice")
+        local group = { filter = filter, filters = options.candidateFilters, layout = options.layout, most = options.maxFrameCount,
+            enabled = true, buttons = {} }
+        rec.groups[key] = group
+        rec.order[#rec.order + 1] = key
+        for i = 1, rec.batch or 10 do
+            group.buttons[i] = Button()
+            options.initializeFrame(group.buttons[i])
+        end
+    end)
+    Method("GetAuraGroupFrameCount", function(key) return #rec.groups[key].buttons end)
+    Method("SetAuraGroupMaxFrameCount", function(key, most) rec.groups[key].most = most end)
+    Method("SetAuraGroupCandidateFilters", function(key, filters) rec.groups[key].filters = filters end)
+    Method("SetAuraGroupLayout", function(key, layout) rec.groups[key].layout = layout end)
+    Method("SetAuraGroupEnabled", function(key, on) rec.groups[key].enabled = on end)
+    return box
+end
+local function Settled(E, settings)
+    E.GetSetting = function(_, key) return settings[key] end
+    E.SetSetting = function(_, key, value) settings[key] = value end
+end
+local function Driver()
+    for _, f in ipairs(created) do if f.scripts.OnUpdate and f.events.NAME_PLATE_UNIT_ADDED then return f end end
+end
+do
+    World()
+    Addons("none")
+    AuraContainerStandIn, CustomAuraContainerSlotDefaultOptions = StandIn, {}
+    local settings = {}
+    local ns, E = Classic({ namePlates = true, classColorPlates = false, fullPlates = false })
+    Settled(E, settings)
+    local row1, cc1, loss1 = GameBoxes(plates[1])
+    local row2, cc2, loss2 = GameBoxes(plates[2])
+    local era = {}; assert(loadfile("Core/Init.lua"))("EraUI", era)
+    local d = era.settingDefaults
+    Equal(tostring(d.plateDebuffGroups) .. " " .. tostring(d.plateDebuffAnyone) .. " " .. tostring(d.plateDebuffLarge) .. " "
+        .. tostring(d.plateDebuffMedium) .. " " .. tostring(d.plateDebuffSmall), "false false 34 26 20",
+        "off by default, Everyone's Debuffs off, 34 / 26 / 20 px (Core/Init.lua)")
+    Equal(d.plateDebuffLargeList == nil and d.plateDebuffMediumList == nil, true, "the lists have no default: nil is the built-in list")
+    Equal(d.plateBigCC == nil and d.plateBigCCScale == nil and ns.RefreshPlateBigCC == nil, true, "Bigger CC Icons is gone")
+    Pass(ns)
+    local P = E.Look.Plates
+    local G = P.Debuffs
+    local uf1, uf2 = plates[1].UnitFrame, plates[2].UnitFrame
+    local driver = Driver()
+    local function Sweep(times) for _ = 1, times or 1 do driver.scripts.OnUpdate(driver, 0.2) end end
+    Sweep(3)
+    Equal(#standIns, 0, "off: no container made")
+    Equal(Alpha(row1) .. Alpha(cc1) .. Alpha(loss1), "---", "off: the game's debuff row and CC boxes never touched")
+    -- Switched on: the enemy gets a container, the friend none.
+    settings.plateDebuffGroups = true
+    Equal(ns.RefreshPlateDebuffs(), true, "switched on out of a fight: done at once")
+    Equal(#standIns, 2, "on: two containers, for the enemy plate only")
+    -- Above the name (Medium, Small) and beside the plate (Large).
+    local box, sideBox = standIns[1], standIns[2]
+    local rec, side = stand[box], stand[sideBox]
+    Equal(G.states[uf1] ~= nil and G.states[uf1].boxes.above.container == box and G.states[uf1].boxes.side.container == sideBox
+        and G.states[uf2] == nil, true, "kept in EraUI's own weak table, keyed by the enemy's unit frame; the friend has none")
+    Equal(getmetatable(G.states).__mode, "k", "a weak table")
+    Equal(rec.template .. " " .. side.template, "CustomAuraContainerTemplate CustomAuraContainerTemplate", "the game's own aura containers")
+    local holder, sideHolder = rec.parent, side.parent
+    Equal(ownState[holder] ~= nil and ownState[sideHolder] ~= nil and holder ~= sideHolder and Count(calls, "plate1.AurasFrame:CreateFrame"), 2,
+        "each in a holder of EraUI's own, made on the plate's aura frame once")
+    Equal(ownState[holder].point[1] .. " " .. tostring(ownState[holder].point[2] == row1) .. " " .. ownState[holder].point[3],
+        "BOTTOMLEFT true BOTTOMLEFT", "the holder above at the game's debuff row's bottom left (above the name)")
+    local sp = ownState[sideHolder].point
+    Equal(sp[1] .. " " .. tostring(sp[2] == P.pieces[uf1].border) .. " " .. sp[3] .. " " .. sp[4] .. " " .. sp[5], "LEFT true RIGHT 4 0",
+        "the side holder 4 right of EraUI's border (past its level slot), centred on the bar, where the game's CC box sat")
+    Equal(tostring(rec.anchor) .. " " .. tostring(rec.grow), "BOTTOMLEFT 1,1", "rows above from the bottom left, growing right and up")
+    Equal(tostring(side.anchor) .. " " .. tostring(side.grow), "LEFT 1,-1", "Large in one line from its left end, centred, growing right")
+    Equal(table.concat(rec.order, ",") .. " / " .. table.concat(side.order, ","), "M,S / L", "Medium and Small above, Large beside")
+    local L, M, Sm = side.groups.L, rec.groups.M, rec.groups.S
+    Equal(L.filter .. " | " .. M.filter .. " | " .. Sm.filter, "HARMFUL | HARMFUL|PLAYER | HARMFUL|PLAYER", "Large anyone's, Medium and Small yours")
+    Equal(tostring(L.filters.isFromPlayerOrPlayerPet) .. " " .. tostring(M.filters.isFromPlayerOrPlayerPet) .. " "
+        .. tostring(Sm.filters.isFromPlayerOrPlayerPet), "nil true true", "the source flag only on yours")
+    local inL, inM, outS = L.filters.includeSpellIDs, M.filters.includeSpellIDs, Sm.filters.excludeSpellIDs
+    Equal(inL[2094] and inL[1833] and inL[10890] and inL[3355] and inL[12294] == nil, true,
+        "Large by spell ID: Blind, Cheap Shot, every rank of Psychic Scream, Freezing Trap's effect; not Mortal Strike")
+    Equal(inM[12294] and inM[21553] and inM[7373] and inM[13224] and inM[2094] == nil, true,
+        "Medium: Mortal Strike's ranks, Hamstring, Wound Poison's debuff; not Blind")
+    Equal(Sm.filters.includeSpellIDs == nil and outS[2094] and outS[12294] and outS[772] == nil, true,
+        "Small: every debuff but the two lists (Rend shows there)")
+    Equal(L.layout.layoutIndex .. M.layout.layoutIndex .. Sm.layout.layoutIndex .. " "
+        .. tostring(M.layout.forceNewLine or Sm.layout.forceNewLine) .. " " .. Sm.layout.groupSpacing .. " " .. M.layout.elementSpacing .. " "
+        .. tostring(rec.lineSize) .. " " .. tostring(side.lineSize), "112 false 2 2 128 nil",
+        "above: Medium then Small side by side on one line, 2 apart, a new line only past the plate's 128 px; Large alone beside")
+    Equal(L.layout.elementWidth .. " " .. M.layout.elementHeight .. " " .. Sm.layout.elementWidth, "34 26 20", "laid out at 34, 26 and 20")
+    Equal(buttonSize[L.buttons[1]] .. " " .. buttonSize[M.buttons[10]] .. " " .. buttonSize[Sm.buttons[5]], "34x34 26x26 20x20",
+        "each icon dressed at its size as its group was added")
+    Equal(dressed[L.buttons[10]] and dressed[Sm.buttons[1]], true, "every icon made then took its look")
+    Equal(L.most .. " " .. M.most .. " " .. Sm.most, "4 6 8", "4 Large, 6 Medium and 8 Small at most")
+    Equal(rec.unit .. " " .. tostring(rec.enabled) .. " " .. side.unit .. " " .. tostring(side.enabled), "nameplate1 true nameplate1 true",
+        "both pointed at the plate's unit and on")
+    Equal(Alpha(row1) .. Alpha(cc1) .. Alpha(loss1), "000", "the game's debuff row and CC boxes faded on the enemy")
+    Equal(Alpha(row2) .. Alpha(cc2) .. Alpha(loss2), "---", "the friend's left alone")
+    -- Sizes follow the sliders, clamped; one unreadable is the default.
+    settings.plateDebuffLarge, settings.plateDebuffMedium, settings.plateDebuffSmall = 50, 14, 60
+    Equal(ns.RefreshPlateDebuffs(), true, "new sizes out of a fight: at once")
+    Equal(buttonSize[L.buttons[1]] .. " " .. buttonSize[M.buttons[1]] .. " " .. buttonSize[Sm.buttons[1]] .. " " .. L.layout.elementWidth
+        .. " " .. M.layout.elementHeight .. " " .. Sm.layout.elementWidth, "50x50 14x14 60x60 50 14 60", "the icons and their rows at the sliders' sizes")
+    for _, case in ipairs({ { 900, "60x60" }, { 2, "14x14" }, { "big", "34x34" }, { 0 / 0, "34x34" }, { 33.6, "34x34" } }) do
+        settings.plateDebuffLarge = case[1]
+        ns.RefreshPlateDebuffs()
+        Equal(buttonSize[L.buttons[4]], case[2], "Large Size " .. tostring(case[1]) .. ": " .. case[2])
+    end
+    settings.plateDebuffLarge, settings.plateDebuffMedium, settings.plateDebuffSmall = nil, nil, nil
+    ns.RefreshPlateDebuffs()
+    Equal(#rec.order .. " " .. #side.order .. " " .. #standIns, "2 1 2", "new sizes add no group and no container")
+    -- Everyone's Debuffs: the anyone's pair, made the first time, one pair on at a time.
+    settings.plateDebuffAnyone = true
+    ns.RefreshPlateDebuffs()
+    Equal(table.concat(rec.order, ",") .. " / " .. table.concat(side.order, ","), "M,S,MA,SA / L",
+        "Everyone's Debuffs: an anyone's Medium and Small added above the first time")
+    local MA, SA = rec.groups.MA, rec.groups.SA
+    Equal(MA.filter .. " " .. SA.filter .. " " .. tostring(MA.filters.isFromPlayerOrPlayerPet) .. " " .. tostring(SA.filters.isFromPlayerOrPlayerPet),
+        "HARMFUL HARMFUL nil nil", "anyone's: no PLAYER in the filter, no source flag")
+    Equal(MA.filters.includeSpellIDs[12294] and SA.filters.excludeSpellIDs[2094] and MA.layout.layoutIndex == 1 and SA.layout.layoutIndex == 2,
+        true, "the same lists, the same rows")
+    Equal(tostring(M.enabled) .. tostring(Sm.enabled) .. tostring(MA.enabled) .. tostring(SA.enabled) .. tostring(L.enabled),
+        "falsefalsetruetruetrue", "only one pair on; Large always")
+    settings.plateDebuffAnyone = false
+    ns.RefreshPlateDebuffs()
+    Equal(#rec.order .. " " .. tostring(M.enabled) .. tostring(Sm.enabled) .. tostring(MA.enabled) .. tostring(SA.enabled),
+        "4 truetruefalsefalse", "off again: yours back on, nothing new added")
+    -- A changed list reaches the plates; an ID this client doesn't know is left out.
+    settings.plateDebuffLargeList = { { name = "Rend", ids = { 772, 6546 } } }
+    ns.RefreshPlateDebuffs()
+    Equal(tostring(L.filters.includeSpellIDs[772]) .. " " .. tostring(L.filters.includeSpellIDs[2094]) .. " "
+        .. tostring(Sm.filters.excludeSpellIDs[6546]) .. " " .. tostring(Sm.filters.excludeSpellIDs[2094]), "true nil true nil",
+        "your Large list: Rend big, Blind small now")
+    settings.plateDebuffLargeList = nil
+    C_Spell = { GetSpellInfo = function(id) if id == 19386 or id == 24132 or id == 24133 then return nil end return { name = "Spell" } end }
+    ns.RefreshPlateDebuffs()
+    Equal(tostring(L.filters.includeSpellIDs[19386]) .. " " .. tostring(L.filters.includeSpellIDs[2094]), "nil true",
+        "an ID the game doesn't know is left out (Wyvern Sting's, here)")
+    C_Spell = nil
+    -- In a fight: what's new for the containers waits for its end.
+    InCombatLockdown = function() return true end
+    settings.plateDebuffMedium = 40
+    Equal(ns.RefreshPlateDebuffs(), false, "a size moved in a fight: waits, and says so")
+    Equal(buttonSize[M.buttons[1]] .. " " .. Alpha(row1), "26x26 0", "the icons as they were; the plate keeps its look")
+    -- A plate first seen in a fight keeps the game's icons until it ends.
+    plates[3] = Plate(3)
+    levels.nameplate3, canAttack.nameplate3 = 20, true
+    local row3, cc3 = GameBoxes(plates[3])
+    driver.scripts.OnEvent(driver, "NAME_PLATE_UNIT_ADDED", "nameplate3")
+    Sweep()
+    Equal(#standIns .. " " .. Alpha(row3) .. Alpha(cc3), "2 --", "a new plate in a fight: no container, the game's icons left as they are")
+    InCombatLockdown = function() return false end
+    Sweep()
+    Equal(buttonSize[M.buttons[1]], "40x40", "the fight over: the sweep applies the new size")
+    Equal(#standIns .. " " .. Alpha(row3) .. " " .. stand[standIns[3]].unit .. " " .. stand[standIns[4]].unit, "4 0 nameplate3 nameplate3",
+        "and the new plate gets its own two, the game's row faded")
+    settings.plateDebuffMedium = nil
+    ns.RefreshPlateDebuffs()
+    -- Switched off in a fight: the game's icons back at once; on again with its container made: at once too.
+    InCombatLockdown = function() return true end
+    settings.plateDebuffGroups = false
+    ns.RefreshPlateDebuffs()
+    Equal(Alpha(row1) .. " " .. tostring(rec.enabled), "1 false", "switched off in a fight: the container off, the game's icons back at once")
+    settings.plateDebuffGroups = true
+    Equal(ns.RefreshPlateDebuffs(), true, "on again in a fight, its container already made: at once")
+    Equal(Alpha(row1) .. " " .. tostring(rec.enabled), "0 true", "and the plate has it again")
+    InCombatLockdown = function() return false end
+    -- The unit going: switched off (which clears it); coming back: on and read again.
+    local updates = rec.updates
+    driver.scripts.OnEvent(driver, "NAME_PLATE_UNIT_REMOVED", "nameplate1")
+    Equal(tostring(rec.enabled) .. " " .. tostring(side.enabled) .. " " .. Alpha(row1) .. Alpha(cc1) .. Alpha(loss1), "false false 111",
+        "the unit going: both off, the game's boxes back")
+    local units = Count(rec.calls, "SetUnit")
+    driver.scripts.OnEvent(driver, "NAME_PLATE_UNIT_ADDED", "nameplate1")
+    Equal(tostring(rec.enabled) .. " " .. Alpha(row1) .. " " .. Count(rec.calls, "SetUnit") .. " " .. tostring(rec.updates > updates),
+        "true 0 " .. units .. " true", "back: on and read again; the same token isn't set again")
+    -- The game hands the frame another unit token: the container follows.
+    driver.scripts.OnEvent(driver, "NAME_PLATE_UNIT_REMOVED", "nameplate1")
+    rawset(uf1, "unit", "nameplate9"); rawset(plates[1], "namePlateUnitToken", "nameplate9")
+    levels.nameplate9, canAttack.nameplate9 = 20, true
+    driver.scripts.OnEvent(driver, "NAME_PLATE_UNIT_ADDED", "nameplate9")
+    Equal(rec.unit .. " " .. side.unit .. " " .. tostring(rec.enabled) .. " " .. #standIns, "nameplate9 nameplate9 true 4",
+        "a reused frame: both pointed at its new unit, no new container")
+    -- The game saying no to a new unit (in a fight): off, the game's icons back; asked again next sweep.
+    driver.scripts.OnEvent(driver, "NAME_PLATE_UNIT_REMOVED", "nameplate9")
+    rawset(uf1, "unit", "nameplate1"); rawset(plates[1], "namePlateUnitToken", "nameplate1")
+    standRefuse.SetUnit = true
+    driver.scripts.OnEvent(driver, "NAME_PLATE_UNIT_ADDED", "nameplate1")
+    Equal(rec.unit .. " " .. tostring(rec.enabled) .. " " .. Alpha(row1) .. " " .. ownState[holder].alpha .. ownState[sideHolder].alpha, "nameplate9 false 1 00",
+        "the game says no: off and out of sight, the game's own icons back")
+    standRefuse.SetUnit = nil
+    Sweep()
+    Equal(rec.unit .. " " .. side.unit .. " " .. tostring(rec.enabled) .. " " .. Alpha(row1) .. " " .. ownState[holder].alpha .. ownState[sideHolder].alpha,
+        "nameplate1 nameplate1 true 0 11", "the next sweep asks again")
+    -- Turned friendly (or a secret answer): off; an enemy again: on.
+    isFriend.nameplate1 = true
+    Sweep()
+    Equal(tostring(rec.enabled) .. " " .. Alpha(row1), "false 1", "turned friendly: off, the game's icons back")
+    isFriend.nameplate1 = false
+    UnitIsFriend = function() return SECRET end
+    Sweep()
+    Equal(tostring(rec.enabled), "false", "a secret answer counts as a friend")
+    UnitIsFriend = function(_, unit) return isFriend[unit] == true end
+    Sweep()
+    Equal(tostring(rec.enabled) .. " " .. Alpha(row1), "true 0", "an enemy again: on")
+    -- The look off, or its side no longer allowed: let go.
+    ns.db.namePlates = false
+    Pass(ns)
+    Equal(tostring(rec.enabled) .. " " .. Alpha(row1) .. Alpha(cc1) .. Alpha(loss1), "false 111", "the look switched off: off, the game's icons back")
+    ns.db.namePlates = true
+    Pass(ns)
+    Equal(tostring(rec.enabled) .. " " .. Alpha(row1), "true 0", "the look back on: on again")
+    ns.PlateAllowed = function(unitFrame) return unitFrame ~= uf1 end
+    Sweep()
+    Equal(tostring(rec.enabled) .. " " .. Alpha(row1), "false 1", "its side not allowed: let go")
+    ns.PlateAllowed = function() return true end
+    Sweep()
+    Equal(tostring(rec.enabled), "true", "allowed again: on")
+    -- Switched off: every container off, every game box back, and the sweep leaves them be.
+    settings.plateDebuffGroups = false
+    Equal(ns.RefreshPlateDebuffs(), true, "switched off: at once")
+    Equal(tostring(rec.enabled) .. tostring(side.enabled) .. " " .. Alpha(row1) .. Alpha(cc1) .. Alpha(loss1) .. " "
+        .. tostring(stand[standIns[3]].enabled) .. tostring(stand[standIns[4]].enabled) .. " " .. Alpha(row3), "falsefalse 111 falsefalse 1",
+        "off: every container off, every game box back")
+    local before = #rec.calls + #side.calls
+    Sweep(3)
+    Equal(#rec.calls + #side.calls, before, "off: the sweep never touches a container")
+    Equal(Alpha(row2) .. Alpha(cc2) .. Alpha(loss2) .. " " .. tostring(G.states[uf2]), "--- nil", "the friend was never touched")
+    Equal(table.concat(writes, " "), "", "never a key written on a plate")
+    -- No aura containers on this client: nothing made, nothing faded.
+    CustomAuraContainerSlotDefaultOptions = nil
+    settings.plateDebuffGroups = true
+    ns.RefreshPlateDebuffs()
+    Sweep()
+    Equal(#standIns .. " " .. Alpha(row1), "4 1", "no aura containers in the game: the game's own icons stay")
+    AuraContainerStandIn, CustomAuraContainerSlotDefaultOptions = nil, nil
+end
+-- A container the game won't make: said once, not tried again on that plate,
+-- the game's own icons kept; a group made with fewer icons never shows more.
+do
+    World()
+    Addons("none")
+    CustomAuraContainerSlotDefaultOptions = {}
+    AuraContainerStandIn = function() error("no containers here") end
+    local settings = { plateDebuffGroups = true }
+    local ns, E = Classic({ namePlates = true, classColorPlates = false, fullPlates = false })
+    Settled(E, settings)
+    local printed = {}
+    E.Print = function(_, text) printed[#printed + 1] = text end
+    local row1 = GameBoxes(plates[1])
+    Pass(ns)
+    local driver = Driver()
+    for _ = 1, 3 do driver.scripts.OnUpdate(driver, 0.2) end
+    ns.RefreshPlateDebuffs()
+    Equal(#printed .. " " .. tostring(printed[1] and printed[1]:find("Debuff Sizes on Nameplates could not start on a plate: ", 1, true) ~= nil
+        and printed[1]:find("no containers here", 1, true) ~= nil),
+        "1 true", "said once, with the reason")
+    Equal(Alpha(row1) .. " " .. tostring(E.Look.Plates.Debuffs.states[plates[1].UnitFrame]), "- false", "not tried again; the game's icons kept")
+    -- Fewer icons made than a group may show: its most is cut to them.
+    World()
+    Addons("none")
+    AuraContainerStandIn = function(parent, template)
+        local made = StandIn(parent, template)
+        stand[made].batch = 3
+        return made
+    end
+    ns, E = Classic({ namePlates = true, classColorPlates = false, fullPlates = false })
+    Settled(E, settings)
+    GameBoxes(plates[1])
+    Pass(ns)
+    local rec, side = stand[standIns[#standIns - 1]], stand[standIns[#standIns]]
+    Equal(side.groups.L.most .. " " .. rec.groups.M.most .. " " .. rec.groups.S.most, "3 3 3", "never more icons showing than were made")
+    AuraContainerStandIn, CustomAuraContainerSlotDefaultOptions = nil, nil
+end
+-- Handed over: switching it on, sizes, Everyone's Debuffs, the sweep: no plate touched.
+do
+    World()
+    Addons("fen")
+    AuraContainerStandIn, CustomAuraContainerSlotDefaultOptions = StandIn, {}
+    local made = #standIns
+    local settings = { plateDebuffGroups = true, plateDebuffAnyone = true, plateDebuffLarge = 50 }
+    local ns, E = Classic({ namePlates = true, classColorPlates = false, fullPlates = false })
+    Settled(E, settings)
+    local row1, cc1 = GameBoxes(plates[1])
+    Pass(ns)
+    Equal(ns.RefreshPlateDebuffs(), true, "FEN loaded: nothing to wait for")
+    settings.plateDebuffLarge = 60
+    ns.RefreshPlateDebuffs()
+    Equal(#standIns == made and #calls == 0 and asked == 0 and #created == 0 and Alpha(row1) .. Alpha(cc1) == "--", true,
+        "FEN loaded: Debuff Sizes on Nameplates touches no plate, asks for none and makes nothing")
+    AuraContainerStandIn, CustomAuraContainerSlotDefaultOptions = nil, nil
+end
+-- The lists themselves (Look/PlateDebuffList.lua): by name or ID, every
+-- rank, never twice; remove; reset; a saved list read safely; sizes.
+do
+    World()
+    Addons("none")
+    local settings = {}
+    local ns, E = Classic({ namePlates = true, classColorPlates = false, fullPlates = false })
+    Settled(E, settings)
+    local saves, refreshes = 0, 0
+    E.SaveSettings = function() saves = saves + 1 end
+    -- (The second change is made "in a fight": the plates say they wait.)
+    ns.RefreshPlateDebuffs = function() refreshes = refreshes + 1; return refreshes ~= 2 end
+    E.TrainingData = { classes = { WARRIOR = { { 772, 4, 0, 0, 100, "Rend", "Rank 1" }, { 6546, 10, 772, 0, 600, "Rend", "Rank 2" } } } }
+    C_Spell = { GetSpellInfo = function(what)
+        if what == 772 or what == 6546 or what == "Rend" then return { name = "Rend", spellID = 772 } end
+        if what == 11597 or what == "Sunder Armor" then return { name = "Sunder Armor", spellID = 11597 } end
+        if what == 2094 then return { name = "Blind", spellID = 2094 } end
+        return nil
+    end }
+    local Lists = E.PlateDebuffLists
+    -- The built-in lists: every name once, every ID a whole number on one list only.
+    local names, ids, bad = {}, {}, {}
+    for _, which in ipairs({ "large", "medium" }) do
+        for _, default in ipairs(Lists.DEFAULTS[which]) do
+            if names[default[1]] then bad[#bad + 1] = default[1] end
+            names[default[1]] = true
+            for _, id in ipairs(default[2]) do
+                if type(id) ~= "number" or id % 1 ~= 0 or ids[id] then bad[#bad + 1] = tostring(id) end
+                ids[id] = true
+            end
+        end
+    end
+    Equal(table.concat(bad, ","), "", "no name twice, no ID twice or on both lists")
+    Equal(#Lists.Entries("large") .. " " .. #Lists.Entries("medium") .. " " .. tostring(Lists.IsDefault("large")), "19 10 true",
+        "19 Large and 10 Medium, until you change one")
+    local wanted = "Blind,Sap,Gouge,Kidney Shot,Cheap Shot,Fear,Psychic Scream,Intimidating Shout,Howl of Terror,Polymorph,"
+        .. "Hammer of Justice,Death Coil,Seduction,Spell Lock,Intimidation,Hibernate,Freezing Trap,Scatter Shot,Wyvern Sting"
+    local got = {}
+    for _, entry in ipairs(Lists.Entries("large")) do got[#got + 1] = entry.name end
+    Equal(table.concat(got, ","), wanted, "Large: the approved crowd control")
+    got = {}
+    for _, entry in ipairs(Lists.Entries("medium")) do got[#got + 1] = entry.name end
+    Equal(table.concat(got, ","), "Mortal Strike,Wound Poison,Aimed Shot,Hamstring,Crippling Poison,Frost Nova,Entangling Roots,Counterspell,Kick,Silence",
+        "Medium: the approved key debuffs")
+    -- Pets' crowd control: the felhunter's Spell Lock goes by its silence on
+    -- the target (24259) as well as the pet's two ranks; the hunter pet's
+    -- Intimidation by its stun (24394).
+    local large = {}
+    for _, entry in ipairs(Lists.Entries("large")) do large[entry.name] = table.concat(entry.ids, ",") end
+    Equal(large["Spell Lock"] .. " / " .. large.Intimidation .. " / " .. large.Seduction, "24259,19244,19647 / 24394,19577 / 6358",
+        "pet crowd control on Large: Spell Lock's silence, Intimidation's stun, Seduction")
+    local resolved = Lists.Resolve("spell lock")
+    Equal(resolved.name .. " " .. table.concat(resolved.ids, ","), "Spell Lock 24259,19244,19647", "typing Spell Lock finds the silence, not only the pet's ability")
+    C_Spell.GetSpellInfo = (function(ask) return function(what)
+        if what == 19244 then return { name = "Spell Lock", spellID = 19244 } end
+        return ask(what)
+    end end)(C_Spell.GetSpellInfo)
+    resolved = Lists.Resolve("19244")
+    Equal(resolved.name .. " " .. tostring(table.concat(resolved.ids, ","):find("24259", 1, true) ~= nil), "Spell Lock true",
+        "the pet's ability ID brings the silence with it")
+    -- Suggestions as you type: debuffs and crowd control of every class and pet, one per name, best first.
+    local function Names(list) local out = {} for _, row in ipairs(list) do out[#out + 1] = row.name .. "=" .. tostring(row.who) end return table.concat(out, ",") end
+    Equal(Names(Lists.Suggest("spe")), "Spell Lock=Warlock pet,Counterspell=Mage,Counterspell - Silenced=Mage",
+        "spe: Spell Lock first (a warlock pet's), then the names holding it")
+    Equal(Names(Lists.Suggest("lock")), "Spell Lock=Warlock pet", "a word in the name: lock finds Spell Lock")
+    local ham = Lists.Suggest("ham")
+    Equal(Names(ham), "Hammer of Justice=Paladin,Hamstring=Warrior,Improved Hamstring=Warrior", "names starting with it first, A to Z, then holding it")
+    Equal(ham[1].spell, 853, "each with a spell ID for its icon")
+    Equal(#Lists.Suggest("s") .. " " .. #Lists.Suggest("s", 3), "8 3", "at most 8, or as many as asked")
+    Equal(#Lists.Suggest("") + #Lists.Suggest("  ") + #Lists.Suggest("2094") + #Lists.Suggest("zzzz"), 0, "nothing for an empty box, a number or no match")
+    local pool = {}
+    for _, row in ipairs(Lists.Suggest("i", 999)) do pool[row.name] = row.who end
+    Equal(tostring(pool.Intimidation) .. " " .. tostring(pool["Mind Control"]) .. " " .. tostring(pool["Flash Heal"]), "Hunter pet Priest nil",
+        "every class and pet's debuffs, never a heal")
+    -- Added by name: any case, spaces trimmed, every rank.
+    local fine, said = Lists.Add("large", "  rend ")
+    Equal(tostring(fine) .. " " .. said, "true Added Rend to Large.", "added by name")
+    local list = settings.plateDebuffLargeList
+    Equal(list[#list].name .. " " .. table.concat(list[#list].ids, ",") .. " " .. #list, "Rend 772,6546,6547,6548,11572,11573,11574 20",
+        "a name counts for all its ranks")
+    Equal(saves .. " " .. refreshes .. " " .. tostring(Lists.IsDefault("large")), "1 1 false", "saved once changed, the plates told")
+    -- By ID: found by its name, never on two lists; unknown ones refused.
+    fine, said = Lists.Add("large", "6546")
+    Equal(tostring(fine) .. " " .. said, "false Rend is already on the Large list.", "by ID: known by its name, never twice")
+    fine, said = Lists.Add("medium", "11597")
+    Equal(tostring(fine) .. " " .. said, "true Added Sunder Armor to Medium. The plates change when this fight ends.",
+        "a spell ID of one the trainers don't list: that ID; added in a fight, said")
+    local medium = settings.plateDebuffMediumList
+    Equal(medium[#medium].name .. " " .. table.concat(medium[#medium].ids, ","), "Sunder Armor 11597,7386,7405,8380,11596",
+        "the game's name for it, and its other ranks")
+    fine, said = Lists.Add("large", "blind")
+    Equal(tostring(fine) .. " " .. said, "false Blind is already on the Large list.", "a default by name, any case")
+    -- On the other list: moved, never on two.
+    fine, said = Lists.Add("medium", "rend")
+    Equal(tostring(fine) .. " " .. said, "true Moved Rend from Large to Medium.",
+        "added to the other list: moved there")
+    Equal(tostring(Lists.Find("Rend")) .. " " .. #settings.plateDebuffLargeList .. " " .. settings.plateDebuffMediumList[#settings.plateDebuffMediumList].name,
+        "medium 19 Rend", "off Large, last on Medium")
+    fine, said = Lists.Add("large", "Rend")
+    Equal(tostring(fine) .. " " .. tostring(Lists.Find("Rend")) .. " " .. #settings.plateDebuffLargeList, "true large 20", "and back")
+    for _, case in ipairs({ { "Made Up Spell", "No spell called Made Up Spell found. Try its spell ID." },
+        { "999999", "No spell has the ID 999999." }, { "  ", "Type a spell's name or ID." }, { "1.5", "That isn't a spell ID." } }) do
+        fine, said = Lists.Add("medium", case[1])
+        Equal(tostring(fine) .. " " .. said, "false " .. case[2], "refused: " .. case[1])
+    end
+    -- Removed, by place.
+    local name = Lists.Remove("large", 1)
+    Equal(name .. " " .. #Lists.Entries("large") .. " " .. Lists.Entries("large")[1].name, "Blind 19 Sap", "taken off: Blind")
+    Equal(Lists.Remove("large", 99), nil, "nothing there: nothing taken")
+    -- Reset: nothing saved, the built-in list back.
+    Lists.Reset("large")
+    Equal(tostring(settings.plateDebuffLargeList) .. " " .. #Lists.Entries("large") .. " " .. tostring(Lists.IsDefault("large")), "nil 19 true",
+        "Reset: the list EraUI comes with")
+    -- A saved list read safely; an emptied one stays empty.
+    settings.plateDebuffMediumList = { { name = "Kick", ids = { 1766, "x", 1766, 0 / 0, -3, 1.5 } }, { name = "", ids = { 1 } }, "junk",
+        { name = "Nothing", ids = {} } }
+    local entries = Lists.Entries("medium")
+    Equal(#entries .. " " .. entries[1].name .. " " .. table.concat(entries[1].ids, ","), "1 Kick 1766", "bad IDs, names and entries left out")
+    settings.plateDebuffMediumList = {}
+    Equal(#Lists.Entries("medium") .. " " .. tostring(Lists.IsDefault("medium")), "0 false", "an emptied list stays empty")
+    -- Sizes: 14 to 60, whole, the default when unreadable.
+    for _, case in ipairs({ { 99, 60 }, { 3, 14 }, { "x", 20 }, { 0 / 0, 20 }, { 33.4, 33 } }) do
+        settings.plateDebuffSmall = case[1]
+        Equal(Lists.Size("small"), case[2], "Small Size " .. tostring(case[1]))
+    end
+    Equal(Lists.Size("large") .. " " .. Lists.Size("medium"), "34 26", "34 and 26 until moved")
+    C_Spell = nil
 end
 
 Equal(table.concat(reported, " || "), "", "no error handed to the game's error handler")
