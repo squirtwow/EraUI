@@ -24,9 +24,9 @@ E.PlateDebuffRows = PR
 PR.WORDS = "debuff debuffs size sizes bigger big small cc crowd control blind fear sap kidney cheap shot polymorph sheep"
     .. " mortal strike hamstring nameplate nameplates plates list lists spells important icons"
 PR.BOX_WIDTH, PR.PAD = 352, 10
--- two to a line, 6 apart, across the box (a pixel shorter since the box's
--- heading, so the page still fits on one screen)
-PR.CELL, PR.CELL_HEIGHT, PR.CELL_STEP = 163, 15, 16
+-- three to a line, 7 apart, across the box (three since the longer default
+-- lists, 7 Dec 2026, so the page still fits on one screen)
+PR.CELL, PR.CELL_HEIGHT, PR.CELL_STEP, PR.PER_LINE, PR.CELL_GAP = 106, 15, 16, 3, 7
 PR.HEADER = 22 -- a list's name, its box, Add and Reset
 PR.HINT = "Type a name or spell ID. Every other debuff is Small."
 PR.HEADING, PR.HEADING_HEIGHT = "Debuff Sizes: your spell lists (enemy nameplates)", 16
@@ -367,6 +367,27 @@ local function ResetClick(button)
     PR.RefreshBox()
 end
 
+-- A cell's name a touch smaller (down to 8) when it's too long for the cell, so no name is cut off.
+local NAME_ROOM = PR.CELL - 4 - 2 - 13 - 1
+local function FitName(cell, name)
+    local text = cell.text
+    local font, size, flags = text:GetFont()
+    cell.nameSize = cell.nameSize or size or 10
+    size = cell.nameSize
+    if font then text:SetFont(font, size, flags or "") end
+    text:SetText(name)
+    local function Wide()
+        local w = text.GetUnboundedStringWidth and text:GetUnboundedStringWidth()
+        if type(w) ~= "number" or w <= 0 then w = text:GetStringWidth() or 0 end
+        return w
+    end
+    while font and size > 8 and Wide() > NAME_ROOM do
+        size = size - .5
+        text:SetFont(font, size, flags or "")
+        text:SetText(name)
+    end
+end
+
 -- One name on a list with its x, made the first time the list is that long.
 local function Cell(column, index)
     local cell = column.cells[index]
@@ -377,13 +398,13 @@ local function Cell(column, index)
     cell:SetBackdrop(R.BACKDROP)
     cell:SetBackdropColor(.06, .07, .085, 1)
     cell:SetBackdropBorderColor(.19, .2, .24, 1)
-    cell.remove = R.Button(cell, "x", 16, 14)
+    cell.remove = R.Button(cell, "x", 13, 13)
     cell.remove:SetPoint("RIGHT", cell, "RIGHT", -1, 0)
     cell.remove:SetScript("OnClick", RemoveClick)
     cell.remove.cell = cell
     cell.text = R.Text(cell, "", 10)
-    cell.text:SetPoint("LEFT", cell, "LEFT", 5, 0)
-    cell.text:SetPoint("RIGHT", cell.remove, "LEFT", -3, 0)
+    cell.text:SetPoint("LEFT", cell, "LEFT", 4, 0)
+    cell.text:SetPoint("RIGHT", cell.remove, "LEFT", -2, 0)
     cell.text:SetJustifyH("LEFT")
     cell.text:SetWordWrap(false)
     cell.which = column.which
@@ -449,16 +470,16 @@ function PR.RefreshBox()
             local cell = entry and Cell(column, index) or column.cells[index]
             if entry then
                 cell.index = index
-                cell.text:SetText(entry.name)
+                FitName(cell, entry.name)
                 cell:ClearAllPoints()
-                local across, down = (index - 1) % 2, math.floor((index - 1) / 2)
-                cell:SetPoint("TOPLEFT", column, "TOPLEFT", across * (PR.CELL + 6), -(PR.HEADER + 4) - down * PR.CELL_STEP)
+                local across, down = (index - 1) % PR.PER_LINE, math.floor((index - 1) / PR.PER_LINE)
+                cell:SetPoint("TOPLEFT", column, "TOPLEFT", across * (PR.CELL + PR.CELL_GAP), -(PR.HEADER + 4) - down * PR.CELL_STEP)
                 cell:Show()
             elseif cell then
                 cell:Hide()
             end
         end
-        local lines = math.max(1, math.ceil(#entries / 2))
+        local lines = math.max(1, math.ceil(#entries / PR.PER_LINE))
         local height = PR.HEADER + 4 + lines * PR.CELL_STEP
         column:ClearAllPoints()
         column:SetPoint("TOPLEFT", box, "TOPLEFT", PR.PAD, -y)

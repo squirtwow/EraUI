@@ -86,10 +86,22 @@ function G.Available()
     return CustomAuraContainerSlotDefaultOptions ~= nil and Lists() ~= nil
 end
 
--- A plate that gets them: the option on, the plate in the look, an enemy.
+-- In a battleground or arena. There the game locks enemy players' auras,
+-- and our containers (an addon's) hitting them spammed "attempted to iterate
+-- a table that cannot be accessed while tainted" (Squirt, 7 Dec 2026): the
+-- game's own debuff icons stay there instead.
+function G.InPvP()
+    if type(IsInInstance) ~= "function" then return false end
+    local fine, inside, kind = pcall(IsInInstance)
+    if not fine or Look.Secret(kind) then return false end
+    return inside == true and (kind == "pvp" or kind == "arena")
+end
+
+-- A plate that gets them: the option on, the plate in the look, an enemy,
+-- outside a battleground or arena.
 function G.Wanted(unitFrame)
     return P.active == true and P.dressed[unitFrame] == true and Setting("plateDebuffGroups") == true
-        and G.Available() and P.Enemy(unitFrame)
+        and G.Available() and P.Enemy(unitFrame) and not G.InPvP()
 end
 
 ---------------------------------------------------------------------------

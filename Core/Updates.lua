@@ -6,6 +6,18 @@ local _, EraUI = ...
 
 local UPDATES = {
     {
+        version = "1.8.15",
+        sections = {
+            { "Changed", {
+                "Debuff Sizes has more crowd control on Large and more key debuffs on Medium. Reset a list to get them.",
+                "Debuff Sizes now shrinks long spell names to fit instead of cutting them off.",
+            } },
+            { "Fixed", {
+                "Debuff Sizes no longer spams errors in battlegrounds and arenas. The game's own debuff icons show there.",
+            } },
+        },
+    },
+    {
         version = "1.8.14",
         sections = {
             { "Added", {

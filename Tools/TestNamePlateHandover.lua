@@ -1224,16 +1224,18 @@ do
         end
     end
     Equal(table.concat(bad, ","), "", "no name twice, no ID twice or on both lists")
-    Equal(#Lists.Entries("large") .. " " .. #Lists.Entries("medium") .. " " .. tostring(Lists.IsDefault("large")), "19 10 true",
-        "19 Large and 10 Medium, until you change one")
+    Equal(#Lists.Entries("large") .. " " .. #Lists.Entries("medium") .. " " .. tostring(Lists.IsDefault("large")), "26 14 true",
+        "26 Large and 14 Medium, until you change one")
     local wanted = "Blind,Sap,Gouge,Kidney Shot,Cheap Shot,Fear,Psychic Scream,Intimidating Shout,Howl of Terror,Polymorph,"
-        .. "Hammer of Justice,Death Coil,Seduction,Spell Lock,Intimidation,Hibernate,Freezing Trap,Scatter Shot,Wyvern Sting"
+        .. "Hammer of Justice,Death Coil,Seduction,Spell Lock,Intimidation,Hibernate,Freezing Trap,Scatter Shot,Wyvern Sting,"
+        .. "Bash,Pounce,Charge Stun,Intercept Stun,Concussion Blow,War Stomp,Mind Control"
     local got = {}
     for _, entry in ipairs(Lists.Entries("large")) do got[#got + 1] = entry.name end
     Equal(table.concat(got, ","), wanted, "Large: the approved crowd control")
     got = {}
     for _, entry in ipairs(Lists.Entries("medium")) do got[#got + 1] = entry.name end
-    Equal(table.concat(got, ","), "Mortal Strike,Wound Poison,Aimed Shot,Hamstring,Crippling Poison,Frost Nova,Entangling Roots,Counterspell,Kick,Silence",
+    Equal(table.concat(got, ","), "Mortal Strike,Wound Poison,Aimed Shot,Hamstring,Crippling Poison,Frost Nova,Entangling Roots,Counterspell,Kick,Silence,"
+        .. "Disarm,Viper Sting,Curse of Tongues,Feral Charge",
         "Medium: the approved key debuffs")
     -- Pets' crowd control: the felhunter's Spell Lock goes by its silence on
     -- the target (24259) as well as the pet's two ranks; the hunter pet's
@@ -1269,7 +1271,7 @@ do
     local fine, said = Lists.Add("large", "  rend ")
     Equal(tostring(fine) .. " " .. said, "true Added Rend to Large.", "added by name")
     local list = settings.plateDebuffLargeList
-    Equal(list[#list].name .. " " .. table.concat(list[#list].ids, ",") .. " " .. #list, "Rend 772,6546,6547,6548,11572,11573,11574 20",
+    Equal(list[#list].name .. " " .. table.concat(list[#list].ids, ",") .. " " .. #list, "Rend 772,6546,6547,6548,11572,11573,11574 27",
         "a name counts for all its ranks")
     Equal(saves .. " " .. refreshes .. " " .. tostring(Lists.IsDefault("large")), "1 1 false", "saved once changed, the plates told")
     -- By ID: found by its name, never on two lists; unknown ones refused.
@@ -1288,9 +1290,9 @@ do
     Equal(tostring(fine) .. " " .. said, "true Moved Rend from Large to Medium.",
         "added to the other list: moved there")
     Equal(tostring(Lists.Find("Rend")) .. " " .. #settings.plateDebuffLargeList .. " " .. settings.plateDebuffMediumList[#settings.plateDebuffMediumList].name,
-        "medium 19 Rend", "off Large, last on Medium")
+        "medium 26 Rend", "off Large, last on Medium")
     fine, said = Lists.Add("large", "Rend")
-    Equal(tostring(fine) .. " " .. tostring(Lists.Find("Rend")) .. " " .. #settings.plateDebuffLargeList, "true large 20", "and back")
+    Equal(tostring(fine) .. " " .. tostring(Lists.Find("Rend")) .. " " .. #settings.plateDebuffLargeList, "true large 27", "and back")
     for _, case in ipairs({ { "Made Up Spell", "No spell called Made Up Spell found. Try its spell ID." },
         { "999999", "No spell has the ID 999999." }, { "  ", "Type a spell's name or ID." }, { "1.5", "That isn't a spell ID." } }) do
         fine, said = Lists.Add("medium", case[1])
@@ -1298,11 +1300,11 @@ do
     end
     -- Removed, by place.
     local name = Lists.Remove("large", 1)
-    Equal(name .. " " .. #Lists.Entries("large") .. " " .. Lists.Entries("large")[1].name, "Blind 19 Sap", "taken off: Blind")
+    Equal(name .. " " .. #Lists.Entries("large") .. " " .. Lists.Entries("large")[1].name, "Blind 26 Sap", "taken off: Blind")
     Equal(Lists.Remove("large", 99), nil, "nothing there: nothing taken")
     -- Reset: nothing saved, the built-in list back.
     Lists.Reset("large")
-    Equal(tostring(settings.plateDebuffLargeList) .. " " .. #Lists.Entries("large") .. " " .. tostring(Lists.IsDefault("large")), "nil 19 true",
+    Equal(tostring(settings.plateDebuffLargeList) .. " " .. #Lists.Entries("large") .. " " .. tostring(Lists.IsDefault("large")), "nil 26 true",
         "Reset: the list EraUI comes with")
     -- A saved list read safely; an emptied one stays empty.
     settings.plateDebuffMediumList = { { name = "Kick", ids = { 1766, "x", 1766, 0 / 0, -3, 1.5 } }, { name = "", ids = { 1 } }, "junk",

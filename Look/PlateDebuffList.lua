@@ -53,6 +53,14 @@ L.DEFAULTS = {
         { "Freezing Trap", { 3355, 14308, 14309 }, "Hunter" },
         { "Scatter Shot", { 19503 }, "Hunter" },
         { "Wyvern Sting", { 19386, 24132, 24133 }, "Hunter" },
+        -- The stuns and Mind Control PvP players watch for too (Squirt, 7 Dec 2026).
+        { "Bash", { 5211, 6798, 8983 }, "Druid" },
+        { "Pounce", { 9005, 9823, 9827 }, "Druid" },
+        { "Charge Stun", { 7922 }, "Warrior" },
+        { "Intercept Stun", { 20253, 20614, 20615 }, "Warrior" },
+        { "Concussion Blow", { 12809 }, "Warrior" },
+        { "War Stomp", { 20549 }, "Tauren" },
+        { "Mind Control", { 605, 10911, 10912 }, "Priest" },
     },
     medium = {
         { "Mortal Strike", { 12294, 21551, 21552, 21553 }, "Warrior" },
@@ -65,6 +73,10 @@ L.DEFAULTS = {
         { "Counterspell", { 2139, 18469 }, "Mage" },
         { "Kick", { 1766, 1767, 1768, 1769, 18425 }, "Rogue" },
         { "Silence", { 15487 }, "Priest" },
+        { "Disarm", { 676 }, "Warrior" },
+        { "Viper Sting", { 3034, 14279, 14280 }, "Hunter" },
+        { "Curse of Tongues", { 1714, 11719 }, "Warlock" },
+        { "Feral Charge", { 19675, 1238122 }, "Druid" },
     },
 }
 

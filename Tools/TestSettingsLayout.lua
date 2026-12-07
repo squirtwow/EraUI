@@ -4269,9 +4269,11 @@ do
   return table.concat(out, ",")
  end
  local LARGE = "Blind,Sap,Gouge,Kidney Shot,Cheap Shot,Fear,Psychic Scream,Intimidating Shout,Howl of Terror,Polymorph,Hammer of Justice,"
-  .. "Death Coil,Seduction,Spell Lock,Intimidation,Hibernate,Freezing Trap,Scatter Shot,Wyvern Sting"
+  .. "Death Coil,Seduction,Spell Lock,Intimidation,Hibernate,Freezing Trap,Scatter Shot,Wyvern Sting,"
+  .. "Bash,Pounce,Charge Stun,Intercept Stun,Concussion Blow,War Stomp,Mind Control"
  equal(Names(colL), LARGE, "the Large list EraUI comes with (pets' crowd control too)")
- equal(Names(colM), "Mortal Strike,Wound Poison,Aimed Shot,Hamstring,Crippling Poison,Frost Nova,Entangling Roots,Counterspell,Kick,Silence",
+ equal(Names(colM), "Mortal Strike,Wound Poison,Aimed Shot,Hamstring,Crippling Poison,Frost Nova,Entangling Roots,Counterspell,Kick,Silence,"
+  .. "Disarm,Viper Sting,Curse of Tongues,Feral Charge",
   "the Medium list EraUI comes with")
  equal(colL.title:GetText() .. " / " .. colM.title:GetText(), "Large / Medium", "each list named")
  local function Inside(label)
@@ -4303,7 +4305,7 @@ do
  colL.edit:SetText("Rend"); colL.add:Click(); Flush()
  equal(box.hint:GetText() .. " / " .. colL.edit:GetText() .. " / " .. calls, "Added Rend to Large. /  / 1", "Add: added, the box emptied, the plates told")
  equal(Names(colL), LARGE .. ",Rend", "Rend last on Large")
- equal(#E.settings.plateDebuffLargeList .. " " .. E.settings.plateDebuffLargeList[20].name, "20 Rend", "the whole list saved once changed")
+ equal(#E.settings.plateDebuffLargeList .. " " .. E.settings.plateDebuffLargeList[27].name, "27 Rend", "the whole list saved once changed")
  colL.edit:SetText("772"); colL.edit:Fire("OnEnterPressed"); Flush()
  equal(box.hint:GetText() .. " / " .. colL.edit:GetText(), "Rend is already on the Large list. / 772", "Enter adds too; never twice")
  colL.edit:SetText("")
