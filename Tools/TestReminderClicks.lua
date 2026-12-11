@@ -1055,7 +1055,12 @@ mender.noMana[3661]=nil
 mender.pet.dead=true;mender.M:Refresh()
 Equal(mender:row("petHealth"),nil,"a dead pet: no PET LOW HEALTH!")
 Equal(mender:row("petDead")~=nil,true,"PET DEAD! instead")
+-- Gone straight after dying (Revive Pet cast): still PET DEAD!, no SUMMON PET!.
 mender.pet.dead=false;mender.pet.exists=false;mender.M:Refresh()
+Equal(tostring(mender:row("petDead")~=nil).." "..tostring(mender:row("pet")==nil),"true true","reviving: PET DEAD! stays, no SUMMON PET!")
+-- Back alive, then dismissed: SUMMON PET!.
+mender.pet.exists=true;mender.M:Refresh()
+mender.pet.exists=false;mender.M:Refresh()
 Equal(mender:row("petHealth"),nil,"no pet: no PET LOW HEALTH!")
 Equal(mender:click(mender:row("pet")),"/cast [nocombat] Call Pet","SUMMON PET! instead")
 mender.pet.exists=true;mender.pet.health=20

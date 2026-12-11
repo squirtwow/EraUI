@@ -243,8 +243,28 @@ end
 local QUEST_SCROLLS = Look.Words("QuestDetailScrollFrame QuestProgressScrollFrame QuestRewardScrollFrame QuestGreetingScrollFrame")
 local QUEST_PANELS = Look.Words("QuestFrameDetailPanel QuestFrameProgressPanel QuestFrameRewardPanel QuestFrameGreetingPanel")
 
+-- A quest from a poster or an object can bring its own paper (the game's
+-- material art, four fixed-size corners on each quest page). Sized for the
+-- game's taller window, it spilled past the shortened one (Squirt, 12 Dec
+-- 2026, a Searing Gorge wanted poster), so it's faded and the quest reads
+-- on the page every other quest uses. The game only shows and retextures
+-- those corners, never their alpha, so once is enough.
+local MATERIAL_CORNERS = Look.Words("MaterialTopLeft MaterialTopRight MaterialBotLeft MaterialBotRight")
+
+local function FadeMaterial(panels)
+    for _, panel in ipairs(panels) do
+        local name = panel.GetName and panel:GetName()
+        for _, corner in ipairs(MATERIAL_CORNERS) do
+            local piece = panel[corner] or (name and _G[name .. corner])
+            if piece then Look.Fade(piece) end
+        end
+    end
+end
+
 function X.Quest(window)
-    Shorten(window, Listed(QUEST_SCROLLS), Listed(QUEST_PANELS), {})
+    local panels = Listed(QUEST_PANELS)
+    Shorten(window, Listed(QUEST_SCROLLS), panels, {})
+    FadeMaterial(panels)
     X.QuestRewards()
     if not Once("questRewards") then return end
     local function Again()

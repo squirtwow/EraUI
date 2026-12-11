@@ -310,6 +310,7 @@ local classIconCoords = CLASS_ICON_TCOORDS or {
 local settingHelp = {
     discardCheapestJunk = "With full bags, looting deletes your cheapest grey stack to make room and says which in chat. Never in combat; hold Shift to skip.",
     openClams = "Clams in your bags open by themselves out of a fight, never at a vendor or bank. A clam button shows while you carry some.",
+    mailFavourites = "Names beside Send Mail fill the To box in one click. Click the star in the To box to save a name; your characters add themselves.",
     plainAddonList = "The game's AddOn list as one plain list, without category headings or addons tucked under others. Search and ticks work as before.",
     hideRestInCities = "In a capital city your level shows instead of the resting Zzz on your player frame. Everywhere else the Zzz shows as before.",
     classColourFriends = "Online friends' names in their class colour in the friends list. For Battle.net friends, only the character's name.",
@@ -507,6 +508,7 @@ local settingHelp = {
     tooltipSkin = "Classic dark tooltips with grey borders for items, spells, units and map buttons. In Dark Mode the border follows the Darkness slider.",
     hideZoneText = "Hides the big zone and subzone names that pop up. The minimap still shows them.",
     maxCameraZoom = "Lets the camera pull back further, to 2.6. Off puts your earlier limit back.",
+    noWhatsNewPopup = "What's New no longer opens by itself after an update. The Changelog button and /era updates still show it.",
     cursorRing = "A ring follows your mouse pointer. Its colour, size and thickness show under it while it's on.",
     cursorTrail = "A short, soft trail follows your cursor and fades when you stop. Its options show under it while it's on.",
     hunterFeed = "A button to feed your pet when it's unhappy. Right-click the button to unlock and move it; Pet Feeding Options are below.",
@@ -889,6 +891,13 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
             else
                 EraUI:Status("Open Clams "..(value and "enabled. Clams open by themselves out of a fight." or "disabled."))
             end
+            return
+        end
+        -- Mail Favourites: its list and star show, or go, at once
+        -- (Modules/MailFavourites.lua).
+        if key=="mailFavourites" then
+            if EraUI.modules.MailFavourites then EraUI.modules.MailFavourites:Refresh() end
+            EraUI:Status("Mail Favourites "..(value and "enabled. Your names show beside a mailbox's Send Mail tab." or "disabled."))
             return
         end
         -- Show Their Level: the friend rows showing are done afresh at once
@@ -1557,6 +1566,8 @@ local function BuildToggleRows(frame)
     MakeCheck(frame, "Popups", "popups", nil, "Classic confirmation prompts.", false)
     MakeCheck(frame, "Settings Window", "blizzardSettings", nil, "Classic frame for the game's Settings window.", false)
     MakeCheck(frame, "Mail", "mailSkin", nil, "Classic mailbox and letter windows.", false)
+    local mailBook = MakeCheck(frame, "Mail Favourites", "mailFavourites", nil, "Saved names beside Send Mail, one click to fill in.", false)
+    mailBook.searchText = mailBook.searchText .. " mail mailbox favourite favourites favorite alt alts character characters recipient send to address name star"
     MakeCheck(frame, "Auction House", "auctionHouse", nil, "Classic auction house window.", false)
     MakeCheck(frame, "Damage Meter", "damageMeterSkin", nil, "Classic frame, bars and text for Blizzard's damage meter.", false)
     MakeCheck(frame, "Other Windows", "otherWindows", nil, "Trade, taxi, macros, calendar and other windows.", false)
@@ -1570,6 +1581,8 @@ local function BuildToggleRows(frame)
     -- Screen & Cursor.
     MakeCheck(frame, "Hide Zone Announcements", "hideZoneText", nil, "Hide large zone announcements; minimap names remain.", false)
     MakeCheck(frame, "Maximum Camera Distance", "maxCameraZoom", nil, "Raise the camera limit to 2.6. Off restores your earlier limit.", false)
+    local quiet = MakeCheck(frame, "No What's New Pop-up", "noWhatsNewPopup", nil, "What's New stays shut after an update.", false)
+    quiet.searchText = quiet.searchText .. " whats new what's new changelog update notes popup pop-up pop up window"
 end
 
 local function RefreshCursor()

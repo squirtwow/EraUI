@@ -105,7 +105,7 @@ local TABS = {
             S("World map", {"mapQuestObjectives", "movableMap", "revealMap"})}},
     windows = {name = "Windows & Tooltips", icon = "Interface\\Icons\\INV_Misc_Gear_01",
         about = "Classic frames for the game's windows, and tooltips.", sections = {
-            S("Windows", {"gameMenu", "popups", "blizzardSettings", "mailSkin", "auctionHouse", "damageMeterSkin",
+            S("Windows", {"gameMenu", "popups", "blizzardSettings", "mailSkin", "mailFavourites", "auctionHouse", "damageMeterSkin",
                 "otherWindows", "plainAddonList", "contextMenus"}),
             S("Tooltips", {"tooltipSkin", "tooltipIDs"})}},
     class = {about = "Tools for your class. Each class sees its own.", sections = {
@@ -182,7 +182,7 @@ local TABS = {
                 "healerManaRaid", "healerManaWidth", "healerManaScale", "healerManaLow", "healerManaPlace"})}},
     screen = {name = "Screen & Cursor", icon = "Interface\\Icons\\Spell_Nature_FarSight",
         about = "The screen, your cursor, the AFK screen and mini-games.", subs = {
-            {id = "screenmain", name = "Screen", sections = {S("Screen", {"hideZoneText", "maxCameraZoom", "damageFont", "damageTextScale"})}},
+            {id = "screenmain", name = "Screen", sections = {S("Screen", {"hideZoneText", "maxCameraZoom", "noWhatsNewPopup", "damageFont", "damageTextScale"})}},
             {id = "cursor", name = "Cursor", sections = {
                 S("Cursor ring", {"cursorRing", "cursorRingClassColour", "cursorRingSize", "cursorRingThickness"}),
                 S("Cast ring and trail", {"cursorCastRing", "cursorCastClassColour", "cursorCastSize", "cursorCastOpacity",

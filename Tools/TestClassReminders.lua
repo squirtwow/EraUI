@@ -106,6 +106,14 @@ equal(check("petDead"),true,"dead hunter pet has dedicated reminder")
 units.pet.exists=false
 equal(check("petDead"),true,"known dead state wins over missing unit")
 equal(check("pet"),false,"dead dismissed unit does not request Call Pet")
+-- Casting Revive Pet drops the dead pet: no unit at all reads as still dead.
+units.pet.dead=false
+equal(check("petDead"),true,"a pet seen dead, then gone (Revive Pet cast), still PET DEAD!")
+equal(check("pet"),false,"and no SUMMON PET! while reviving")
+units.pet.exists=true;equal(check("pet"),false,"revived: alive")
+units.pet.exists=false;equal(check("pet"),true,"alive, then dismissed: SUMMON PET! again")
+equal(check("petDead"),false,"and no PET DEAD!")
+units.pet.dead=true
 units.pet.exists=true
 units.pet.dead=false;equal(check("pet"),false,"living hunter pet")
 equal(check("petDead"),false,"living pet needs no revival")

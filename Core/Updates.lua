@@ -6,6 +6,22 @@ local _, EraUI = ...
 
 local UPDATES = {
     {
+        version = "1.8.16",
+        sections = {
+            { "Added", {
+                "No What's New Pop-up (Screen & Cursor): What's New stays shut after an update. The Changelog button still opens it.",
+                "Mail Favourites (Windows & Tooltips): saved names beside Send Mail fill the To box in one click.",
+            } },
+            { "Fixed", {
+                "Casting Revive Pet no longer flips PET DEAD! to SUMMON PET!.",
+                "Enemy Nameplates no longer spams errors in battlegrounds.",
+                "Debuff Sizes on Nameplates no longer spams errors in battlegrounds.",
+                "A debuff's time under its icon is no longer half hidden by its border.",
+                "A few poster quests' paper no longer spills out of the quest window.",
+            } },
+        },
+    },
+    {
         version = "1.8.15",
         sections = {
             { "Changed", {
@@ -943,3 +959,190 @@ local function Show()
 end
 
 EraUI.ShowUpdateNotes = Show
+
+-- Holidays ------------------------------------------------------------------------
+-- A thank-you for the festive season (Squirt, 6 Dec 2026), the same one
+-- Forever Enhanced Cooldown Manager shows. Once a season per account, from
+-- 20 December to 5 January, a few seconds after logging in, never in a
+-- fight, after the welcome or What's New if one is open. Whichever of the two
+-- addons shows it first leaves a mark (SQUIRT_HOLIDAY_SHOWN), and the other
+-- only marks its season seen, so a player with both sees it once. The season
+-- seen is kept in EraUIDB.holidaySeen. /era holiday shows it any time.
+local holiday
+
+-- The season this date falls in (the year its December is in), or nil.
+local function Season()
+    local now = type(date) == "function" and date("*t")
+    if type(now) ~= "table" then return nil end
+    if now.month == 12 and now.day >= 20 then return now.year end
+    if now.month == 1 and now.day <= 5 then return now.year - 1 end
+end
+
+local function HolidaySeen()
+    return type(EraUIDB) == "table" and type(EraUIDB.holidaySeen) == "number" and EraUIDB.holidaySeen or nil
+end
+
+local function BuildHoliday()
+    holiday = CreateFrame("Frame", "EraUIHoliday", UIParent, "BackdropTemplate")
+    holiday:SetSize(420, 300)
+    holiday:SetPoint("CENTER", 0, 80)
+    holiday:SetFrameStrata("FULLSCREEN_DIALOG")
+    holiday:SetToplevel(true)
+    holiday:SetClampedToScreen(true)
+    holiday:EnableMouse(true)
+    holiday:SetMovable(true)
+    holiday:RegisterForDrag("LeftButton")
+    holiday:SetScript("OnDragStart", holiday.StartMoving)
+    holiday:SetScript("OnDragStop", holiday.StopMovingOrSizing)
+    holiday:SetScript("OnHide", function(self) self:StopMovingOrSizing() end)
+    holiday:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8",
+        edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    holiday:SetBackdropColor(.026, .029, .037, 1)
+    holiday:SetBackdropBorderColor(.19, .20, .24, 1)
+    holiday:Hide()
+    table.insert(UISpecialFrames, "EraUIHoliday")
+
+    local stripe = holiday:CreateTexture(nil, "ARTWORK")
+    stripe:SetPoint("TOPLEFT", 1, -1)
+    stripe:SetPoint("TOPRIGHT", -1, -1)
+    stripe:SetHeight(3)
+    holiday.stripe = stripe
+
+    -- A night sky fading down into the window's own colour, with snow
+    -- falling through it.
+    local sky = CreateFrame("Frame", nil, holiday)
+    sky:SetPoint("TOPLEFT", 1, -4)
+    sky:SetPoint("BOTTOMRIGHT", -1, 1)
+    sky:SetClipsChildren(true)
+    local glow = sky:CreateTexture(nil, "BACKGROUND")
+    glow:SetPoint("TOPLEFT")
+    glow:SetPoint("TOPRIGHT")
+    glow:SetHeight(190)
+    glow:SetColorTexture(1, 1, 1, 1)
+    if glow.SetGradient and CreateColor then
+        glow:SetGradient("VERTICAL", CreateColor(.026, .029, .037, 0), CreateColor(.10, .16, .34, .9))
+    else
+        glow:SetColorTexture(.10, .16, .34, .4)
+    end
+    -- Flakes of a few sizes, each falling at its own speed from its own
+    -- spot, over and over; only while the window shows.
+    for i = 1, 26 do
+        local flake = sky:CreateTexture(nil, "ARTWORK")
+        local size = 2 + (i * 7) % 4
+        flake:SetSize(size, size)
+        flake:SetColorTexture(1, 1, 1, .35 + ((i * 13) % 5) * .1)
+        flake:SetPoint("TOPLEFT", sky, "TOPLEFT", ((i * 53) % 410) + 4, 8)
+        local fall = flake:CreateAnimationGroup()
+        fall:SetLooping("REPEAT")
+        local move = fall:CreateAnimation("Translation")
+        move:SetOffset(((i % 3) - 1) * 14, -300)
+        move:SetDuration(6 + (i * 11) % 7)
+        move:SetStartDelay((i * 0.37) % 5)
+        fall:Play()
+    end
+
+    -- Everything else sits in front of the snow.
+    local front = CreateFrame("Frame", nil, holiday)
+    front:SetAllPoints()
+    front:SetFrameLevel(sky:GetFrameLevel() + 2)
+
+    -- A row of the season's things from the game: fireworks, a gift, a
+    -- snowball, each bobbing a little, out of step with the others.
+    local ICONS = { 135989, 133202, 132387, 135808, 136006 }
+    local row = CreateFrame("Frame", nil, front)
+    row:SetSize(#ICONS * 44 - 10, 34)
+    row:SetPoint("TOP", 0, -26)
+    for i, file in ipairs(ICONS) do
+        local icon = row:CreateTexture(nil, "ARTWORK")
+        icon:SetSize(34, 34)
+        icon:SetPoint("LEFT", (i - 1) * 44, 0)
+        icon:SetTexture(file)
+        icon:SetTexCoord(.07, .93, .07, .93)
+        local bob = icon:CreateAnimationGroup()
+        bob:SetLooping("BOUNCE")
+        local up = bob:CreateAnimation("Translation")
+        up:SetOffset(0, 4)
+        up:SetDuration(1.1 + i * .15)
+        up:SetSmoothing("IN_OUT")
+        bob:Play()
+    end
+
+    local heading = front:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+    heading:SetPoint("TOP", row, "BOTTOM", 0, -16)
+    heading:SetTextColor(1, .84, .35)
+    heading:SetText("Happy holidays!")
+    local body = front:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    body:SetPoint("TOP", heading, "BOTTOM", 0, -14)
+    body:SetWidth(370)
+    body:SetJustifyH("CENTER")
+    body:SetSpacing(3)
+    body:SetText("Thank you for all your support this year. Your comments, ideas and bug reports"
+        .. " have shaped this addon from the start.\n\nWishing you a happy festive season and a great new year.")
+    local name = front:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    name:SetPoint("BOTTOMLEFT", 22, 28)
+    name:SetTextColor(.62, .64, .70)
+    name:SetText("Squirt")
+
+    local done = CreateFrame("Button", nil, front, "BackdropTemplate")
+    done:SetSize(120, 34)
+    done:SetPoint("BOTTOMRIGHT", -20, 18)
+    done:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8",
+        edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    local label = done:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    label:SetPoint("CENTER")
+    label:SetText("Thanks!")
+    done:SetScript("OnClick", function() holiday:Hide() end)
+    done:SetScript("OnEnter", function(self)
+        local r, g, b = ClassColour()
+        self:SetBackdropColor(r * .3, g * .3, b * .3, 1)
+    end)
+    done:SetScript("OnLeave", function(self)
+        local r, g, b = ClassColour()
+        self:SetBackdropColor(r * .2, g * .2, b * .2, 1)
+    end)
+    holiday.done = done
+end
+
+local function ShowHoliday()
+    if not holiday then BuildHoliday() end
+    local r, g, b = ClassColour()
+    holiday.stripe:SetColorTexture(r, g, b, 1)
+    holiday.done:SetBackdropColor(r * .2, g * .2, b * .2, 1)
+    holiday.done:SetBackdropBorderColor(r, g, b, 1)
+    holiday:Show()
+    holiday:Raise()
+end
+EraUI.ShowHoliday = ShowHoliday
+
+-- After the welcome and What's New, not over them.
+local function Busy()
+    for _, name in ipairs({ "EraUIWelcome", "EraUIUpdates" }) do
+        local frame = _G[name]
+        if frame and frame:IsShown() then return true end
+    end
+    return InCombatLockdown()
+end
+
+local holidayEvents = CreateFrame("Frame")
+holidayEvents:RegisterEvent("PLAYER_ENTERING_WORLD")
+holidayEvents:SetScript("OnEvent", function(self)
+    self:UnregisterAllEvents()
+    local season = Season()
+    if not season or HolidaySeen() == season then return end
+    local tries = 0
+    local function Try()
+        if HolidaySeen() == season then return end
+        tries = tries + 1
+        -- Give up for this session after ten minutes of waiting.
+        if Busy() then
+            if tries < 300 then C_Timer.After(2, Try) end
+            return
+        end
+        if type(EraUIDB) == "table" then EraUIDB.holidaySeen = season end
+        if EraUI.GetSetting and EraUI:GetSetting("enabled") == false then return end
+        if SQUIRT_HOLIDAY_SHOWN == season then return end
+        SQUIRT_HOLIDAY_SHOWN = season
+        ShowHoliday()
+    end
+    C_Timer.After(5, Try)
+end)

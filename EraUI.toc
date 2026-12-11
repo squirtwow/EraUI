@@ -2,7 +2,7 @@
 ## Title: EraUI
 ## Notes: Classic interface for WoW Forever, with EraUI quality-of-life options.
 ## Author: Squirt
-## Version: 1.8.15
+## Version: 1.8.16
 ## SavedVariables: EraUIDB, EraUIClassicDB
 ## SavedVariablesPerCharacter: EraUIClassicCharDB
 ## IconTexture: Interface\AddOns\EraUI\Media\EraUIIcon.tga
@@ -168,6 +168,7 @@ Modules\CombatFont.lua
 Modules\UpdateCheck.lua
 Modules\JunkDiscard.lua
 Modules\OpenClams.lua
+Modules\MailFavourites.lua
 Modules\PlainAddonList.lua
 Modules\RestInCities.lua
 Modules\ClassFriends.lua

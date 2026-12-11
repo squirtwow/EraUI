@@ -424,8 +424,10 @@ local function CheckUpdateNotes()
         local showNotes = ns.db.updateNotesSeen ~= "" or hasSeenWelcome
         ns.db.updateNotesSeen = EraUI.version
         ns.MirrorSave()
+        -- No What's New Pop-up: the version is still marked seen, so ticking
+        -- it later never brings back an old version's notes.
         if showNotes and not welcomeShownThisSession and not CharacterWelcome().exploreSettings
-            and EraUI.ShowUpdateNotes then
+            and not EraUI:GetSetting("noWhatsNewPopup") and EraUI.ShowUpdateNotes then
             C_Timer.After(1.5, EraUI.ShowUpdateNotes)
         end
     end

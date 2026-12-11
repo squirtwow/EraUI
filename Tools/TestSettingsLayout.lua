@@ -56,7 +56,7 @@ local EXPECTED = {
     "coordinates", "rememberMinimapZoom"}},
     {"WORLD MAP", {"mapQuestObjectives", "movableMap", "revealMap"}}}}}},
   {"windows", "Windows & Tooltips", "Classic frames for the game's windows, and tooltips.", {
-   {"main", nil, {{"WINDOWS", {"gameMenu", "popups", "blizzardSettings", "mailSkin", "auctionHouse", "damageMeterSkin",
+   {"main", nil, {{"WINDOWS", {"gameMenu", "popups", "blizzardSettings", "mailSkin", "mailFavourites", "auctionHouse", "damageMeterSkin",
     "otherWindows", "plainAddonList", "contextMenus"}}, {"TOOLTIPS", {"tooltipSkin", "tooltipIDs"}}}}}},
  }},
  {group = "GAMEPLAY", tabs = {
@@ -107,7 +107,7 @@ local EXPECTED = {
  }},
  {group = "EXTRAS", tabs = {
   {"screen", "Screen & Cursor", "The screen, your cursor, the AFK screen and mini-games.", {
-   {"screenmain", "Screen", {{"SCREEN", {"hideZoneText", "maxCameraZoom", "damageFont", "damageTextScale"}}}},
+   {"screenmain", "Screen", {{"SCREEN", {"hideZoneText", "maxCameraZoom", "noWhatsNewPopup", "damageFont", "damageTextScale"}}}},
    {"cursor", "Cursor", {{"CURSOR RING", {"cursorRing", "cursorRingClassColour", "cursorRingSize", "cursorRingThickness"}},
     {"CAST RING AND TRAIL", {"cursorCastRing", "cursorCastClassColour", "cursorCastSize", "cursorCastOpacity", "cursorCastColour",
      "cursorTrail", "cursorTrailClassColour", "cursorTrailSize", "cursorTrailOpacity", "cursorTrailLength", "cursorTrailColour"}}}},
@@ -1478,7 +1478,7 @@ do
  -- Context Menus, last on Windows & Tooltips (after Plain AddOn List,
  -- 2026-11-07): coming soon until 2026-12-03, needs Dark Mode now.
  Open(f, "windows")
- equal(f.checks.contextMenus.unavailable == false and M.Keys(f)[9], "contextMenus", "Context Menus no longer coming soon, last of the windows")
+ equal(f.checks.contextMenus.unavailable == false and M.Keys(f)[10], "contextMenus", "Context Menus no longer coming soon, last of the windows")
  E.settings.darkMode = nil; f:RefreshDependencies()
  equal(f.checks.contextMenus.dependencyDisabled, true, "Context Menus greyed out without Dark Mode")
  E.settings.darkMode = true; f:RefreshDependencies()

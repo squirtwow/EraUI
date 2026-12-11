@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.8.16
+
+### Added
+- No What's New Pop-up (Screen & Cursor): What's New stays shut after an update. The Changelog button still opens it.
+- Mail Favourites (Windows & Tooltips): saved names beside Send Mail fill the To box in one click.
+
+### Fixed
+- Casting Revive Pet no longer flips PET DEAD! to SUMMON PET!.
+- Enemy Nameplates no longer spams errors in battlegrounds.
+- Debuff Sizes on Nameplates no longer spams errors in battlegrounds.
+- A debuff's time under its icon is no longer half hidden by its border.
+- A few poster quests' paper no longer spills out of the quest window.
+
 ## 1.8.15
 
 ### Changed

@@ -336,6 +336,10 @@ SlashCmdList.ERAUI = function(msg)
         end
         if EraUI.ShowUpdateNotes then EraUI.ShowUpdateNotes() else EraUI:Print("Update notes are not available.") end
         return
+    elseif msg == "holiday" then
+        -- The festive thank-you (Core/Updates.lua), for a look any time.
+        if EraUI.ShowHoliday then EraUI.ShowHoliday() end
+        return
     elseif msg == "mapdebug" then
         if EraUI.modules.MovableMap and EraUI.modules.MovableMap.DumpText then
             ShowReport(EraUI.modules.MovableMap:DumpText())

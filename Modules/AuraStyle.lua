@@ -238,6 +238,11 @@ local function StyleButton(button)
    border:SetPoint("TOPLEFT",button.Icon,"TOPLEFT",-3,3)
    border:SetPoint("BOTTOMRIGHT",button.Icon,"BOTTOMRIGHT",3,-3)
   end
+  -- The border reaches 3 units under the icon, over the top of the time
+  -- below it (Squirt, 8 Dec 2026: Resurrection Sickness's "1 m" half
+  -- covered): the time draws over the border, so it always reads in full.
+  local duration=button.Duration
+  if duration and duration.SetDrawLayer then duration:SetDrawLayer("OVERLAY",7)end
 end
 -- Dark Aura Borders (on by default): a thin dark ring round each of the
 -- player's own aura icons while Dark Mode is active. EraUI's own textures,

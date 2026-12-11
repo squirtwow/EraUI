@@ -509,6 +509,11 @@ do
             "a forbidden plate: nothing but the question (" .. call .. ")")
     end
     S[plates[1].UnitFrame].forbidden = false
+    -- A player's plate: the game's debuff row left where the game puts it
+    -- (moving it ran the game's layout under EraUI's name, which can't read
+    -- a player's locked auras: the battleground spam, 8 Dec 2026).
+    Equal(Last(plates[2].UnitFrame.AurasFrame.DebuffListFrame, "SetPoint"), nil, "a player's debuff row isn't moved")
+    Equal(Last(plates[1].UnitFrame.AurasFrame.DebuffListFrame, "SetPoint")[1], "BOTTOM", "a mob's still is")
     -- Each nameplate size.
     for value, scale in pairs({ ["1"] = 0.8, ["2"] = 1, ["4"] = 1.4, ["5"] = 1.6, ["9"] = 1, ["2.5"] = 1 }) do
         cvars.nameplateSize = value
@@ -1074,7 +1079,13 @@ do
     local units = Count(rec.calls, "SetUnit")
     driver.scripts.OnEvent(driver, "NAME_PLATE_UNIT_ADDED", "nameplate1")
     Equal(tostring(rec.enabled) .. " " .. Alpha(row1) .. " " .. Count(rec.calls, "SetUnit") .. " " .. tostring(rec.updates > updates),
-        "true 0 " .. units .. " true", "back: on and read again; the same token isn't set again")
+        "true 0 " .. (units + 1) .. " true", "back: on, pointed at the unit again (let go as it went) and read again")
+    -- Let go as it goes: a switched-off container never watches an old unit
+    -- (the battleground spam, 8 Dec 2026).
+    driver.scripts.OnEvent(driver, "NAME_PLATE_UNIT_REMOVED", "nameplate1")
+    Equal(tostring(rec.unit) .. " " .. tostring(side.unit), "nil nil", "the unit going: both containers let it go")
+    driver.scripts.OnEvent(driver, "NAME_PLATE_UNIT_ADDED", "nameplate1")
+    Equal(tostring(rec.unit) .. " " .. tostring(rec.enabled), "nameplate1 true", "and back on it as it comes back")
     -- The game hands the frame another unit token: the container follows.
     driver.scripts.OnEvent(driver, "NAME_PLATE_UNIT_REMOVED", "nameplate1")
     rawset(uf1, "unit", "nameplate9"); rawset(plates[1], "namePlateUnitToken", "nameplate9")
@@ -1087,8 +1098,8 @@ do
     rawset(uf1, "unit", "nameplate1"); rawset(plates[1], "namePlateUnitToken", "nameplate1")
     standRefuse.SetUnit = true
     driver.scripts.OnEvent(driver, "NAME_PLATE_UNIT_ADDED", "nameplate1")
-    Equal(rec.unit .. " " .. tostring(rec.enabled) .. " " .. Alpha(row1) .. " " .. ownState[holder].alpha .. ownState[sideHolder].alpha, "nameplate9 false 1 00",
-        "the game says no: off and out of sight, the game's own icons back")
+    Equal(tostring(rec.unit) .. " " .. tostring(rec.enabled) .. " " .. Alpha(row1) .. " " .. ownState[holder].alpha .. ownState[sideHolder].alpha,
+        "nil false 1 00", "the game says no: off and out of sight (the old unit let go), the game's own icons back")
     standRefuse.SetUnit = nil
     Sweep()
     Equal(rec.unit .. " " .. side.unit .. " " .. tostring(rec.enabled) .. " " .. Alpha(row1) .. " " .. ownState[holder].alpha .. ownState[sideHolder].alpha,

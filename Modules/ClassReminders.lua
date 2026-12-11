@@ -387,13 +387,18 @@ local function ClearSpots()
  Save()
 end
 
+-- A pet seen dead stays dead until seen alive: the game drops a dead hunter
+-- pet as you start casting Revive Pet, which would read as no pet at all and
+-- flip PET DEAD! to SUMMON PET! (Squirt, 9 Dec 2026).
+local petWasDead=false
 local function PetState()
  local dead=UnitIsDeadOrGhost("pet")
  if not T.Public(dead)then return nil end
- if dead then return "dead"end
+ if dead then petWasDead=true;return "dead"end
  local exists=UnitExists("pet")
  if not T.Public(exists)then return nil end
- return exists and "alive"or "missing"
+ if exists then petWasDead=false;return "alive"end
+ return petWasDead and "dead"or "missing"
 end
 -- PET LOW HEALTH!: a living pet below the limit picked in /era Advanced (20 to
 -- 60%, default 35). Out of combat its health is public and compared. In combat

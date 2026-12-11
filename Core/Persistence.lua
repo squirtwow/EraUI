@@ -26,6 +26,9 @@ local layouts = {
     -- Debuff Sizes on Nameplates' Large and Medium lists, once changed
     -- (Look/PlateDebuffList.lua): kept as DebuffList cleans them.
     plateDebuffLargeList=true, plateDebuffMediumList=true,
+    -- Mail Favourites' names: favourites, this account's characters and
+    -- recent names (Modules/MailFavourites.lua).
+    mailBook=true,
 }
 -- Tables kept only as a cleaner leaves them, so nothing odd in one can stop a backup.
 local cleaned = {}

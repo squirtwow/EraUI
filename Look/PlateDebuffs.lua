@@ -97,11 +97,24 @@ function G.InPvP()
     return inside == true and (kind == "pvp" or kind == "arena")
 end
 
--- A plate that gets them: the option on, the plate in the look, an enemy,
--- outside a battleground or arena.
+-- An enemy player's plate, anywhere: the game locks a player's auras from
+-- addons in battlegrounds (the check above didn't catch Squirt's, 8 Dec
+-- 2026, so the spam came back) and likely in world PvP too, so a player
+-- keeps the game's own icons. An answer the game won't give counts as a
+-- player, to be safe.
+function G.Player(unitFrame)
+    local unit = unitFrame and unitFrame.unit
+    if type(unit) ~= "string" or Look.Secret(unit) or type(UnitIsPlayer) ~= "function" then return true end
+    local fine, player = pcall(UnitIsPlayer, unit)
+    if not fine or Look.Secret(player) then return true end
+    return player == true
+end
+
+-- A plate that gets them: the option on, the plate in the look, an enemy
+-- that isn't a player, outside a battleground or arena.
 function G.Wanted(unitFrame)
     return P.active == true and P.dressed[unitFrame] == true and Setting("plateDebuffGroups") == true
-        and G.Available() and P.Enemy(unitFrame) and not G.InPvP()
+        and G.Available() and P.Enemy(unitFrame) and not G.InPvP() and not G.Player(unitFrame)
 end
 
 ---------------------------------------------------------------------------
@@ -381,6 +394,17 @@ function G.Off(unitFrame)
             box.holder:SetAlpha(0)
             pcall(box.container.SetEnabled, box.container, false)
         end
+    end
+    -- And let go of its unit: a container switched off still watched it, so
+    -- one made outside kept reading an enemy player's locked auras on that
+    -- reused plate inside a battleground (Squirt, 8 Dec 2026: the spam came
+    -- back with the battleground check in). Pointed again when wanted (Point).
+    if state and state.unit ~= nil then
+        for _, name in ipairs(BOXES) do
+            local container = state.boxes[name].container
+            if not pcall(container.SetUnit, container, nil) then pcall(container.SetUnit, container, "none") end
+        end
+        state.unit = nil
     end
     G.Unfade(unitFrame)
 end

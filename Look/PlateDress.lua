@@ -224,7 +224,8 @@ local function DressHealth(unitFrame, health, pieces)
         if name.SetJustifyH then name:SetJustifyH("CENTER") end
         name:SetShadowColor(0, 0, 0, 1)
         name:SetShadowOffset(1, -1)
-        local debuffs = Look.Path(unitFrame, "AurasFrame", "DebuffListFrame")
+        -- (Not on a plate whose debuffs are locked from addons: P.LockedAuras.)
+        local debuffs = not P.LockedAuras(unitFrame) and Look.Path(unitFrame, "AurasFrame", "DebuffListFrame")
         if debuffs then
             debuffs:ClearAllPoints()
             debuffs:SetPoint("LEFT", border, "LEFT", 0, 0)
@@ -307,6 +308,22 @@ function P.Enemy(unitFrame)
     local fine, friend = pcall(UnitIsFriend, "player", unit)
     if not fine or Look.Secret(friend) then return false end
     return not friend
+end
+
+-- A plate whose debuffs the game locks from addons: a player's, or any in a
+-- battleground or arena (anything the game won't say counts too). Moving
+-- the game's debuff row there from our code ran its layout under EraUI's
+-- name, which can't read those auras: "attempted to iterate a table that
+-- cannot be accessed while tainted", thousands of times a battleground
+-- (Squirt, 8 Dec 2026, gone with Enemy Nameplates off).
+function P.LockedAuras(unitFrame)
+    local fine, inside, kind = pcall(IsInInstance)
+    if fine and not Look.Secret(kind) and inside == true and (kind == "pvp" or kind == "arena") then return true end
+    local unit = unitFrame and unitFrame.unit
+    if type(unit) ~= "string" or Look.Secret(unit) then return true end
+    local ok, player = pcall(UnitIsPlayer, unit)
+    if not ok or Look.Secret(player) then return true end
+    return player == true
 end
 
 -- Debuff Sizes on Nameplates' look at one plate, if that file is loaded.
