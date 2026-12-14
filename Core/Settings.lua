@@ -311,6 +311,19 @@ local settingHelp = {
     discardCheapestJunk = "With full bags, looting deletes your cheapest grey stack to make room and says which in chat. Never in combat; hold Shift to skip.",
     openClams = "Clams in your bags open by themselves out of a fight, never at a vendor or bank. A clam button shows while you carry some.",
     mailFavourites = "Names beside Send Mail fill the To box in one click. Click the star in the To box to save a name; your characters add themselves.",
+    movableWindows = "Drag a game window or bag by its title and it opens there from then on. Right-click the title to forget the spot.",
+    wayCommand = "/way 45 60 marks a spot, with an arrow and a map pin. Right-click either to clear it, or type /way clear.",
+    merchantSearch = "A search box over the vendor's window finds items on every page. Right-click one in the list to buy it.",
+    cheapestItems = "With four or fewer free slots, or while you hold Alt, your three cheapest stacks get a red edge. Nothing is sold or deleted.",
+    easyFishing = "With a fishing pole in your hands, double right-click the world to cast Fishing. Never in a fight.",
+    fishingKey = "Set a key on Fish in Key Bindings > AddOns: it casts Fishing, and your Interact key clicks the bobber.",
+    itemMarks = "Alt and right-click an item in your bags to lock it, mark it as junk, for the bank or the auction house, or write a note on it.",
+    bankButtons = "Deposit, Withdraw and Refill over your bank. They go by Item Marks, or by what you type in the bank's search box.",
+    bankViewer = "/erabank shows your bank and bags, and your other characters', from anywhere. Open each one's bank once to add it.",
+    questItemTips = "An item's tooltip names the quests it's for, and says when you don't need it any more.",
+    auctionPrices = "What an item goes for, on its tooltip. Click Scan Prices at the auction house to fill it in, once every 15 minutes at most.",
+    commandPalette = "/erap opens a box: type part of a window's or option's name and press Enter. Set a key for it in Key Bindings > AddOns.",
+    macroList = "/eramacros lists over 700 ready-made macros by class. Pick one, click Make Macro and drop it on a bar.",
     plainAddonList = "The game's AddOn list as one plain list, without category headings or addons tucked under others. Search and ticks work as before.",
     hideRestInCities = "In a capital city your level shows instead of the resting Zzz on your player frame. Everywhere else the Zzz shows as before.",
     classColourFriends = "Online friends' names in their class colour in the friends list. For Battle.net friends, only the character's name.",
@@ -891,6 +904,25 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
             else
                 EraUI:Status("Open Clams "..(value and "enabled. Clams open by themselves out of a fight." or "disabled."))
             end
+            return
+        end
+        -- These start, or stop, at once: their module, name and what to do.
+        local live=({movableWindows={"MovableWindows","Movable Windows","Drag a window by its title."},
+            wayCommand={"Waypoints","Waypoints","Try /way 45 60."},
+            merchantSearch={"MerchantSearch","Merchant Search","The box shows over a vendor's window."},
+            cheapestItems={"CheapestItems","Cheapest Items","Open your bags and hold Alt to see them."},
+            easyFishing={"EasyFishing","Easy Fishing","With a pole in your hands, double right-click to cast."},
+            fishingKey={"EasyFishing","Fishing Keys","Set a key on Fish in Key Bindings, under AddOns."},
+            itemMarks={"ItemMarks","Item Marks","Alt and right-click an item in your bags."},
+            bankButtons={"BankButtons","Bank Buttons","They show over your bank."},
+            bankViewer={"BankViewer","Bank Viewer","Open it with /erabank."},
+            questItemTips={"QuestItemTips","Quest Item Tooltips","Quests you did before are added over a few minutes."},
+            auctionPrices={"AuctionPrices","Auction Prices","Click Scan Prices at the auction house."},
+            commandPalette={"CommandPalette","Command Palette","Open it with /erap."},
+            macroList={"MacroList","Macro List","Open it with /eramacros."}})[key]
+        if live then
+            if EraUI.modules[live[1]] then EraUI.modules[live[1]]:Refresh() end
+            EraUI:Status(live[2].." "..(value and "enabled. "..live[3] or "disabled."))
             return
         end
         -- Mail Favourites: its list and star show, or go, at once
@@ -1482,6 +1514,8 @@ local function BuildToggleRows(frame)
     MakeCheck(frame, "Map Quest Objectives", "mapQuestObjectives", nil, "Blizzard's quest objectives on the world map.", false)
     MakeCheck(frame, "Movable World Map", "movableMap", nil, "Drag the header to move; resize from the corners and edges.", false)
     MakeCheck(frame, "Reveal World Map", "revealMap", nil, "Show unexplored areas in grey. No exploration credit.", false)
+    local way = MakeCheck(frame, "Waypoints", "wayCommand", nil, "/way marks a spot with an arrow and a map pin.", false)
+    way.searchText = way.searchText .. " way waypoint arrow coordinates coords pin guide"
     -- Quests.
     MakeCheck(frame, "Quest Log", "questLog", nil, "Classic quest log and quest map pane.", false)
     MakeCheck(frame, "Quest Dialogue", "questDialogs", nil, "Quest offers, rewards and turn-ins.", false)
@@ -1518,9 +1552,13 @@ local function BuildToggleRows(frame)
     MakeCheck(frame, "Loot Window", "lootWindow", nil, "Classic loot window and item rows.", false)
     MakeCheck(frame, "Faster Auto-loot", "fastAutoLoot", nil, "Loot immediately. Hold Shift for manual looting; inactive in combat.", false)
     MakeCheck(frame, "Discard Junk When Full", "discardCheapestJunk", nil, "Frees the cheapest grey stack when looting with full bags. Shift bypasses.", false)
+    local cheapest = MakeCheck(frame, "Cheapest Items", "cheapestItems", nil, "Marks your three cheapest stacks when your bags fill up.", false)
+    cheapest.searchText = cheapest.searchText .. " cheap cheapest value worth bag bags full room space drop"
     local clams = MakeCheck(frame, "Open Clams", "openClams", nil, "Clams in your bags open by themselves out of a fight.", false)
     clams.searchText = clams.searchText .. " clam clams open opener shell pearl auto open container"
     MakeCheck(frame, "Merchant", "merchantSkin", nil, "Classic merchant and buyback windows.", false)
+    local shop = MakeCheck(frame, "Merchant Search", "merchantSearch", nil, "A search box at vendors.", false)
+    shop.searchText = shop.searchText .. " search find filter vendor merchant item buy"
     MakeCheck(frame, "Auto-sell Junk", "autoSellJunk", nil, "Sell grey items at merchants.", false)
     MakeCheck(frame, "Auto-repair", "autoRepair", nil, "Repair using your own gold.", false)
     -- Ammo Restock, its amount and its auto-buy tick folded under it.
@@ -1571,6 +1609,8 @@ local function BuildToggleRows(frame)
     MakeCheck(frame, "Auction House", "auctionHouse", nil, "Classic auction house window.", false)
     MakeCheck(frame, "Damage Meter", "damageMeterSkin", nil, "Classic frame, bars and text for Blizzard's damage meter.", false)
     MakeCheck(frame, "Other Windows", "otherWindows", nil, "Trade, taxi, macros, calendar and other windows.", false)
+    local movable = MakeCheck(frame, "Movable Windows", "movableWindows", nil, "Drag windows and bags by their title.", false)
+    movable.searchText = movable.searchText .. " move drag window windows bag bags position"
     local addons = MakeCheck(frame, "Plain AddOn List", "plainAddonList", nil, "The AddOn list as one plain list, no category headings.", false)
     addons.searchText = addons.searchText .. " addon addons add-on add-ons list plain flat category categories heading headings"
         .. " grouped nested old"
@@ -1583,6 +1623,23 @@ local function BuildToggleRows(frame)
     MakeCheck(frame, "Maximum Camera Distance", "maxCameraZoom", nil, "Raise the camera limit to 2.6. Off restores your earlier limit.", false)
     local quiet = MakeCheck(frame, "No What's New Pop-up", "noWhatsNewPopup", nil, "What's New stays shut after an update.", false)
     quiet.searchText = quiet.searchText .. " whats new what's new changelog update notes popup pop-up pop up window"
+    local fishing = MakeCheck(frame, "Easy Fishing", "easyFishing", nil, "Double right-click casts Fishing.", false)
+    fishing.searchText = fishing.searchText .. " fish fishing pole cast double click"
+    -- Rows on several pages (Core/SettingsNav.lua says which): name, key,
+    -- the few words under it, and more words search finds it by.
+    for _, row in ipairs({
+        {"Fishing Keys", "fishingKey", "A key casts, your Interact key clicks the bobber.", "fish fishing pole cast bobber button key one"},
+        {"Item Marks", "itemMarks", "Lock, junk, bank, auction house and notes, with Alt and right-click.", "lock locking protect junk note notes mark item bag bags"},
+        {"Bank Buttons", "bankButtons", "Deposit, Withdraw and Refill over your bank.", "deposit withdraw refill restock stack stacks"},
+        {"Bank Viewer", "bankViewer", "Every character's bank and bags, from anywhere.", "alt alts offline characters inventory erabank"},
+        {"Quest Item Tooltips", "questItemTips", "Which quest an item is for, and when it isn't needed.", "quest item tooltip needed objective"},
+        {"Auction Prices", "auctionPrices", "What items go for, on their tooltips.", "ah auction house price prices value worth scan tooltip"},
+        {"Command Palette", "commandPalette", "One key opens any window by name.", "palette launcher quick open menu menus keybind erap"},
+        {"Macro List", "macroList", "Ready-made macros for every class.", "macro macros eramacros spells list"},
+    }) do
+        local check = MakeCheck(frame, row[1], row[2], nil, row[3], false)
+        check.searchText = check.searchText .. " " .. row[4]
+    end
 end
 
 local function RefreshCursor()

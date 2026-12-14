@@ -29,6 +29,11 @@ local layouts = {
     -- Mail Favourites' names: favourites, this account's characters and
     -- recent names (Modules/MailFavourites.lua).
     mailBook=true,
+    -- Movable Windows' spots (Modules/MovableWindows.lua) and the waypoint
+    -- arrow's (Modules/Waypoints.lua).
+    windowPositions=true, waypointPosition=true,
+    -- Item Marks' locks, marks and notes (Modules/ItemMarks.lua).
+    itemMarks=true,
 }
 -- Tables kept only as a cleaner leaves them, so nothing odd in one can stop a backup.
 local cleaned = {}

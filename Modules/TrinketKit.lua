@@ -337,6 +337,15 @@ function K.Tip(owner, title, lines)
     Look.ShowTip(owner, "TOP", rows)
 end
 
+-- The same box with everything the game says about an item: its name, its
+-- stats and what it does. reader is one of C_TooltipInfo's, with what it
+-- takes. False when the game has nothing to say yet.
+function K.ItemTip(owner, side, reader, ...)
+    local Look = E.Look
+    if not (Look and Look.ShowDataTip and owner and C_TooltipInfo) then return false end
+    return Look.ShowDataTip(owner, side, C_TooltipInfo[reader], nil, ...) == true
+end
+
 function K.Untip(owner)
     local Look = E.Look
     if Look and Look.HideTip then Look.HideTip(owner) end

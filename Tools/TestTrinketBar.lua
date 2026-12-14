@@ -821,6 +821,18 @@ equal(tostring(tip and tip.text) .. " " .. table.concat(S[bauble.edge].colour, "
 S[bauble].scripts.OnLeave(bauble)
 equal(tostring(tip) .. " " .. table.concat(S[bauble.edge].colour, ","), "nil 0.5,0.5,0.55,0.8",
     "and the edge goes back to grey")
+-- With the game's own words for an item, a tile shows them all (a slot too,
+-- near the end of these checks).
+local function Words(owner, side, fetch, _, ...)
+    tip = { owner = owner, side = side, text = table.concat(fetch(...), " / ") }
+    return true
+end
+C_TooltipInfo = { GetBagItem = function(bag, slot) return { bag .. ":" .. slot, "Bag words" } end }
+E.Look.ShowDataTip = Words
+S[bauble].scripts.OnEnter(bauble)
+equal(tip.text, bauble.entry.bag .. ":" .. bauble.entry.slot .. " / Bag words", "a tile says what the game says about its item")
+S[bauble].scripts.OnLeave(bauble)
+C_TooltipInfo, E.Look.ShowDataTip = nil, nil
 -- A tile's own cooldown, read from the bag slot it sits in.
 game.bagCd[0] = { [1] = { now, 45 } }
 Fire("BAG_UPDATE_DELAYED")
@@ -1698,6 +1710,16 @@ Played()
 said = nil
 one:Click("RightButton")
 equal(Quick.Shown(), true, "the quick menu open")
+-- Pointing at a slot: what you wear in it, in the game's own words, past the
+-- slot's grid while that is open.
+C_TooltipInfo = { GetInventoryItem = function(unit, slot) return { unit .. " " .. slot, "What it does" } end }
+E.Look.ShowDataTip = Words
+S[one].scripts.OnEnter(one)
+equal(tip.text .. " " .. tostring(tip.owner == (Listing.Shown() and Listing.frame or one)), "player 13 / What it does true",
+    "a slot says what you wear in it")
+S[one].scripts.OnLeave(one)
+equal(tip, nil, "and that goes as the mouse leaves")
+C_TooltipInfo, E.Look.ShowDataTip = nil, nil
 combat = true
 Turn("trinketBar", false)
 equal(tostring(S[bar].shown) .. " " .. Visible() .. " | " .. tostring(said), "false  | nil",

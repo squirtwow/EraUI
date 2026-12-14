@@ -261,6 +261,22 @@ local function OpenList(button, toggle)
     else list.Open(button.info.slot, button.info.kind, button, button.info.label) end
 end
 
+-- What you wear in a slot (its name, its stats and what it does), in EraUI's
+-- own box: over the slot, or past its grid while that is open.
+local function Untell(button)
+    local list = List()
+    K().Untip(button)
+    if list and list.frame then K().Untip(list.frame) end
+end
+
+local function Tell(button)
+    local list = List()
+    Untell(button)
+    local owner, side = button, "TOP"
+    if list and list.Shown() then owner, side = list.frame, list.above and "TOP" or "RIGHT" end
+    K().ItemTip(owner, side, "GetInventoryItem", "player", button.info.slot)
+end
+
 -- A click on a slot (ordinary code; nothing here uses the trinket):
 -- left opens or closes the grid of what you carry for that slot, right opens
 -- the quick menu. While the bar is unlocked a right-click locks it instead,
@@ -273,20 +289,24 @@ local function Click(button, mouse)
         local list = List()
         if list then list.Close() end
         local menu = Menu()
+        Untell(button)
         if menu then menu.Toggle(button) end
         return
     end
     OpenList(button, true)
+    Tell(button)
 end
 
 local function Enter(button)
     button.edge:SetVertexColor(1, .82, .3, 1)
     if Hovering() then OpenList(button, false) end
+    Tell(button)
 end
 
 local function Leave(button)
     local kit = K()
     button.edge:SetVertexColor(kit.GREY[1], kit.GREY[2], kit.GREY[3], .8)
+    Untell(button)
     local list = List()
     if list then list.CloseSoon() end
 end

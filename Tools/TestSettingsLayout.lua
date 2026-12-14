@@ -54,10 +54,10 @@ local EXPECTED = {
   {"map", "Map & Minimap", "The minimap and the world map.", {
    {"main", nil, {{"MINIMAP", {"minimap", "squareMinimap", "squareMinimapScale", "cleanMinimap", "cleanMinimapStyle", "minimapDrawerColumns",
     "coordinates", "rememberMinimapZoom"}},
-    {"WORLD MAP", {"mapQuestObjectives", "movableMap", "revealMap"}}}}}},
+    {"WORLD MAP", {"mapQuestObjectives", "movableMap", "revealMap", "wayCommand"}}}}}},
   {"windows", "Windows & Tooltips", "Classic frames for the game's windows, and tooltips.", {
    {"main", nil, {{"WINDOWS", {"gameMenu", "popups", "blizzardSettings", "mailSkin", "mailFavourites", "auctionHouse", "damageMeterSkin",
-    "otherWindows", "plainAddonList", "contextMenus"}}, {"TOOLTIPS", {"tooltipSkin", "tooltipIDs"}}}}}},
+    "otherWindows", "movableWindows", "commandPalette", "plainAddonList", "contextMenus"}}, {"TOOLTIPS", {"tooltipSkin", "tooltipIDs", "auctionPrices"}}}}}},
  }},
  {group = "GAMEPLAY", tabs = {
   {"class", nil, "Tools for your class. Each class sees its own.", nil},
@@ -74,12 +74,12 @@ local EXPECTED = {
     {"YOUR ICONS", {"abilityTrailTooltip", "abilityTrailSpellID", "abilityTrailPauseOnHover", "abilityTrailIgnored"}},
     {"POSITION", {"abilityTrailUnlock", "abilityTrailPlace"}}}}}},
   {"quests", "Quests", "The quest log, dialogue and tracker.", {
-   {"main", nil, {{"QUESTS", {"questLog", "questDialogs", "questTracker", "questLevels"}},
+   {"main", nil, {{"QUESTS", {"questLog", "questDialogs", "questTracker", "questLevels", "questItemTips"}},
     {"SPARKLES", {"questSparkles", "gatherSparkles"}},
     {"AUTOMATION", {"autoQuests", "autoGossip", "rewardUpgradeHighlight", "rewardProfile"}}}}}},
   {"character", "Character & Spells", "Character, talents, spellbook, trainer, professions and the stat tracker.", {
    {"main", nil, {{"WINDOWS", {"characterPanel", "characterItemLevels", "talentWindow", "legacyWindow", "trainer", "professions"}},
-    {"SPELLBOOK", {"spellbook", "spellbookCombatDrag", "trainingGuide", "showAllSpellRanks"}},
+    {"SPELLBOOK", {"spellbook", "spellbookCombatDrag", "trainingGuide", "showAllSpellRanks", "macroList"}},
     {"STAT TRACKER", {"statTracker", "statTrackerLayout", "statTrackerShow", "statTrackerScale", "statTrackerPerLine", "statTrackerGains",
      "statTrackerTitle", "statTrackerNameColour", "statTrackerNameCustomColour"}},
     {"ATTRIBUTES", {"statTrackerStrength", "statTrackerAgility", "statTrackerStamina", "statTrackerIntellect", "statTrackerSpirit"}},
@@ -87,8 +87,9 @@ local EXPECTED = {
     {"DEFENCE", {"statTrackerArmor", "statTrackerDodge", "statTrackerParry", "statTrackerBlock"}},
     {"OTHER", {"statTrackerSpeed", "statTrackerDurability"}}}}}},
   {"bags", "Bags & Vendors", "Bags, loot and merchants.", {
-   {"bagsloot", "Bags & Loot", {{"BAGS", {"bagsBank", "bagSpace", "bagItemLevels", "bagArrowArmourColour", "bagBigCounts", "lootWindow", "fastAutoLoot", "discardCheapestJunk", "openClams"}}}},
-   {"vendors", "Vendors", {{"VENDORS", {"merchantSkin", "autoSellJunk", "autoRepair", "ammoRestock", "ammoRestockTarget", "ammoRestockAuto", "vendorPrice", "junkValueSummary", "durabilityWarning"}}}}}},
+   {"bagsloot", "Bags & Loot", {{"BAGS", {"bagsBank", "bagSpace", "bagItemLevels", "bagArrowArmourColour", "bagBigCounts", "lootWindow", "fastAutoLoot", "discardCheapestJunk", "cheapestItems", "openClams"}}}},
+   {"bank", "Bank & Marks", {{"BANK AND MARKS", {"itemMarks", "bankButtons", "bankViewer"}}}},
+   {"vendors", "Vendors", {{"VENDORS", {"merchantSkin", "merchantSearch", "autoSellJunk", "autoRepair", "ammoRestock", "ammoRestockTarget", "ammoRestockAuto", "vendorPrice", "junkValueSummary", "durabilityWarning"}}}}}},
  }},
  {group = "SOCIAL", tabs = {
   {"chat", "Chat & Names", "Chat, names and EraUI's own messages.", {
@@ -107,7 +108,7 @@ local EXPECTED = {
  }},
  {group = "EXTRAS", tabs = {
   {"screen", "Screen & Cursor", "The screen, your cursor, the AFK screen and mini-games.", {
-   {"screenmain", "Screen", {{"SCREEN", {"hideZoneText", "maxCameraZoom", "noWhatsNewPopup", "damageFont", "damageTextScale"}}}},
+   {"screenmain", "Screen", {{"SCREEN", {"hideZoneText", "maxCameraZoom", "noWhatsNewPopup", "easyFishing", "fishingKey", "damageFont", "damageTextScale"}}}},
    {"cursor", "Cursor", {{"CURSOR RING", {"cursorRing", "cursorRingClassColour", "cursorRingSize", "cursorRingThickness"}},
     {"CAST RING AND TRAIL", {"cursorCastRing", "cursorCastClassColour", "cursorCastSize", "cursorCastOpacity", "cursorCastColour",
      "cursorTrail", "cursorTrailClassColour", "cursorTrailSize", "cursorTrailOpacity", "cursorTrailLength", "cursorTrailColour"}}}},
@@ -1478,7 +1479,7 @@ do
  -- Context Menus, last on Windows & Tooltips (after Plain AddOn List,
  -- 2026-11-07): coming soon until 2026-12-03, needs Dark Mode now.
  Open(f, "windows")
- equal(f.checks.contextMenus.unavailable == false and M.Keys(f)[10], "contextMenus", "Context Menus no longer coming soon, last of the windows")
+ equal(f.checks.contextMenus.unavailable == false and M.Keys(f)[12], "contextMenus", "Context Menus no longer coming soon, last of the windows")
  E.settings.darkMode = nil; f:RefreshDependencies()
  equal(f.checks.contextMenus.dependencyDisabled, true, "Context Menus greyed out without Dark Mode")
  E.settings.darkMode = true; f:RefreshDependencies()
@@ -3502,7 +3503,8 @@ do
  equal(table.concat(titles, ","), "Action Bars,Map & Minimap,Quests,Bags & Vendors,Chat & Names,Group & Invites,Screen & Cursor", "the seven option pages")
  for _, key in ipairs(TODAY) do equal(offered[key], true, "Classic + QoL: " .. key .. " still in the walkthrough") end
  equal(count.classColors .. " " .. count.tooltipIDs, "1 1", "Class-coloured Chat Names and Tooltip IDs once")
- equal(table.concat(scrolls, ","), "Choose your style,Screen & Cursor", "the style page and Screen & Cursor scroll (measured)")
+ equal(table.concat(scrolls, ","), "Choose your style,Bags & Vendors,Screen & Cursor",
+  "the style page, Bags & Vendors (since Bank & Marks, 2026-12-13) and Screen & Cursor scroll (measured)")
  offered, titles, count = Walk("qol")
  equal(#titles, 7, "QoL only: the same seven option pages")
  for _, key in ipairs(TODAY) do equal(offered[key], true, "QoL only: " .. key .. " still in the walkthrough") end
@@ -3735,7 +3737,7 @@ do
   LayoutDrawer = function() calls[#calls + 1] = "layout" end}
  local clean, style, columns = f.checks.cleanMinimap, f.checks.cleanMinimapStyle, f.checks.minimapDrawerColumns
  Open(f, "map")
- equal(Keys(f), "minimap,squareMinimap,cleanMinimap,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap", "Clean Minimap off: its style and icons per row folded away")
+ equal(Keys(f), "minimap,squareMinimap,cleanMinimap,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap,wayCommand", "Clean Minimap off: its style and icons per row folded away")
  equal(style.rowKind .. " " .. style.labelText .. " " .. style.buttons[1].label:GetText() .. "/" .. style.buttons[2].label:GetText(), "choice Style Hover/Drawer",
   "the style is a choice row: Hover or Drawer")
  equal(columns.rowKind .. " " .. columns.labelText .. " " .. columns.info.low .. "-" .. columns.info.high, "slider Icons per Row 3-8", "icons per row: a slider from 3 to 8")
@@ -3746,14 +3748,14 @@ do
  equal(f.settingsScroll:GetVerticalScroll(), 10, "the page scrolled a little")
  clean:Click(); Flush()
  equal(E.settings.cleanMinimap, true, "Clean Minimap on")
- equal(Keys(f), "minimap,squareMinimap,cleanMinimap,cleanMinimapStyle,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap", "its style opens right under it at once; icons per row waits for Drawer")
+ equal(Keys(f), "minimap,squareMinimap,cleanMinimap,cleanMinimapStyle,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap,wayCommand", "its style opens right under it at once; icons per row waits for Drawer")
  equal(style.selected, 1, "Hover chosen until Drawer is (as before)")
  equal(f.settingsScroll:GetVerticalScroll(), 10, "opening keeps the scroll")
  equal(style.depth == 1 and style.connV:IsShown() and style.dependencyDisabled == nil, true, "the style sits under Clean Minimap, never greyed")
  calls = {}
  style.buttons[2]:Click(); Flush()
  equal(E.settings.cleanMinimapStyle .. " " .. style.selected, "drawer 2", "Drawer chosen and saved")
- equal(Keys(f), "minimap,squareMinimap,cleanMinimap,cleanMinimapStyle,minimapDrawerColumns,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap",
+ equal(Keys(f), "minimap,squareMinimap,cleanMinimap,cleanMinimapStyle,minimapDrawerColumns,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap,wayCommand",
   "Icons per Row opens under the style at once")
  equal(columns.depth, 1, "Icons per Row sits under Clean Minimap too")
  equal(table.concat(calls, ","), "discover,refresh", "the drawer applies at once (MinimapTools)")
@@ -3936,7 +3938,7 @@ do
  local coords = f.checks.coordinates
  Open(f, "map")
  -- Off: hidden, not greyed, and nothing left where it would be.
- equal(Keys(f), "minimap,squareMinimap,cleanMinimap,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap", "Square Minimap off: Square Size hidden")
+ equal(Keys(f), "minimap,squareMinimap,cleanMinimap,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap,wayCommand", "Square Minimap off: Square Size hidden")
  equal(size:IsShown(), false, "the slider not on show")
  equal(N(square:GetBottom() - coords:GetTop()), "4", "Coordinates' line right under Square Minimap, no gap")
  equal(size.rowKind .. " " .. size.labelText .. " " .. size.info.low .. "-" .. size.info.high .. " " .. size.info.step .. " " .. tostring(size.wide),
@@ -3953,7 +3955,7 @@ do
  square:Click(); Flush()
  equal(tostring(E.settings.squareMinimap) .. " " .. table.concat(status, "|"), "true Square Minimap enabled.", "Square Minimap on")
  status = {}
- equal(Keys(f), "minimap,squareMinimap,squareMinimapScale,cleanMinimap,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap",
+ equal(Keys(f), "minimap,squareMinimap,squareMinimapScale,cleanMinimap,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap,wayCommand",
   "Square Size opens right under Square Minimap at once")
  equal(f.settingsScroll:GetVerticalScroll(), 10, "opening keeps the scroll")
  equal(size:IsVisible() and size.text:GetText(), "Square Size: 100%", "shown at 100%")
@@ -4025,7 +4027,7 @@ do
  square:Click(); Flush()
  equal(E.settings.squareMinimap, false, "Square Minimap off")
  equal(size:IsShown(), false, "Square Size folds away at once")
- equal(Keys(f), "minimap,squareMinimap,cleanMinimap,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap", "the page without it")
+ equal(Keys(f), "minimap,squareMinimap,cleanMinimap,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap,wayCommand", "the page without it")
  equal(N(square:GetBottom() - coords:GetTop()), "4", "Coordinates' line back right under Square Minimap: no gap")
  equal(f.settingsScroll:GetVerticalScroll(), 10, "closing keeps the scroll")
  M.NoOverlaps(f, "Square Size folded"); M.Fits(f, "Square Size folded")
@@ -4677,7 +4679,7 @@ do
  -- Off: the switch alone under its heading, and the page fits.
  E.settings.statTracker = false
  Open(f, "character")
- equal(PageText(f), "WINDOWS:characterPanel,characterItemLevels,talentWindow,legacyWindow,trainer,professions|SPELLBOOK:spellbook,spellbookCombatDrag,trainingGuide,showAllSpellRanks|STAT TRACKER:statTracker",
+ equal(PageText(f), "WINDOWS:characterPanel,characterItemLevels,talentWindow,legacyWindow,trainer,professions|SPELLBOOK:spellbook,spellbookCombatDrag,trainingGuide,showAllSpellRanks,macroList|STAT TRACKER:statTracker",
   "off: its switch alone, the groups folded away with their headings")
  equal(f.settingsContent:GetHeight() <= f.settingsScroll:GetHeight() + .01 and not f.settingsScrollHint:IsShown(), true, "off: Character & Spells fits without scrolling")
  M.NoOverlaps(f, "Stat Tracker off"); M.Fits(f, "Stat Tracker off")
@@ -4698,7 +4700,7 @@ do
   "its rows open under it at once, Custom's colour row folded: " .. Keys(f))
  M.Resize(f, 650)
  Open(f, "character")
- equal(PageText(f), "WINDOWS:characterPanel,characterItemLevels,talentWindow,legacyWindow,trainer,professions|SPELLBOOK:spellbook,spellbookCombatDrag,trainingGuide,showAllSpellRanks"
+ equal(PageText(f), "WINDOWS:characterPanel,characterItemLevels,talentWindow,legacyWindow,trainer,professions|SPELLBOOK:spellbook,spellbookCombatDrag,trainingGuide,showAllSpellRanks,macroList"
   .. "|STAT TRACKER:statTracker,statTrackerLayout,statTrackerShow,statTrackerScale,statTrackerPerLine,statTrackerGains,statTrackerTitle,statTrackerNameColour"
   .. "|ATTRIBUTES:statTrackerStrength,statTrackerAgility,statTrackerStamina,statTrackerIntellect,statTrackerSpirit"
   .. "|OFFENCE:statTrackerAttackPower,statTrackerCrit,statTrackerHit,statTrackerSpellPower,statTrackerSpellCrit"

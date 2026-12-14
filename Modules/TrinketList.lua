@@ -74,13 +74,14 @@ local function TileClick(tile)
     if how == nil and why == "fight" then E:Status(kit.REFUSED) end
 end
 
--- Pointing at a tile: its edge brightens and the box above it says what it
--- is and what its use does.
+-- Pointing at a tile: its edge brightens and the box above it says what the
+-- game says about it, or its name and its use until the game can.
 local function TileEnter(tile)
     local kit = K()
     local entry = tile.entry
     if not entry then return end
     tile.edge:SetVertexColor(1, .82, .3, 1)
+    if kit.ItemTip(tile, "TOP", "GetBagItem", entry.bag, entry.slot) then return end
     local use = kit.Use(entry.id)
     kit.Tip(tile, entry.name, use and ("Use: " .. use) or nil)
 end
@@ -334,6 +335,7 @@ local function Place(anchor)
     local top, height, screen = anchor:GetTop(), frame:GetHeight(), UIParent and UIParent:GetHeight()
     local above = true
     if kit.Num(top) and kit.Num(height) and kit.Num(screen) and top + height + 10 > screen then above = false end
+    L.above = above
     frame:ClearAllPoints()
     if above then frame:SetPoint("BOTTOM", anchor, "TOP", 0, 6)
     else frame:SetPoint("TOP", anchor, "BOTTOM", 0, -6) end

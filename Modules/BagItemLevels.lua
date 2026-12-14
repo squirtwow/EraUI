@@ -423,6 +423,7 @@ local function Paint(button)
  o:Show()
 end
 local function PaintFrame(frame)
+ if M.Painted then M.Painted()end
  if not Active()or type(frame)~="table"or type(frame.EnumerateValidItems)~="function"then return end
  local ok,iter,state,start=pcall(frame.EnumerateValidItems,frame)
  if not ok or type(iter)~="function"then return end
@@ -474,7 +475,10 @@ end
 local hushed=setmetatable({},{__mode="k"}) -- that addon's own item level text, once hooked
 local joined={} -- bag addons already joined up
 local askAgain -- makes a bag addon run its corner widgets again
-local function Repaint(button)pcall(Paint,button)end
+local function Repaint(button)
+ if M.Painted then M.Painted()end
+ pcall(Paint,button)
+end
 -- After a button's own update. Whatever the bag holds this moment, a button
 -- told it's showing nothing stays clear.
 local function AfterDetails(button,details)
@@ -585,13 +589,16 @@ local function OnEvent(_,event,name)
   Queue()
  end
 end
-local function Setup()
+local function HookFrames()
  for _,frame in ipairs(Frames())do
   if not hooked[frame]and type(frame.UpdateItems)=="function"then
    hooked[frame]=true
    hooksecurefunc(frame,"UpdateItems",PaintFrame)
   end
  end
+end
+local function Setup()
+ HookFrames()
  if not events then
   events=CreateFrame("Frame")
   events:SetScript("OnEvent",OnEvent)
@@ -608,6 +615,35 @@ function M:Refresh()
 end
 function M:Initialize()
  if Active()then self:Refresh()end
+end
+
+-- Shared with Cheapest Items (Modules/CheapestItems.lua), whether Bag Item
+-- Levels is on or off: fn(button, bag, slot) for every bag button showing, and
+-- changed() whenever a bag window or a bag addon draws its items again.
+function M.EachButton(fn)
+ for _,frame in ipairs(Frames())do
+  if type(frame.IsShown)=="function"and frame:IsShown()and type(frame.EnumerateValidItems)=="function"then
+   for _,button in frame:EnumerateValidItems()do
+    local bag,slot=Where(button)
+    if bag then fn(button,bag,slot)end
+   end
+  end
+ end
+ for button,where in pairs(foreign)do
+  local ok,visible=pcall(button.IsVisible,button)
+  if ok and Public(visible)and visible then
+   local bag,slot=where(button)
+   if bag and slot then fn(button,bag,slot)end
+  end
+ end
+end
+-- (Item Marks watches too, Modules/ItemMarks.lua: each is told in turn.)
+local watchers={}
+function M.Watch(changed)
+ watchers[#watchers+1]=changed
+ M.Painted=M.Painted or function()for _,fn in ipairs(watchers)do fn()end end
+ HookFrames()
+ JoinBagAddons()
 end
 
 -- Shared with Character Item Levels, so the gear you wear shows the same

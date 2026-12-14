@@ -20,6 +20,8 @@ local function Info(bag,slot)
  local quest=C_Container.GetContainerItemQuestInfo(bag,slot)
  if quest and(not Public(quest.isQuestItem)or quest.isQuestItem
   or not Public(quest.questID)or quest.questID)then return end
+ local marks=E.modules and E.modules.ItemMarks -- never one you locked
+ if marks and marks.Locked(info.itemID)then return end
  return info
 end
 function M:Cheapest()

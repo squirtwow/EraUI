@@ -102,12 +102,12 @@ local TABS = {
         about = "The minimap and the world map.", sections = {
             S("Minimap", {"minimap", "squareMinimap", "squareMinimapScale", "cleanMinimap", "cleanMinimapStyle", "minimapDrawerColumns",
                 "coordinates", "rememberMinimapZoom"}),
-            S("World map", {"mapQuestObjectives", "movableMap", "revealMap"})}},
+            S("World map", {"mapQuestObjectives", "movableMap", "revealMap", "wayCommand"})}},
     windows = {name = "Windows & Tooltips", icon = "Interface\\Icons\\INV_Misc_Gear_01",
         about = "Classic frames for the game's windows, and tooltips.", sections = {
             S("Windows", {"gameMenu", "popups", "blizzardSettings", "mailSkin", "mailFavourites", "auctionHouse", "damageMeterSkin",
-                "otherWindows", "plainAddonList", "contextMenus"}),
-            S("Tooltips", {"tooltipSkin", "tooltipIDs"})}},
+                "otherWindows", "movableWindows", "commandPalette", "plainAddonList", "contextMenus"}),
+            S("Tooltips", {"tooltipSkin", "tooltipIDs", "auctionPrices"})}},
     class = {about = "Tools for your class. Each class sees its own.", sections = {
             S("Reminders", {"classReminders"}),
             S("Class tools", {"hunterFeed", "mageSupplies", "mageAutoTrade", "roguePoisons", "classTools"}),
@@ -135,13 +135,13 @@ local TABS = {
         }},
     quests = {name = "Quests", icon = "Interface\\GossipFrame\\AvailableQuestIcon",
         about = "The quest log, dialogue and tracker.", sections = {
-            S("Quests", {"questLog", "questDialogs", "questTracker", "questLevels"}),
+            S("Quests", {"questLog", "questDialogs", "questTracker", "questLevels", "questItemTips"}),
             S("Sparkles", {"questSparkles", "gatherSparkles"}),
             S("Automation", {"autoQuests", "autoGossip", "rewardUpgradeHighlight", "rewardProfile"})}},
     character = {name = "Character & Spells", icon = "Interface\\Icons\\INV_Chest_Plate04",
         about = "Character, talents, spellbook, trainer, professions and the stat tracker.", sections = {
             S("Windows", {"characterPanel", "characterItemLevels", "talentWindow", "legacyWindow", "trainer", "professions"}),
-            S("Spellbook", {"spellbook", "spellbookCombatDrag", "trainingGuide", "showAllSpellRanks"}),
+            S("Spellbook", {"spellbook", "spellbookCombatDrag", "trainingGuide", "showAllSpellRanks", "macroList"}),
             -- The Stat Tracker, then its stat ticks in the panel's four
             -- groups: all but its switch show only while it's on.
             S("Stat tracker", {"statTracker", "statTrackerLayout", "statTrackerShow", "statTrackerScale", "statTrackerPerLine",
@@ -155,8 +155,9 @@ local TABS = {
     bags = {name = "Bags & Vendors", icon = "Interface\\Icons\\INV_Misc_Bag_08",
         about = "Bags, loot and merchants.", subs = {
             {id = "bagsloot", name = "Bags & Loot", sections = {S("Bags", {"bagsBank", "bagSpace", "bagItemLevels", "bagArrowArmourColour", "bagBigCounts",
-                "lootWindow", "fastAutoLoot", "discardCheapestJunk", "openClams"})}},
-            {id = "vendors", name = "Vendors", sections = {S("Vendors", {"merchantSkin", "autoSellJunk", "autoRepair",
+                "lootWindow", "fastAutoLoot", "discardCheapestJunk", "cheapestItems", "openClams"})}},
+            {id = "bank", name = "Bank & Marks", sections = {S("Bank and marks", {"itemMarks", "bankButtons", "bankViewer"})}},
+            {id = "vendors", name = "Vendors", sections = {S("Vendors", {"merchantSkin", "merchantSearch", "autoSellJunk", "autoRepair",
                 "ammoRestock", "ammoRestockTarget", "ammoRestockAuto", "vendorPrice", "junkValueSummary", "durabilityWarning"})}},
         }},
     chat = {name = "Chat & Names", icon = "Interface\\Icons\\INV_Letter_15",
@@ -182,7 +183,7 @@ local TABS = {
                 "healerManaRaid", "healerManaWidth", "healerManaScale", "healerManaLow", "healerManaPlace"})}},
     screen = {name = "Screen & Cursor", icon = "Interface\\Icons\\Spell_Nature_FarSight",
         about = "The screen, your cursor, the AFK screen and mini-games.", subs = {
-            {id = "screenmain", name = "Screen", sections = {S("Screen", {"hideZoneText", "maxCameraZoom", "noWhatsNewPopup", "damageFont", "damageTextScale"})}},
+            {id = "screenmain", name = "Screen", sections = {S("Screen", {"hideZoneText", "maxCameraZoom", "noWhatsNewPopup", "easyFishing", "fishingKey", "damageFont", "damageTextScale"})}},
             {id = "cursor", name = "Cursor", sections = {
                 S("Cursor ring", {"cursorRing", "cursorRingClassColour", "cursorRingSize", "cursorRingThickness"}),
                 S("Cast ring and trail", {"cursorCastRing", "cursorCastClassColour", "cursorCastSize", "cursorCastOpacity",

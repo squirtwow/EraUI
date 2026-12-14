@@ -10,6 +10,12 @@ BINDING_HEADER_ERAUI = "EraUI"
 _G["BINDING_NAME_CLICK EraUIClassicSpellBookBind:LeftButton"] = "Classic Spellbook"
 _G["BINDING_NAME_CLICK EraUIClassicQuestLogBind:LeftButton"] = "Classic Quest Log"
 _G["BINDING_NAME_CLICK EraUIClassicTalentsBind:LeftButton"] = "Classic Talents"
+-- Four that open EraUI's own windows, or fish (Modules/CommandPalette.lua,
+-- BankViewer.lua, MacroList.lua and EasyFishing.lua).
+_G["BINDING_NAME_CLICK EraUICommandPaletteBind:LeftButton"] = "Command Palette"
+_G["BINDING_NAME_CLICK EraUIBankViewerBind:LeftButton"] = "Bank Viewer"
+_G["BINDING_NAME_CLICK EraUIMacroListBind:LeftButton"] = "Macro List"
+_G["BINDING_NAME_CLICK EraUIFishingKey:LeftButton"] = "Fish"
 -- Action Rings (Modules/ActionRings.lua): ten more entries, each clicking a
 -- ring's named button (Modules/RingSecure.lua). EraUI never sets their keys.
 for i = 1, 10 do _G["BINDING_NAME_CLICK EraUIRingButton" .. i .. ":LeftButton"] = "Action Ring " .. i end
@@ -191,6 +197,19 @@ local defaults = {
     noWhatsNewPopup = false, -- No What's New Pop-up: What's New stays shut after an update (Core/Integration.lua CheckUpdateNotes); the Changelog button and /era updates still open it
     mailFavourites = false, -- Mail Favourites: a star in Send Mail's To box saves a name, and a list beside the mailbox fills To in one click (favourites, this account's characters, recent names; EraUIDB.mailBook) (Modules/MailFavourites.lua); off by default, applies live
     openClams = false, -- Open Clams: clams in your bags open one at a time by themselves out of a fight, never at a vendor, bank, mailbox, trade or auction house, and a clam button shows while you carry some (Modules/OpenClams.lua); steps aside while Clam Opener is loaded; off by default, applies live
+    movableWindows = false, -- Movable Windows: drag a game window or a bag by its title and it opens there from then on; right-click the title forgets it (Modules/MovableWindows.lua); off by default, applies live
+    wayCommand = false, -- Waypoints: /way 45 60 Note marks a spot, with an arrow and a pin on the world map (Modules/Waypoints.lua); off by default, applies live
+    merchantSearch = false, -- Merchant Search: a search box over a vendor's window (Modules/MerchantSearch.lua); off by default, applies live
+    cheapestItems = false, -- Cheapest Items: with nearly full bags, or Alt held, the three cheapest stacks are marked (Modules/CheapestItems.lua); off by default, applies live
+    easyFishing = false, -- Easy Fishing: a double right-click casts Fishing with a pole in your hands (Modules/EasyFishing.lua); off by default, applies live
+    fishingKey = false, -- Fishing Keys: the key set on Fish in Key Bindings casts, and the game's Interact key clicks the bobber (Modules/EasyFishing.lua); off by default, applies live
+    itemMarks = false, -- Item Marks: Alt and right-click an item to lock it, mark it as junk, for the bank or the auction house, or write a note (EraUIDB.itemMarks) (Modules/ItemMarks.lua); off by default, applies live
+    bankButtons = false, -- Bank Buttons: Deposit, Withdraw and Refill over the bank (Modules/BankButtons.lua); off by default, applies live
+    bankViewer = false, -- Bank Viewer: every character's bank and bags from anywhere (EraUIDB.bankBook) (Modules/BankViewer.lua); off by default, applies live
+    questItemTips = false, -- Quest Item Tooltips: the quests an item is for, and when none needs it (EraUIDB.questItems) (Modules/QuestItemTips.lua); off by default, applies live
+    auctionPrices = false, -- Auction Prices: what items go for on their tooltips, from EraUI's own scan (EraUIDB.auctionPrices) (Modules/AuctionPrices.lua); off by default, applies live
+    commandPalette = false, -- Command Palette: one key or /erap opens a box that opens any window or option by name (Modules/CommandPalette.lua); off by default, applies live
+    macroList = false, -- Macro List: ready-made macros for every class, one click to make (Modules/MacroList.lua, MacroListData.lua); off by default, applies live
     plainAddonList = false, -- Plain AddOn List: the game's AddOn list as one plain list in addon order, no category headings, nothing tucked under another addon (Modules/PlainAddonList.lua); off by default, applies live; seen in game 2026-11-07
     hideRestInCities = false, -- Hide Zzz in Cities: in a capital city your level shows instead of the resting Zzz, on EraUI's 1.x player frame or the game's own (Modules/RestInCities.lua, Look/UnitPlayer.lua); off by default, applies live; seen in game 2026-11-07
     classColourFriends = true, -- Class-coloured Friends: online friends' names in their class colour in the friends list, a Battle.net friend's character name only (Modules/ClassFriends.lua); ON by default (Squirt, 2026-11-07: "class colored will be enabled by default"), applies live; seen in game the same day

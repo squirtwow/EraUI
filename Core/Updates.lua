@@ -6,6 +6,27 @@ local _, EraUI = ...
 
 local UPDATES = {
     {
+        version = "1.9.0",
+        sections = {
+            { "Added", {
+                "Movable Windows: drag game windows and bags by their title.",
+                "Waypoints: /way marks a spot with an arrow and a map pin.",
+                "Merchant Search: a search box at vendors.",
+                "Cheapest Items: marks your three cheapest stacks when your bags fill up.",
+                "Easy Fishing: double right-click casts Fishing.",
+                "Fishing Keys: one key casts, your Interact key clicks the bobber.",
+                "Trinket Bar tooltips show the trinket's name, stats and effect.",
+                "Item Marks: Alt and right-click an item to lock it, mark it or add a note.",
+                "Bank Buttons: Deposit, Withdraw and Refill.",
+                "Bank Viewer: /erabank shows every character's bank and bags.",
+                "Quest Item Tooltips: which quest an item is for.",
+                "Auction Prices on item tooltips.",
+                "Command Palette: /erap opens any window or option by name.",
+                "Macro List: over 700 ready-made macros by class, from Classic WoW Forever (CC BY 4.0).",
+            } },
+        },
+    },
+    {
         version = "1.8.16",
         sections = {
             { "Added", {

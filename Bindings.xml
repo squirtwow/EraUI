@@ -29,4 +29,10 @@
 	<Binding name="CLICK EraUITrinketSetButton8:LeftButton" category="ADDONS"/>
 	<Binding name="CLICK EraUITrinketSetButton9:LeftButton" category="ADDONS"/>
 	<Binding name="CLICK EraUITrinketSetButton10:LeftButton" category="ADDONS"/>
+	<!-- Command Palette, Bank Viewer and Macro List each open their window (Modules/CommandPalette.lua,
+	     BankViewer.lua, MacroList.lua); Fish casts Fishing (Modules/EasyFishing.lua). -->
+	<Binding name="CLICK EraUICommandPaletteBind:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK EraUIBankViewerBind:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK EraUIMacroListBind:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK EraUIFishingKey:LeftButton" category="ADDONS"/>
 </Bindings>
