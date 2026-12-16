@@ -102,7 +102,7 @@ local EXPECTED = {
   -- (Tools/TestHealerMana.lua has its rows).
   {"group", "Group & Invites", "Friends, guild, group finder, invites and healer mana.", {
    {"main", nil, {{"WINDOWS", {"socialWindows", "groupFinderPvp"}}, {"INVITES AND REQUESTS", {"blockDuels", "blockPartyInvites",
-    "partyFromFriends", "inviteFromWhispers", "autoSummon", "autoResurrect", "releasePvP"}}, {"HEALER MANA", {"healerMana",
+    "partyFromFriends", "inviteFromWhispers", "autoSummon", "autoResurrect", "releasePvP", "pvpMarks"}}, {"HEALER MANA", {"healerMana",
     "healerManaUnlock", "healerManaSelf", "healerManaAll", "healerManaParty", "healerManaRaid", "healerManaWidth", "healerManaScale",
     "healerManaLow", "healerManaPlace"}}}}}},
  }},

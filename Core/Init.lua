@@ -360,6 +360,10 @@ local defaults = {
     healerManaWidth = 130, -- Bar Width, 100 to 240 pixels
     healerManaScale = 100, -- Size, 50 to 150 (percent)
     healerManaLow = 30, -- Low Mana Colour: amber at or under this percent, 0 (off) to 60
+    -- Honor & Marks (Modules/PvPMarks.lua, /era > Group & Invites): a small
+    -- strip with your Honor and battleground marks; off by default, applies
+    -- live. Its place (pvpMarksPosition) is kept once you drag it.
+    pvpMarks = false,
     classColors = true,
     hideStatusMessages = true,
     afkScreen = true,        -- AFK Screen; on by default (the user's call), a saved choice is kept

@@ -564,6 +564,7 @@ local settingHelp = {
     autoSummon = "Accepts a summon after one second, outside combat. Hold Shift to skip.",
     autoResurrect = "Accepts a resurrection outside combat. Hold Shift to skip.",
     releasePvP = "Releases your spirit one second after you die, in battlegrounds only. Hold Shift to skip.",
+    pvpMarks = "A small strip with your Honor and your Warsong, Arathi, Alterac and Darkspear marks. A mark count turns gold when the stack is full. Drag it anywhere.",
     contextMenus = "In Dark Mode, right-click menus and dropdown lists in near black with the tooltips' grey border. Follows the Darkness slider. The rows stay the game's.",
     tooltipIDs = "Item, spell and NPC ID numbers on tooltips, where the game gives them. They show from your next hover.",
     spellbookCombatDrag = "Lets you drag spells from the spellbook to your bars in a fight, with the game's own spell buttons.",
@@ -1031,6 +1032,12 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
         if key=="upgradeSpellRanks" then
             if EraUI.modules.SpellRanks then EraUI.modules.SpellRanks:Refresh() end
             EraUI:Status("Upgrade Spell Ranks "..(value and "enabled. The next rank you learn takes the old one's place on your bars." or "disabled."))
+            return
+        end
+        -- Honor & Marks shows or hides its strip at once (Modules/PvPMarks.lua).
+        if key=="pvpMarks" then
+            if EraUI.modules.PvPMarks then EraUI.modules.PvPMarks:Refresh() end
+            EraUI:Status("Honor & Marks "..(value and "enabled. Drag the strip to move it." or "disabled."))
             return
         end
         -- Healer Mana and its ticks change the panel at once
@@ -1599,6 +1606,8 @@ local function BuildToggleRows(frame)
     MakeCheck(frame, "Accept Summons", "autoSummon", nil, "Accept after one second outside combat. Hold Shift to bypass.", false)
     MakeCheck(frame, "Accept Resurrection", "autoResurrect", nil, "Accept resurrection requests outside combat. Hold Shift to bypass.", false)
     MakeCheck(frame, "Release in Battlegrounds", "releasePvP", nil, "Release after one second, in battlegrounds only. Shift bypasses.", false)
+    local marks = MakeCheck(frame, "Honor & Marks", "pvpMarks", nil, "Your Honor and battleground marks in a small strip. Drag it anywhere.", false)
+    marks.searchText = marks.searchText .. " honour pvp warsong arathi alterac darkspear wsg ab av di currency"
     -- Windows & Tooltips.
     MakeCheck(frame, "Game Menu", "gameMenu", nil, "Classic menu border and buttons.", false)
     MakeCheck(frame, "Popups", "popups", nil, "Classic confirmation prompts.", false)

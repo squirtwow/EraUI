@@ -222,6 +222,7 @@ Modules\MacroListData.lua
 Modules\MacroList.lua
 Modules\CharacterItemLevels.lua
 Modules\HealerMana.lua
+Modules\PvPMarks.lua
 Modules\StatTracker.lua
 Modules\RingSnippet.lua
 Modules\RingClassData.lua

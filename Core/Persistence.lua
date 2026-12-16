@@ -15,6 +15,8 @@ local layouts = {
     statTrackerPosition=true, rewardProfiles=true,
     -- Healer Mana's place (Modules/HealerMana.lua).
     healerManaPosition=true,
+    -- Honor & Marks' place (Modules/PvPMarks.lua).
+    pvpMarksPosition=true,
     -- The Trinket Bar's place (Modules/TrinketBar.lua).
     trinketBarPosition=true,
     -- Ability Trail's places (yours, and each party slot's) and its ignore

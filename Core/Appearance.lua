@@ -716,6 +716,9 @@ function ns.RefreshDarkness()
     -- The Healer Mana panel's edge (Modules/HealerMana.lua).
     local mana = EraUI.modules.HealerMana
     if mana and mana.Paint then mana:Paint() end
+    -- The Honor & Marks strip's edge (Modules/PvPMarks.lua).
+    local marks = EraUI.modules.PvPMarks
+    if marks and marks.Paint then marks:Paint() end
     -- The Trinket Bar's edge, and its list's (Modules/TrinketBar.lua).
     local trinkets = EraUI.modules.TrinketBar
     if trinkets and trinkets.Paint then trinkets:Paint() end

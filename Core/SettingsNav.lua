@@ -178,7 +178,7 @@ local TABS = {
         about = "Friends, guild, group finder, invites and healer mana.", sections = {
             S("Windows", {"socialWindows", "groupFinderPvp"}),
             S("Invites and requests", {"blockDuels", "blockPartyInvites", "partyFromFriends", "inviteFromWhispers",
-                "autoSummon", "autoResurrect", "releasePvP"}),
+                "autoSummon", "autoResurrect", "releasePvP", "pvpMarks"}),
             S("Healer mana", {"healerMana", "healerManaUnlock", "healerManaSelf", "healerManaAll", "healerManaParty",
                 "healerManaRaid", "healerManaWidth", "healerManaScale", "healerManaLow", "healerManaPlace"})}},
     screen = {name = "Screen & Cursor", icon = "Interface\\Icons\\Spell_Nature_FarSight",
