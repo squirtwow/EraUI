@@ -4,7 +4,8 @@
 -- foot's buttons), the talents' tooltips in EraUI's own tooltip, and what a
 -- click does: a left click stages a rank, a right click takes a staged one
 -- back, Apply Changes learns what is staged, the undo button throws it away.
--- Nothing is learned in a fight or while looking at another player's trees.
+-- Nothing is learned in a fight, while looking at another player's trees or
+-- while your other spec is shown (its Activate button switches to it).
 local _, EraUI = ...
 local ns = EraUI.Classic
 local Look = EraUI.Look
@@ -201,13 +202,51 @@ local function Backdrop(childHeight)
     end
 end
 
--- Apply and undo usable exactly while something is staged.
+-- Apply and undo usable exactly while something is staged; Activate in
+-- Apply's place while your other spec is shown.
 local function Foot(picture)
     local staged = picture.staged == true
+    local other = picture.viewOnly == true
+    Look.Shown(parts.apply, not other)
+    Look.Shown(parts.activate, other)
+    if other then parts.activate:SetEnabled(not Look.InFight()) end
     parts.apply:SetEnabled(staged)
     parts.undo:SetEnabled(staged)
     parts.undoMark:SetDesaturated(not staged)
     parts.undoMark:SetAlpha(staged and 1 or 0.5)
+end
+
+-- Dual spec's tabs: shown with two specs and not while inspecting. Each
+-- wears the icon of its tree with the most points spent.
+local SPEC_NAMES = { { "DUAL_SPEC_PRIMARY", "Primary Talents" }, { "DUAL_SPEC_SECONDARY", "Secondary Talents" } }
+
+local function SpecIcon(group, picture)
+    local specs, traits = C_SpecializationInfo, C_Traits
+    if not (picture and type(specs) == "table" and type(traits) == "table") then return nil end
+    local config = Look.Number(T.Ask(specs.GetCombatConfigIDForSpecGroup, group))
+    if not config then return nil end
+    local ids = {}
+    for i, tab in ipairs(picture.tabs) do ids[i] = tab.id end
+    local spending, best, most = T.Ask(traits.GetGroupCurrencyInfo, config, ids), nil, 0
+    for _, info in ipairs(type(spending) == "table" and spending or {}) do
+        local index = type(info) == "table" and picture.tabOf[Look.Number(info.traitNodeGroupID) or false]
+        local purse = index and type(info.currencyInfos) == "table" and info.currencyInfos[1]
+        local spent = type(purse) == "table" and Look.Number(purse.spent) or 0
+        if spent > most then best, most = picture.tabs[index].icon, spent end
+    end
+    return best
+end
+
+local function SpecRow(picture)
+    local count, active, shown = T.Specs()
+    local dual = count > 1 and T.unit == nil
+    for index, tab in ipairs(parts.specTabs or {}) do
+        Look.Shown(tab, dual)
+        if dual then
+            local name = SPEC_NAMES[index]
+            T.PaintSpecTab(tab, SpecIcon(index, picture), index == shown, index == active, T.Say(name[1], name[2]))
+        end
+    end
 end
 
 ---------------------------------------------------------------------------
@@ -221,6 +260,12 @@ function T.Refresh()
     if not picture then
         PutAway(0)
         TabRow(nil)
+        SpecRow(nil)
+        -- A spec never set up has no talents to show yet: Activate still works.
+        local _, active, shown = T.Specs()
+        local other = T.unit == nil and shown ~= active
+        Look.Shown(parts.apply, not other)
+        Look.Shown(parts.activate, other)
         return
     end
     if T.tab > #picture.tabs then T.tab = 1 end
@@ -235,6 +280,7 @@ function T.Refresh()
     for slot, talent in ipairs(tab.nodes) do ShowTalent(TalentButton(slot), talent) end
     DrawLinks(picture, tab)
     Foot(picture)
+    SpecRow(picture)
     -- The talent still under the mouse keeps a tooltip of what it shows now.
     local hovered = T.hovered
     if hovered and shows[hovered] and Look.TipOwner() == hovered then TalentTip(hovered) end
@@ -257,7 +303,7 @@ end
 -- True when the click was taken.
 function T.Stage(talent, refund)
     local picture, traits = T.model, C_Traits
-    if not picture or picture.inspecting or Look.InFight() then return false end
+    if not picture or picture.inspecting or picture.viewOnly or Look.InFight() then return false end
     if type(traits) == "table" then
         if refund and talent.canRefund then
             T.Ask(traits.RefundRank, picture.config, talent.id)
@@ -277,7 +323,7 @@ end
 -- else the trait tree's; the game's "too fast" message when it refuses.
 function T.ApplyStaged()
     local picture = T.model
-    if not picture or picture.inspecting or Look.InFight() then return end
+    if not picture or picture.inspecting or picture.viewOnly or Look.InFight() then return end
     local talents, traits = C_ClassTalents, C_Traits
     local commit = type(talents) == "table" and talents.CommitConfig
     if type(commit) == "function" then
@@ -297,7 +343,29 @@ end
 -- Throws away what is staged.
 function T.ResetStaged()
     local picture, traits = T.model, C_Traits
-    if picture and not picture.inspecting and type(traits) == "table" then T.Ask(traits.RollbackConfig, picture.config) end
+    if picture and not picture.inspecting and not picture.viewOnly and type(traits) == "table" then
+        T.Ask(traits.RollbackConfig, picture.config)
+    end
     T.Sound("IG_MAINMENU_OPTION_CHECKBOX_OFF")
+    T.Refresh()
+end
+
+-- Shows one of your two specs (the active one keeps its usual buttons).
+function T.SelectSpec(index)
+    local _, _, shown = T.Specs()
+    if index == shown then return end
+    T.spec = index
+    T.Sound("IG_CHARACTER_INFO_TAB")
+    parts.bar:SetValue(0)
+    T.Refresh()
+end
+
+-- Switches to the shown spec: the game's own spec change (a short cast).
+-- Never in a fight.
+function T.ActivateSpec()
+    local _, active, shown = T.Specs()
+    if shown == active or Look.InFight() or T.unit then return end
+    local specs = C_SpecializationInfo
+    if type(specs) == "table" then T.Ask(specs.SetActiveSpecGroup, shown) end
     T.Refresh()
 end

@@ -8,7 +8,10 @@
 --     under the talents and the arrow heads over them, and the 1.x scroll
 --     bar with its stone column;
 --   * the stone foot: the undo button, the points box, Apply Changes;
---   * the three tree tabs under it.
+--   * the three tree tabs under it;
+--   * with dual spec, two spec tabs down the right edge (the spellbook's
+--     school tabs) and an Activate button in Apply Changes' place while
+--     the other spec is shown.
 -- Every piece is EraUI's own; what the window keeps lives on Look.Talent.
 local _, EraUI = ...
 local Look = EraUI.Look
@@ -170,7 +173,13 @@ local function Foot(window)
     Look.Pin(apply, "LEFT", box, "RIGHT", 3, 0)
     apply:SetFrameLevel(above)
     apply:SetScript("OnClick", function() T.ApplyStaged() end)
-    parts.foot, parts.undo, parts.box, parts.apply = foot, undo, box, apply
+    -- Shown instead of Apply Changes while your other spec is shown.
+    local activate = Look.PanelButton(window, T.Say("TALENT_SPEC_ACTIVATE", "Activate"), 104)
+    Look.Pin(activate, "LEFT", box, "RIGHT", 3, 0)
+    activate:SetFrameLevel(above)
+    activate:SetScript("OnClick", function() T.ActivateSpec() end)
+    activate:Hide()
+    parts.foot, parts.undo, parts.box, parts.apply, parts.activate = foot, undo, box, apply, activate
 end
 
 ---------------------------------------------------------------------------
@@ -253,6 +262,60 @@ function T.RaiseTab(tab, raised)
 end
 
 ---------------------------------------------------------------------------
+-- The spec tabs (dual spec): the spellbook's school tabs, down the right
+---------------------------------------------------------------------------
+
+local SPEC_ICON = "Interface\\Icons\\INV_Misc_Book_09"
+local specParts = Look.Weak() -- tab: { icon, checked }
+
+local function SpecTip(tab)
+    local own = specParts[tab]
+    if own and own.tip then Look.ShowTip(tab, "RIGHT", own.tip) end
+end
+
+local function SpecTab(window, index)
+    local tab = Look.Build("Button", window, nil, { size = { 32, 32 }, hidden = true })
+    Look.Pin(tab, "TOPLEFT", window, "TOPRIGHT", -32, -65 - (index - 1) * 49)
+    local own = {}
+    local plate = Look.OwnTexture(tab, "plate", "BACKGROUND")
+    Look.Art(plate, "sbSkillTab")
+    plate:SetSize(64, 64)
+    Look.Pin(plate, "TOPLEFT", tab, "TOPLEFT", -3, 11)
+    own.icon = Look.OwnTexture(tab, "icon", "ARTWORK")
+    own.icon:SetTexture(SPEC_ICON)
+    Look.Fill(own.icon, tab)
+    own.checked = Look.OwnTexture(tab, "checked", "OVERLAY")
+    Look.Art(own.checked, "slotChecked")
+    own.checked:SetBlendMode("ADD")
+    Look.Fill(own.checked, tab)
+    local glow = Look.OwnTexture(tab, "glow", "HIGHLIGHT")
+    Look.Art(glow, "slotHighlight")
+    glow:SetBlendMode("ADD")
+    Look.Fill(glow, tab)
+    tab:SetScript("OnClick", function() T.SelectSpec(index) end)
+    tab:SetScript("OnEnter", SpecTip)
+    tab:SetScript("OnLeave", Look.HideTip)
+    specParts[tab] = own
+    return tab
+end
+
+local function SpecTabs(window)
+    parts.specTabs = { SpecTab(window, 1), SpecTab(window, 2) }
+end
+
+-- A spec tab's look: its icon (the tree with the most points), lit while
+-- shown, and its tooltip ("Primary Talents", "Active" under it).
+function T.PaintSpecTab(tab, icon, shown, active, name)
+    local own = specParts[tab]
+    if not own then return end
+    own.icon:SetTexture(icon or SPEC_ICON)
+    Look.Shown(own.checked, shown)
+    own.tip = { { name, 1, 1, 1 } }
+    if active then own.tip[2] = { T.Say("TALENT_ACTIVE_SPEC_STATUS", "Active"), T.GREEN[1], T.GREEN[2], T.GREEN[3] } end
+    if Look.TipOwner() == tab then SpecTip(tab) end
+end
+
+---------------------------------------------------------------------------
 -- Building it (once)
 ---------------------------------------------------------------------------
 
@@ -263,7 +326,7 @@ function T.Build()
     window:SetToplevel(true)
     Look.Pin(window, "TOPLEFT", UIParent, "TOPLEFT", 0, -104)
     T.window = window
-    for _, step in ipairs({ Shell, Strip, View, Foot, Tabs }) do Look.Try(step, window) end
+    for _, step in ipairs({ Shell, Strip, View, Foot, Tabs, SpecTabs }) do Look.Try(step, window) end
     if T.Wire then Look.Try(T.Wire, window) end
     return window
 end

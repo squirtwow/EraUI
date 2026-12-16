@@ -1132,4 +1132,101 @@ do
     s.Clean("shared pieces")
 end
 
+---------------------------------------------------------------------------
+-- Dual spec: the spec tabs, your other spec view only, Activate
+---------------------------------------------------------------------------
+do
+    local s = Session()
+    local game, env, T, st = s.game, s.env, s.T, s.game.State
+    game.Pass()
+    local window = s.Open()
+    local parts = T.parts
+    False(parts.specTabs[1]:IsShown() or parts.specTabs[2]:IsShown(), "no spec tabs with one spec")
+    False(parts.activate:IsShown(), "no Activate with one spec")
+    True(parts.apply:IsShown(), "Apply Changes as before")
+
+    -- Spec 2: Protection heavy, nothing in Arms.
+    local second = WarriorTree()
+    second.config, second.unspent = 8, 2
+    for _, node in pairs(second.nodes) do node.ranks = 0 end
+    second.nodes[301].ranks = 1
+    second.nodes[302].ranks = 1
+    game.trees.second = second
+    for _, tree in ipairs({ game.trees.player, second }) do
+        for _, group in ipairs(tree.groups) do group.icon = "Icon" .. group.displayName end
+    end
+    game.numSpecs = 2
+    T.Refresh()
+    local first, other = parts.specTabs[1], parts.specTabs[2]
+    True(first:IsShown() and other:IsShown(), "two spec tabs with dual spec")
+    local _, _, _, x, y = first:GetPoint(1)
+    Equal(x .. " " .. y, "-32 -65", "the first down the right edge, where the spellbook's are")
+    _, _, _, x, y = other:GetPoint(1)
+    Equal(x .. " " .. y, "-32 -114", "the second 49 under it")
+    local function Icon(tab)
+        for _, region in ipairs({ tab:GetRegions() }) do if st(region).layer == "ARTWORK" then return st(region).file end end
+    end
+    Equal(Icon(first), "IconArms", "spec 1 wears its tree with the most points (Arms)")
+    Equal(Icon(other), "IconProtection", "spec 2 wears Protection")
+    True(s.Face(first, "Interface\\Buttons\\CheckButtonHilight"):IsShown(), "the shown spec lit")
+    False(s.Face(other, "Interface\\Buttons\\CheckButtonHilight"):IsShown(), "the other not")
+
+    first:GetScript("OnEnter")(first)
+    Equal(s.TipText(), "Primary Talents / Active", "spec 1's tooltip: its name, Active")
+    other:GetScript("OnEnter")(other)
+    Equal(s.TipText(), "Secondary Talents", "spec 2's: just its name")
+
+    -- Showing spec 2: its points, view only, Activate in Apply's place.
+    other:Click()
+    Equal(T.spec, 2, "spec 2 shown")
+    Equal(T.model.config, 8, "its config read")
+    True(T.model.viewOnly, "view only")
+    True(parts.activate:IsShown(), "Activate shown")
+    False(parts.apply:IsShown(), "Apply Changes hidden")
+    True(s.Face(other, "Interface\\Buttons\\CheckButtonHilight"):IsShown(), "spec 2 lit now")
+    Equal(parts.spent:GetText(), "Points spent in Arms Talents: |cffffffff0|r", "its points")
+    for _, talent in ipairs(T.model.all) do False(talent.canBuy or talent.canRefund, "nothing to learn in the other spec") end
+    local bought = #game.purchases
+    T.Stage(T.model.all[1], false)
+    Equal(#game.purchases, bought, "a click learns nothing in the other spec")
+    T.ApplyStaged()
+    T.ResetStaged()
+    Equal(#game.commits, 0, "nor does Apply")
+
+    -- In a fight Activate does nothing.
+    game.combat = true
+    T.Refresh()
+    False(parts.activate:IsEnabled(), "Activate off in a fight")
+    T.ActivateSpec()
+    Equal(#game.switches, 0, "no switch in a fight")
+    game.combat = false
+    T.Refresh()
+    True(parts.activate:IsEnabled(), "back after it")
+
+    -- Activate: the game's own spec change, then spec 2 is yours to change.
+    parts.activate:Click()
+    Equal(#game.switches, 1, "one switch")
+    Equal(game.switches[1], 2, "to spec 2")
+    False(T.model.viewOnly, "spec 2 is active now")
+    True(parts.apply:IsShown(), "Apply Changes back")
+    False(parts.activate:IsShown(), "Activate gone")
+    other:GetScript("OnEnter")(other)
+    Equal(s.TipText(), "Secondary Talents / Active", "spec 2 marked Active")
+    True(T.model.all[1].canBuy ~= nil, "talents read")
+    first:Click()
+    True(T.model.viewOnly, "spec 1 now the other one")
+    Equal(T.model.config, 7, "spec 1's config")
+
+    -- Reopening shows the active spec; inspecting hides the tabs.
+    window:Hide()
+    s.Open()
+    Equal(T.spec, nil, "reopened on the active spec")
+    Equal(T.model.config, 8, "spec 2's talents")
+    T.unit = "target"
+    T.Refresh()
+    False(first:IsShown() or other:IsShown(), "no spec tabs while inspecting")
+    T.unit = nil
+    s.Clean("dual spec")
+end
+
 print("Talent window checks passed: " .. checks .. " assertions.")

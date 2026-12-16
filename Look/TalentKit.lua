@@ -16,7 +16,7 @@ local _, EraUI = ...
 local Look = EraUI.Look
 local Number, Secret = Look.Number, Look.Secret
 
-local T = { active = false, tab = 1, unit = nil, parts = {} }
+local T = { active = false, tab = 1, unit = nil, spec = nil, parts = {} }
 Look.Talent = T
 
 T.WIDTH, T.HEIGHT = 384, 512
@@ -123,18 +123,32 @@ end
 -- Reading the tree
 ---------------------------------------------------------------------------
 
--- The config shown: the inspected player's, or your active spec's.
+-- Dual spec: how many spec groups you have (1 until dual spec is
+-- unlocked), the active one, and the one the window shows (T.spec, nil for
+-- the active one; it falls back to the active one when out of range).
+function T.Specs()
+    local specs = C_SpecializationInfo
+    local active = type(specs) == "table" and Number(Ask(specs.GetActiveSpecGroup)) or nil
+    local count = type(specs) == "table" and Number(Ask(specs.GetNumSpecGroups)) or nil
+    count = count or Number(Ask(GetNumSpecGroups)) or 1
+    active = active or 1
+    local shown = Number(T.spec) or active
+    if shown < 1 or shown > count then shown = active end
+    return count, active, shown
+end
+
+-- The config shown: the inspected player's, or the shown spec's (your
+-- active spec's unless another is picked).
 function T.ConfigID(inspecting)
     if inspecting then
         local consts = Constants and Constants.TraitConsts
         return Number(consts and consts.INSPECT_TRAIT_CONFIG_ID) or -1
     end
     local specs = C_SpecializationInfo
+    local _, active, shown = T.Specs()
     local found
-    if type(specs) == "table" then
-        found = Number(Ask(specs.GetCombatConfigIDForSpecGroup, (Ask(specs.GetActiveSpecGroup))))
-    end
-    if not found and type(C_ClassTalents) == "table" then found = Number(Ask(C_ClassTalents.GetActiveConfigID)) end
+    if type(specs) == "table" then found = Number(Ask(specs.GetCombatConfigIDForSpecGroup, shown)) end
+    if not found and shown == active and type(C_ClassTalents) == "table" then found = Number(Ask(C_ClassTalents.GetActiveConfigID)) end
     return found
 end
 
@@ -145,8 +159,10 @@ local function ReadTabs(picture, traits)
     for seen, group in ipairs(groups) do
         local id = type(group) == "table" and Number(group.groupID)
         if id then
+            local icon = group.icon
+            if Secret(icon) or not (type(icon) == "string" or (type(icon) == "number" and icon ~= 0)) then icon = nil end
             picture.tabs[#picture.tabs + 1] = { id = id, name = Readable(group.displayName) or "", rank = Number(group.orderIndex) or 0,
-                seen = seen, spent = 0, nodes = {}, tiers = 0 }
+                seen = seen, spent = 0, nodes = {}, tiers = 0, icon = icon }
         end
     end
     table.sort(picture.tabs, function(a, b)
@@ -169,7 +185,7 @@ local function ReadPoints(picture, traits)
     local wallet = Ask(traits.GetTreeCurrencyInfo, picture.config, picture.tree, false)
     local first = type(wallet) == "table" and wallet[1]
     picture.unspent = type(first) == "table" and Number(first.quantity) or 0
-    picture.staged = not picture.inspecting and Yes(Ask(traits.ConfigHasStagedChanges, picture.config))
+    picture.staged = not picture.inspecting and not picture.viewOnly and Yes(Ask(traits.ConfigHasStagedChanges, picture.config))
 end
 
 -- The spell a node's entry teaches and its icon.
@@ -212,7 +228,8 @@ local function ReadTalent(picture, traits, id)
     local talent = {
         id = id, tab = index, x = across, y = Number(about.posY) or 0, entry = entry, spell = spell, icon = icon,
         ranks = Number(about.ranksPurchased) or 0, max = Number(about.maxRanks) or 1,
-        canBuy = Yes(about.canPurchaseRank) and picture.unspent > 0, canRefund = Yes(about.canRefundRank),
+        canBuy = Yes(about.canPurchaseRank) and picture.unspent > 0 and not picture.viewOnly,
+        canRefund = Yes(about.canRefundRank) and not picture.viewOnly,
         edges = type(about.visibleEdges) == "table" and about.visibleEdges or {},
         gates = type(about.conditionIDs) == "table" and about.conditionIDs or {},
     }
@@ -251,8 +268,11 @@ function T.ReadTree(inspecting)
     local trees = type(info) == "table" and info.treeIDs
     local tree = type(trees) == "table" and Number(trees[1])
     if not tree then return nil end
+    local _, active, shown = T.Specs()
+    -- Your other spec: shown, but only the active spec's talents can change.
+    local viewOnly = not inspecting and shown ~= active
     local picture = { config = config, tree = tree, inspecting = inspecting and true or false, tabs = {}, tabOf = {},
-        byNode = {}, all = {}, unspent = 0, staged = false }
+        byNode = {}, all = {}, unspent = 0, staged = false, viewOnly = viewOnly }
     ReadTabs(picture, traits)
     if #picture.tabs == 0 then return nil end
     ReadPoints(picture, traits)
@@ -456,7 +476,7 @@ function T.TipRows(picture, talent, tabName)
         rows[#rows + 1] = { " ", 1, 1, 1 }
         rows[#rows + 1] = rankLine
     end
-    if talent.canBuy and not picture.inspecting then
+    if talent.canBuy and not picture.inspecting and not picture.viewOnly then
         rows[#rows + 1] = { T.Say("TOOLTIP_TALENT_LEARN", "Click to learn"), T.GREEN[1], T.GREEN[2], T.GREEN[3] }
     end
     return rows

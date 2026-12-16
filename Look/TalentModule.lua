@@ -74,6 +74,7 @@ function T.OpenOn(unit)
 end
 
 local function Opened()
+    T.spec = nil -- opens on your active spec
     Portrait()
     T.Sound("IG_CHARACTER_INFO_OPEN")
     T.Refresh()

@@ -541,11 +541,20 @@ function Mock.New(options)
             end,
         }
     end
+    -- Dual spec: game.numSpecs (1 unless set), game.activeSpec, spec 2's
+    -- tree in game.trees.second; SetActiveSpecGroup is recorded and switches.
+    game.switches = {}
+    env.GetNumSpecGroups = function() return game.numSpecs or 1 end
     env.C_SpecializationInfo = {
-        GetActiveSpecGroup = function() return 1 end,
+        GetActiveSpecGroup = function() return game.activeSpec or 1 end,
         GetCombatConfigIDForSpecGroup = function(group)
-            if options.noCombatConfig or group ~= 1 then return nil end
-            return game.trees.player and game.trees.player.config
+            if options.noCombatConfig then return nil end
+            local tree = (group == 1 and game.trees.player) or (group == 2 and game.trees.second) or nil
+            return tree and tree.config
+        end,
+        SetActiveSpecGroup = function(group)
+            game.switches[#game.switches + 1] = group
+            game.activeSpec = group
         end,
     }
     env.C_Spell = {
