@@ -4,7 +4,9 @@
 -- name's ranks (Look/PlateDebuffList.lua). Each: its name, who puts it on
 -- (a class, "Warlock pet", "Hunter pet", a race) and every spell ID it goes
 -- by, all ranks, with the aura's own ID where it differs from the spell cast.
--- Facts from Forever's game data tables (build 1.60.1.71309, 7 Dec 2026).
+-- Facts from Forever's game data tables (build 1.60.1.71309, 7 Dec 2026;
+-- Explosive Trap's fire from build 71427, 15 Dec 2026, which moved it onto
+-- spells of its own: 1334727, 1334724 and 1334709, ranks 1 to 3).
 -- Data only: nothing here runs.
 local _, EraUI = ...
 
@@ -64,7 +66,7 @@ EraUI.PlateDebuffSpells = {
     { "Dust Cloud", "Hunter pet", { 1265899, 1265901, 1265902, 1265903, 1265904 } },
     { "Entangling Roots", "Druid", { 339, 19975, 1062, 19974, 5195, 19973, 5196, 19972, 9852, 19971, 9853, 19970 } },
     { "Entrapment", "Hunter", { 19184, 19185, 465230 } },
-    { "Explosive Trap", "Hunter", { 13812, 13813, 14314, 14315, 14316, 14317 } },
+    { "Explosive Trap", "Hunter", { 13812, 13813, 14314, 14315, 14316, 14317, 1334727, 1334724, 1334709 } },
     { "Expose Armor", "Rogue", { 8647, 8649, 8650, 11197, 11198 } },
     { "Faerie Fire", "Druid", { 770, 778, 9749, 9907 } },
     { "Fear", "Warlock", { 5782, 6213, 6215 } },
