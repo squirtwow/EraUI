@@ -265,7 +265,7 @@ end
 
 -- The right pane out of sight and out of reach, but for the Skills detail
 -- (while Skills shows), the currency detail (while EraUI's currency box is
--- open, Look/CharCurrency.lua) and the game's set list (while EraUI's
+-- open, Look/CharCurrency.lua) and the game's set or titles list (while EraUI's
 -- equipment pane is open). The window's invisible right side takes no clicks.
 function C.HideSidePane()
     local sheet = CharacterFrame
@@ -283,8 +283,11 @@ function C.HideSidePane()
         if frame then C.Mute(frame) end
     end
     local setList = PaperDollFrame and PaperDollFrame.EquipmentManagerPane
+    local titleList = PaperDollFrame and PaperDollFrame.TitleManagerPane
     Sidebars(function(bar)
-        if bar == setList and C.EquipmentOpen and C.EquipmentOpen() then C.Unmute(bar) else C.Mute(bar) end
+        local open = (bar == setList and C.EquipmentOpen and C.EquipmentOpen())
+            or (bar == titleList and C.TitlesOpen and C.TitlesOpen())
+        if open then C.Unmute(bar) else C.Mute(bar) end
     end)
     C.Mute(sheet.RightPaneToggleButton)
     local tabs = sheet.ModeTabs

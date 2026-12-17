@@ -701,6 +701,10 @@ function Mock.New(options)
     st[setList].shown = false
     st[setList].level = 30
     Own(paper, "TitleManagerPane", New("Frame", nil, paper))
+    paper.TitleManagerPane:SetPoint("TOPLEFT", sheet.RightPaneHost, "TOPLEFT", 10, -10)
+    paper.TitleManagerPane:SetPoint("BOTTOMRIGHT", sheet.RightPaneHost, "BOTTOMRIGHT", -10, 10)
+    paper.TitleManagerPane:CreateTexture(nil, "BORDER")
+    st[paper.TitleManagerPane].shown = false
     New("Frame", "CharacterStatsPane", sheet)
     New("Frame", "CharacterStatsPaneScrollBox", sheet)
     New("Frame", "CharacterStatsPanePetScrollBox", sheet)

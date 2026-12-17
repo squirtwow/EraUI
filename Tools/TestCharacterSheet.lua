@@ -996,7 +996,31 @@ do
     True(darkPlate, "the header plate handed to Dark Windows")
     game.Run(arrow, "OnEnter")
     Equal(s.tips[#s.tips][1][1], "Equipment Manager", "the arrow's hover")
-    local shut = dialog:GetChildren()
+    -- The Titles tab: the game's titles list in the dialog instead, unmuted;
+    -- the set list put away and muted. Then back.
+    local shut, setsTab, titlesTab = dialog:GetChildren()
+    local titles = paper.TitleManagerPane
+    local titlesAnchor = { titles:GetPoint(1) }
+    Equal(C.EquipmentOpen(), true, "open on the sets")
+    game.Run(titlesTab, "OnClick")
+    Equal(C.TitlesOpen() and not C.EquipmentOpen(), true, "now on the titles")
+    Equal(select(2, titles:GetPoint(1)), dialog, "the game's titles list in the dialog")
+    Near(titles:GetTop() - dialog:GetTop(), -56, "under the tabs")
+    Equal(titles:IsShown(), true, "and shown")
+    Equal(titles:GetAlpha(), 1, "not muted")
+    Equal(list:IsShown(), false, "the set list put away")
+    Equal(list:GetAlpha(), 0, "and muted")
+    local heading
+    for _, region in ipairs({ dialog:GetRegions() }) do
+        if region.GetText and region:GetText() == "Titles" then heading = true end
+    end
+    True(heading, "the heading says Titles")
+    env.PaperDollFrame_UpdateSidebarTabs()
+    Equal(titles:GetAlpha(), 1, "still shown after the game's own pass")
+    game.Run(setsTab, "OnClick")
+    Equal(C.EquipmentOpen(), true, "back on the sets")
+    Equal(list:IsShown() and list:GetAlpha() == 1, true, "the set list back")
+    Equal(titles:IsShown(), false, "the titles list put away")
     game.Run(shut, "OnClick")
     Equal(dialog:IsShown(), false, "its X closes it")
     Equal(list:IsShown(), false, "the game's list hidden with it")
@@ -1010,6 +1034,7 @@ do
     Equal(arrow:IsShown(), false, "the arrow hidden")
     Equal(select(2, list:GetPoint(1)), anchor[2], "the set list's own place given back")
     Equal(select(1, list:GetRegions()):GetAlpha(), 1, "and its art")
+    Equal(select(2, titles:GetPoint(1)), titlesAnchor[2], "the titles list's own place given back")
     s.Clean("equipment")
 end
 
