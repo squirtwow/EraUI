@@ -27,7 +27,11 @@ C_CVar = {
     SetCVar = function(name, value) writes[#writes + 1] = name .. "=" .. value; cvars[name] = value end,
     GetCVarDefault = function(name) return defaults[name] end,
 }
-CHAT_FRAMES = {}
+CHAT_FRAMES = {"ChatFrame1"}
+local function ChatAdd() end
+ChatFrame1 = {AddMessage = ChatAdd}
+local senderFilters = {}
+ChatFrameUtil = {AddSenderNameFilter = function(fn) senderFilters[#senderFilters + 1] = fn end}
 hooksecurefunc = function(name) hooks[#hooks + 1] = name end
 CreateFrame = function()
     local f = {events = {}, scripts = {}}
@@ -78,6 +82,7 @@ Equal(#writes, 0, "off and never owned: no surname switch written at login, a lo
 Equal(cvars.UnitSurnameOwn, "0", "the game's My surname box keeps the player's choice")
 Equal(EraUIDB.secondaryNamesOwned, nil, "not owned")
 Equal(#postCalls, 0, "with Hide Surnames off nothing is added to the game's tooltips")
+Equal(#senderFilters, 0, "nor to the game's chat")
 
 -- Switched on: owned, every switch the game has at "0", none made up.
 cvars.UnitSurnameOwn = "1"
@@ -86,6 +91,7 @@ M:Apply()
 Equal(table.concat(writes, ","), "UnitSurnameOwn=0", "on: the game's one surname switch at 0, no unknown switch created")
 Equal(EraUIDB.secondaryNamesOwned, true, "on: owned")
 Equal(#postCalls .. " " .. tostring(postCalls[1] and postCalls[1].kind), "1 2", "on: one post-call on the game's unit tooltips")
+Equal(#senderFilters, 1, "on: one sender-name filter on the game's chat")
 -- While on, a switch the game puts back is set again within two seconds.
 cvars.UnitSurnameOwn = "1"
 Tick(1)
@@ -258,6 +264,36 @@ do
     TooltipDataProcessor = real
     M:WatchTooltips()
     Equal(#postCalls, 2, "and asked again once it is there")
+end
+
+---------------------------------------------------------------------------
+-- Chat: senders' names through the game's sender-name filter, never by
+-- touching a chat window (the old AddMessage swap failed thousands of times
+-- in battlegrounds, 18 Dec 2026).
+---------------------------------------------------------------------------
+do
+    Equal(ChatFrame1.AddMessage, ChatAdd, "the chat window's AddMessage is never swapped")
+    local filter = senderFilters[1]
+    settings.hideSecondaryNames = true
+    Equal(filter("CHAT_MSG_SAY", "Isaiah Thefirstx"), "Isaiah", "a plain name trimmed to the first name")
+    Equal(filter("CHAT_MSG_SAY", "|cff69ccf0Isaiah Thefirstx|r"), "|cff69ccf0Isaiah|r", "a class-coloured name keeps its colour")
+    Equal(filter("CHAT_MSG_SAY", "Isaiah"), nil, "no surname: left as it is")
+    Equal(filter("CHAT_MSG_SAY", " Odd"), nil, "a leading separator: left as it is")
+    local hidden = {}
+    secrets[hidden] = true
+    Equal(filter("CHAT_MSG_SAY", hidden), nil, "a hidden name: left as it is")
+    Equal(filter("CHAT_MSG_SAY", nil), nil, "no name: no error")
+    settings.hideSecondaryNames = false
+    Equal(filter("CHAT_MSG_SAY", "Isaiah Thefirstx"), nil, "option off: left as it is")
+    M:Apply()
+    M:WatchChat()
+    Equal(#senderFilters, 1, "added once only")
+    local real = ChatFrameUtil
+    ChatFrameUtil = nil
+    M.watchingChat = nil
+    M:WatchChat()
+    Equal(M.watchingChat, nil, "no filter API: nothing added, no error")
+    ChatFrameUtil = real
 end
 
 print("Secondary names checks passed: " .. checks .. " assertions.")

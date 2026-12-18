@@ -22,7 +22,10 @@ function Module:Apply()
     local set = C_CVar and C_CVar.SetCVar or SetCVar
     if changing or not set or not EraUIDB then return end
     local hidden = not self.handingBack and EraUI:GetSetting("hideSecondaryNames") and true or false
-    if hidden then self:WatchTooltips() end
+    if hidden then
+        self:WatchTooltips()
+        self:WatchChat()
+    end
     if not hidden and not EraUIDB.secondaryNamesOwned then return end
     changing = true
     EraUIDB.secondaryNamesOwned = hidden or nil
@@ -57,27 +60,6 @@ function Module:HandBack()
     self.handingBack = true
     pcall(self.Apply, self)
     self.handingBack = nil
-end
--- Change only the visible label of player links; retain the full link target.
-local chatFrames = setmetatable({}, {__mode="k"})
-function Module:ShortenChatText(text)
-    if not EraUI:GetSetting("hideSecondaryNames") or (issecretvalue and issecretvalue(text)) or type(text)~="string" then return text end
-    return (text:gsub("(|Hplayer:[^|]+|h)(.-)(|h)", function(link,label,ending)
-        label=label:gsub("(%[[^%s%]]+)%s+[^|%]]+", "%1")
-        return link..label..ending
-    end))
-end
-function Module:HookChatFrames()
-    for _,name in ipairs(CHAT_FRAMES or {}) do
-        local frame=_G[name]
-        if frame and frame.AddMessage and not chatFrames[frame] then
-            chatFrames[frame]=true
-            local original=frame.AddMessage
-            frame.AddMessage=function(self,text,...)
-                return original(self,Module:ShortenChatText(text),...)
-            end
-        end
-    end
 end
 -- Players' names on unit tooltips without the surname (On Tooltips Too,
 -- under Hide Surnames). The game has no surname switch for tooltips (its one
@@ -160,10 +142,34 @@ function Module:WatchTooltips()
     self.watchingTooltips = true
     processor.AddTooltipPostCall(kinds.Unit, function(tooltip, data) Module:TrimTooltipName(tooltip, data) end)
 end
+-- Senders' names in chat without the surname, through the game's own
+-- sender-name filter (ChatFrameUtil.AddSenderNameFilter), which runs it in a
+-- secure call of its own and skips it for a name the game hides. Chat windows
+-- are never touched: swapping their AddMessage (as this did before) put
+-- EraUI's code inside every chat line, and in a battleground the game's
+-- locked-down chat then failed thousands of times (Squirt, 18 Dec 2026).
+-- The name may come wrapped in a class colour: the surname runs from the
+-- first separator to the colour's end. Nil keeps the name as it is.
+function Module:ShortSender(name)
+    if not EraUI:GetSetting("hideSecondaryNames") or Secret(name) or type(name) ~= "string" then return nil end
+    local sep = Separator()
+    local at = name:find(sep, 1, true)
+    if not at or at == 1 then return nil end
+    local stop = name:find("|", at + #sep, true)
+    local short = name:sub(1, at - 1) .. (stop and name:sub(stop) or "")
+    if short == name then return nil end
+    return short
+end
+-- Asked for the first time Hide Surnames is on (a filter can be taken off,
+-- but it checks the option itself, so it stays for the session).
+function Module:WatchChat()
+    if self.watchingChat then return end
+    local util = ChatFrameUtil
+    if type(util) ~= "table" or type(util.AddSenderNameFilter) ~= "function" then return end
+    self.watchingChat = true
+    pcall(util.AddSenderNameFilter, function(_, name) return Module:ShortSender(name) end)
+end
 function Module:Initialize()
-    self:HookChatFrames()
-    if FCF_OpenTemporaryWindow then hooksecurefunc("FCF_OpenTemporaryWindow", function() self:HookChatFrames() end) end
-    if FCF_OpenNewWindow then hooksecurefunc("FCF_OpenNewWindow", function() self:HookChatFrames() end) end
     self.events = CreateFrame("Frame")
     self.events:RegisterEvent("PLAYER_ENTERING_WORLD")
     self.events:SetScript("OnEvent", function()
