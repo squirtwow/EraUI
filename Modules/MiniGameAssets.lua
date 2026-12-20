@@ -104,6 +104,9 @@ end
 -- Blockers, relics and the board's marks.
 A["block.oil"] = File(4675225, File(469595), {tint = {.1, .08, .06}, alpha = .9})
 A["block.oil2"] = File(469595, File(4675225), {tint = {.06, .05, .04}, alpha = 1})
+-- An oil goal's own picture on the level card and the goal chips: Blackmouth Oil's flask (item 6370), Fire Oil's
+-- if it's missing. The board's dark puddle read as an empty black square there (Squirt's screenshot, 20 Dec 2026).
+A["goal.oil"] = Icon(132799, Icon(134818))
 A["block.ice"] = File(2510379, {Atlas("perks-frozen-icon"), Icon(135841)}, {tint = {.75, .9, 1}, alpha = .8})
 A["block.iceCrack"] = File(252830, File(254263), {alpha = .9})
 A["block.crate"] = Icon(132761, Icon(132594))

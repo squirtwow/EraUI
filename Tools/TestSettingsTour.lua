@@ -18,7 +18,7 @@ local S = M.S
 do
  local E, f = Session("ROGUE")
  local keys = E.SettingsTour.NewsKeys(f)
- equal(E.SettingsTour.Release() .. " " .. #keys, "1.9.0 0", "1.9.0: its new options aren't toured, so no Show me what's new")
+ equal(E.SettingsTour.Release() .. " " .. #keys, "1.9.1 0", "1.9.1: its new options aren't toured, so no Show me what's new")
  equal(#E.SettingsTour.NewsKeys(f, "1.8.16"), 0, "1.8.16: No What's New Pop-up and Mail Favourites aren't toured, so no Show me what's new")
  equal(#E.SettingsTour.NewsKeys(f, "1.8.15"), 0, "1.8.15: Debuff Sizes changes aren't toured, so no Show me what's new")
  equal(#E.SettingsTour.NewsKeys(f, "1.8.14"), 0, "1.8.14: Debuff Sizes on Nameplates isn't toured, so no Show me what's new")

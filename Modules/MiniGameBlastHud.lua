@@ -343,7 +343,7 @@ function game:ShowMoves(n, pop)
 end
 -- A goal chip's picture: a race's face on its plate, the other side's crest
 -- (an enemy goal), a star (score), a blocker's or a relic's art.
-local ICONS = {score = "star", oil = "block.oil", ice = "block.ice", crate = "block.crate", web = "block.web", relic = "relic.1"}
+local ICONS = {score = "star", oil = "goal.oil", ice = "block.ice", crate = "block.crate", web = "block.web", relic = "relic.1"}
 function game:GoalIcon(chip, goal)
     chip.plate:Hide()
     chip.rim:Hide()

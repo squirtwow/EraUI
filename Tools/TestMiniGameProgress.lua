@@ -551,6 +551,8 @@ do
     local texture = UIParent:CreateTexture(nil, "ARTWORK")
     equal(MG:Art(texture, "block.oil") .. " " .. texture.texture .. " " .. ("%g,%g,%g"):format(unpack(texture.vertex)) .. " " .. texture.alpha,
         "file 4675225 0.1,0.08,0.06 0.9", "a role's file, tint and alpha")
+    equal(MG:Art(texture, "goal.oil") .. " " .. texture.texture, "file 132799",
+        "an oil goal's picture: Blackmouth Oil's flask, not the board's dark puddle")
     equal(MG:Art(texture, "block.ice") .. " " .. texture.atlas, "atlas perks-frozen-icon", "its file refused: its stand-in")
     Core({missing = {[2510379] = true, ["perks-frozen-icon"] = true, [135841] = true}})
     texture = UIParent:CreateTexture(nil, "ARTWORK")

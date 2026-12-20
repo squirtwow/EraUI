@@ -80,8 +80,18 @@ local ROUTES = {
     end,
 }
 
+-- A web address in chat (Clickable Web Links, Modules/ExtraQoL.lua): the
+-- copy box, as the game can't open a browser.
+local function CopyWeb(address)
+    local discord = address:lower():find("discord", 1, true) ~= nil
+    CopyLink(discord and "Copy this Discord link, then paste it in Discord or your browser."
+        or "Copy this link, then paste it in your browser.", address)
+end
+
 local function Clicked(link)
     if type(link) ~= "string" or Look.Secret(link) then return end
+    local address = link:match("^" .. LINK_HEAD .. "url:(.+)$")
+    if address then return Look.Try(CopyWeb, address) end
     local target = link:match("^" .. LINK_HEAD .. "(%a+)")
     if target and ROUTES[target] then Look.Try(ROUTES[target]) end
 end
@@ -104,6 +114,12 @@ end
 local function ChatLink(target, label)
     Listen()
     return string.format("|cff70d6ff|H%s%s|h[%s]|h|r", LINK_HEAD, tostring(target), tostring(label))
+end
+
+-- A web address as a chat link of its own (no brackets, as it was typed).
+local function WebLink(address)
+    Listen()
+    return string.format("|cff70d6ff|H%surl:%s|h%s|h|r", LINK_HEAD, address, address)
 end
 
 ---------------------------------------------------------------------------
@@ -139,3 +155,4 @@ local function FirstRun()
 end
 
 ns.CopyLink, ns.ChatLink, ns.ShowWelcome, ns.FirstRun = CopyLink, ChatLink, Welcome, FirstRun
+ns.WebLink = WebLink

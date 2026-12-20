@@ -53,7 +53,7 @@ local WORDS = {
     lostBuy = "Out of moves. Buy 5 more or try again.",
 }
 local BOOSTERS = {"charge", "sheep", "lust"}
-local GOAL_ICONS = {score = "star", oil = "block.oil", ice = "block.ice", crate = "block.crate", web = "block.web",
+local GOAL_ICONS = {score = "star", oil = "goal.oil", ice = "block.ice", crate = "block.crate", web = "block.web",
     relic = "relic.1", skull = "block.skull"}
 local ACTION_ICONS = {oil = "block.oil", freeze = "block.ice", crates = "block.crate", skulls = "block.skull", web = "block.web"}
 local FOOTER = {map = {"free", "shop"}, level = {"hint", "map"}, free = {"new", "hint", "map"}}

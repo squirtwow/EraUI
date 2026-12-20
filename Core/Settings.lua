@@ -555,6 +555,7 @@ local settingHelp = {
     junkValueSummary = "When you open a merchant, says in chat how many grey items you carry and what they sell for.",
     durabilityWarning = "Warns you once when any gear you wear drops to 20% durability or less. Repairing resets it.",
     linkToggle = "Clicking an item or spell link in chat a second time closes its tooltip.",
+    webLinks = "Web and Discord links in chat can be clicked. A box opens with the link ready to copy with Ctrl+C.",
     chatArrowKeys = "While you type in chat, left and right move along your line and up and down bring back what you sent. Without it the game wants Alt held for these.",
     showWelcomeOnLogin = "Shows the EraUI welcome each time you log in. A /reload doesn't show it.",
     blockDuels = "Declines duel requests for you. Hold Shift to skip.",
@@ -1200,6 +1201,10 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
             if EraUI.modules.ExtraQoL then EraUI.modules.ExtraQoL:ApplyChatArrows() end
             EraUI:Status(label .. (value and " enabled." or " disabled.")); return
         end
+        if key == "webLinks" then
+            if EraUI.modules.ExtraQoL then EraUI.modules.ExtraQoL:ApplyWebLinks() end
+            EraUI:Status(label .. (value and " enabled." or " disabled.")); return
+        end
         if key == "fastAutoLoot" or key == "discardCheapestJunk" or key == "autoGossip" or key == "durabilityWarning" or key == "tooltipIDs" or key == "junkValueSummary" or key == "showWelcomeOnLogin" or key == "linkToggle" then
             EraUI:Status(label .. (value and " enabled." or " disabled.")); return
         end
@@ -1590,6 +1595,8 @@ local function BuildToggleRows(frame)
     onTooltips.searchText = onTooltips.searchText .. " surname surnames last name secondary tooltip tooltips hover player name"
     MakeCheck(frame, "Classic Chat Dragging", "classicChatDragging", nil, "Right-click a chat tab to unlock, drag and lock chat. Reload to apply.", false)
     MakeCheck(frame, "Click Links Again to Close", "linkToggle", nil, "Click an item or spell link in chat again to close its tooltip.", false)
+    local web = MakeCheck(frame, "Clickable Web Links", "webLinks", nil, "Web and Discord links in chat open a box to copy them.", false)
+    web.searchText = web.searchText .. " url website http https discord invite copy address link"
     local arrows = MakeCheck(frame, "Arrow Keys in Chat", "chatArrowKeys", nil, "Arrow keys move along what you type and bring back what you sent, no Alt.", false)
     arrows.searchText = arrows.searchText .. " cursor typing typo history alt left right up down"
     MakeCheck(frame, "Quiet Mode", "hideStatusMessages", nil, "Hide EraUI startup and change notices.", false)

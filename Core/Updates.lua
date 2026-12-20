@@ -6,6 +6,22 @@ local _, EraUI = ...
 
 local UPDATES = {
     {
+        version = "1.9.1",
+        sections = {
+            { "Added", {
+                "Dual spec in the classic talent window: view your other spec and Activate it.",
+                "Honor & Marks (Group & Invites): your Honor and battleground marks in a small strip you can drag.",
+                "Clickable Web Links (Chat & Names): web and Discord links in chat can be clicked to copy them.",
+            } },
+            { "Fixed", {
+                "No more error flood or repeated \"has joined the battle\" lines when entering a battleground.",
+                "Character window: pick your title again, from the new Titles tab beside Equipment Manager.",
+                "Azeroth Blast: the oil goal shows an oil flask instead of a black square.",
+                "Debuff Sizes on Nameplates finds Explosive Trap's fire again after Forever's 15 Dec update.",
+            } },
+        },
+    },
+    {
         version = "1.9.0",
         sections = {
             { "Added", {

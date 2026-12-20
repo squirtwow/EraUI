@@ -93,7 +93,7 @@ local EXPECTED = {
  }},
  {group = "SOCIAL", tabs = {
   {"chat", "Chat & Names", "Chat, names and EraUI's own messages.", {
-   {"main", nil, {{"CHAT", {"hideSecondaryNames", "hideSecondaryNamesTooltips", "classicChatDragging", "linkToggle", "chatArrowKeys", "hideStatusMessages",
+   {"main", nil, {{"CHAT", {"hideSecondaryNames", "hideSecondaryNamesTooltips", "classicChatDragging", "linkToggle", "webLinks", "chatArrowKeys", "hideStatusMessages",
     "showWelcomeOnLogin", "updateCheck"}}, {"THANK FOR BUFFS", {"thankBuffs", "thankBuffsMessage", "thankBuffsSkipGroup", "thankBuffsSkipGuild",
     "thankBuffsSkipFriends", "thankBuffsSkipCombat", "thankBuffsSkipInstances"}}, {"NAME IN CHAT", {"nameInChat", "nameInChatName",
     "nameInChatParty", "nameInChatRaid", "nameInChatGuild", "nameInChatSay"}}}}}},
@@ -992,7 +992,7 @@ do
   local SKIP_KEYS = {"thankBuffsSkipGroup", "thankBuffsSkipGuild", "thankBuffsSkipFriends", "thankBuffsSkipCombat", "thankBuffsSkipInstances"}
   equal(tostring(real.settingDefaults.thankBuffs) .. " " .. tostring(real.reloadSettings.thankBuffs) .. " " .. tostring(thanks.dependencyDisabled)
    .. " " .. table.concat(thanks.tagIds, ","), "false nil nil ", "Thank for Buffs: off by default, no reload, needs nothing, seen working (no experimental)")
-  equal(Keys(f), "hideSecondaryNames,hideSecondaryNamesTooltips,classicChatDragging,linkToggle,chatArrowKeys,hideStatusMessages,showWelcomeOnLogin,updateCheck,thankBuffs,"
+  equal(Keys(f), "hideSecondaryNames,hideSecondaryNamesTooltips,classicChatDragging,linkToggle,webLinks,chatArrowKeys,hideStatusMessages,showWelcomeOnLogin,updateCheck,thankBuffs,"
    .. "nameInChat", "Thank for Buffs alone while it's off (Name in Chat's switch after it)")
   _, help, extras = M.Hover(f, thanks)
   equal(help, "Thank for Buffs  Another player who buffs you gets one whisper of thanks, all their buffs in one line. Then nothing more to them for 30 minutes.",
@@ -1003,7 +1003,7 @@ do
   thanks:Click(); Flush()
   equal(tostring(E.settings.thankBuffs) .. " " .. refreshed .. " " .. tostring(status),
    "true 1 Thank for Buffs enabled. A player who buffs you gets one whisper of thanks.", "on, live, says so")
-  equal(Keys(f), "hideSecondaryNames,hideSecondaryNamesTooltips,classicChatDragging,linkToggle,chatArrowKeys,hideStatusMessages,showWelcomeOnLogin,updateCheck,thankBuffs,"
+  equal(Keys(f), "hideSecondaryNames,hideSecondaryNamesTooltips,classicChatDragging,linkToggle,webLinks,chatArrowKeys,hideStatusMessages,showWelcomeOnLogin,updateCheck,thankBuffs,"
    .. "thankBuffsMessage,thankBuffsSkipGroup,thankBuffsSkipGuild,thankBuffsSkipFriends,thankBuffsSkipCombat,thankBuffsSkipInstances,nameInChat",
    "on: its whisper and five skip ticks show under it at once")
   M.NoOverlaps(f, "Chat & Names with Thank for Buffs on"); M.Fits(f, "Chat & Names with Thank for Buffs on")
@@ -1084,7 +1084,7 @@ do
  do
   Open(f, "chat")
   local switch, name = f.checks.nameInChat, f.checks.nameInChatName
-  local CHAT = "hideSecondaryNames,hideSecondaryNamesTooltips,classicChatDragging,linkToggle,chatArrowKeys,hideStatusMessages,showWelcomeOnLogin,updateCheck,"
+  local CHAT = "hideSecondaryNames,hideSecondaryNamesTooltips,classicChatDragging,linkToggle,webLinks,chatArrowKeys,hideStatusMessages,showWelcomeOnLogin,updateCheck,"
    .. "thankBuffs,nameInChat"
   equal(tostring(real.settingDefaults.nameInChat) .. " " .. tostring(real.reloadSettings.nameInChat) .. " " .. tostring(switch.dependencyDisabled)
    .. " " .. table.concat(switch.tagIds, ",") .. " " .. switch.text:GetText(), "false nil nil  Name in Chat",
@@ -2122,7 +2122,7 @@ do
  equal(f.updateNotice, nil, "no Update Notice tick in the corner any more")
  Open(f, "chat")
  local update = f.checks.updateCheck
- equal(update:IsShown() and Keys(f), "hideSecondaryNames,hideSecondaryNamesTooltips,classicChatDragging,linkToggle,chatArrowKeys,hideStatusMessages,showWelcomeOnLogin,updateCheck,thankBuffs,"
+ equal(update:IsShown() and Keys(f), "hideSecondaryNames,hideSecondaryNamesTooltips,classicChatDragging,linkToggle,webLinks,chatArrowKeys,hideStatusMessages,showWelcomeOnLogin,updateCheck,thankBuffs,"
   .. "nameInChat", "Update Notice last in Chat & Names' chat section (Thank for Buffs and Name in Chat have their own)")
  local tickSay, tickStatus = E.Status
  E.Status = function(_, m) tickStatus = m end
@@ -3517,12 +3517,12 @@ do
  end
  f:SetSetupMode(false); Flush(); f:SetSetupMode(true); Flush(); f.setupPreset = "classicqol"
  Page("Chat & Names")
- equal(Keys(f), "hideSecondaryNames,hideSecondaryNamesTooltips,classicChatDragging,linkToggle,tooltipIDs,chatArrowKeys,hideStatusMessages,showWelcomeOnLogin,thankBuffs,"
+ equal(Keys(f), "hideSecondaryNames,hideSecondaryNamesTooltips,classicChatDragging,linkToggle,tooltipIDs,webLinks,chatArrowKeys,hideStatusMessages,showWelcomeOnLogin,thankBuffs,"
   .. "nameInChat", "Tooltip IDs on Chat & Names, after Click Links Again to Close; Thank for Buffs and Name in Chat on their own, their options folded while off")
  -- Switched on in setup, its whisper and skip ticks open under it.
  E.modules.ThankBuffs = {Refresh = function() end}
  f.checks.thankBuffs:Click(); Flush()
- equal(f.setupMode and Keys(f), "hideSecondaryNames,hideSecondaryNamesTooltips,classicChatDragging,linkToggle,tooltipIDs,chatArrowKeys,hideStatusMessages,"
+ equal(f.setupMode and Keys(f), "hideSecondaryNames,hideSecondaryNamesTooltips,classicChatDragging,linkToggle,tooltipIDs,webLinks,chatArrowKeys,hideStatusMessages,"
   .. "showWelcomeOnLogin,thankBuffs,thankBuffsMessage,thankBuffsSkipGroup,thankBuffsSkipGuild,thankBuffsSkipFriends,thankBuffsSkipCombat,"
   .. "thankBuffsSkipInstances,nameInChat", "walkthrough: Thank for Buffs on opens its options")
  M.NoOverlaps(f, "walkthrough Chat & Names with Thank for Buffs on"); M.Fits(f, "walkthrough Chat & Names with Thank for Buffs on")
@@ -3531,7 +3531,7 @@ do
  -- Name in Chat the same: its name box and chat ticks open under it.
  E.modules.NameInChat = {Refresh = function() end}
  f.checks.nameInChat:Click(); Flush()
- equal(f.setupMode and Keys(f), "hideSecondaryNames,hideSecondaryNamesTooltips,classicChatDragging,linkToggle,tooltipIDs,chatArrowKeys,hideStatusMessages,"
+ equal(f.setupMode and Keys(f), "hideSecondaryNames,hideSecondaryNamesTooltips,classicChatDragging,linkToggle,tooltipIDs,webLinks,chatArrowKeys,hideStatusMessages,"
   .. "showWelcomeOnLogin,thankBuffs,nameInChat,nameInChatName,nameInChatParty,nameInChatRaid,nameInChatGuild,nameInChatSay",
   "walkthrough: Name in Chat on opens its options")
  M.NoOverlaps(f, "walkthrough Chat & Names with Name in Chat on"); M.Fits(f, "walkthrough Chat & Names with Name in Chat on")

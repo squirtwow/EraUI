@@ -169,6 +169,77 @@ function Module:SetupLinkToggle()
     end)
 end
 
+-- Clickable Web Links: web addresses and Discord invites in chat become
+-- EraUI's own chat links; a click opens the copy box (Look/Links.lua), as the
+-- game can't open a browser. Lines go through the game's chat filter list
+-- (made for addons), never a chat window's own code. A line the game keeps
+-- secret, or anything held back, is passed on untouched; addresses inside a
+-- link already there (an item's, a player's) are left alone. Off, nothing
+-- changes; never on, no filter is added at all.
+local WEB_EVENTS={"CHAT_MSG_SAY","CHAT_MSG_YELL","CHAT_MSG_GUILD","CHAT_MSG_OFFICER","CHAT_MSG_PARTY",
+    "CHAT_MSG_PARTY_LEADER","CHAT_MSG_RAID","CHAT_MSG_RAID_LEADER","CHAT_MSG_RAID_WARNING","CHAT_MSG_WHISPER",
+    "CHAT_MSG_WHISPER_INFORM","CHAT_MSG_BN_WHISPER","CHAT_MSG_BN_WHISPER_INFORM","CHAT_MSG_CHANNEL",
+    "CHAT_MSG_INSTANCE_CHAT","CHAT_MSG_INSTANCE_CHAT_LEADER"}
+local WEB_STARTS={"^https?://[%w%-]","^www%.[%w%-]+%.%a","^discord%.gg/%w","^discord%.com/invite/%w","^discordapp%.com/invite/%w"}
+local function WebAddress(word)
+    local lower=word:lower()
+    for _,start in ipairs(WEB_STARTS) do
+        if lower:find(start) then return true end
+    end
+    return false
+end
+-- One run of plain text (no links in it): each address as a link, with a
+-- bracket or quote before it and the full stop, comma or bracket after it
+-- kept outside.
+local function WebPlain(text,make)
+    return (text:gsub("%S+",function(word)
+        local lead,rest=word:match("^([%(%[\"']*)(.*)$")
+        if not rest or not WebAddress(rest) then return nil end
+        local address,tail=rest:match("^(.-)([%.,;:!%?%)%]\"']*)$")
+        if not address or address=="" or address:find("|",1,true) then return nil end
+        return lead..make(address)..tail
+    end))
+end
+-- A whole chat line: the plain runs between its links changed, its links
+-- (|H...|h...|h) kept as they are. Nil when nothing changed.
+function Module.WebLine(text,make)
+    if type(text)~="string" then return nil end
+    local lower=text:lower()
+    if not(lower:find("http",1,true) or lower:find("www.",1,true) or lower:find("discord",1,true)) then return nil end
+    local out,at,changed={},1,false
+    while at<=#text do
+        local open=text:find("|H",at,true)
+        local plain=text:sub(at,(open or #text+1)-1)
+        local made=WebPlain(plain,make)
+        changed=changed or made~=plain
+        out[#out+1]=made
+        if not open then break end
+        local close=text:find("|h",open+2,true)
+        close=close and text:find("|h",close+2,true)
+        if not close then out[#out+1]=text:sub(open);break end
+        out[#out+1]=text:sub(open,close+1)
+        at=close+2
+    end
+    if not changed then return nil end
+    return table.concat(out)
+end
+function Module:WebFilter(_,text,...)
+    if not EraUI:GetSetting("webLinks") or not Public(text) or type(text)~="string" then return false end
+    local make=EraUI.Classic and EraUI.Classic.WebLink
+    if type(make)~="function" then return false end
+    local ok,line=pcall(Module.WebLine,text,make)
+    if not ok or not line then return false end
+    return false,line,...
+end
+function Module:ApplyWebLinks()
+    if self.webFilter or not EraUI:GetSetting("webLinks") then return end
+    local util=ChatFrameUtil
+    local add=type(util)=="table" and util.AddMessageEventFilter or ChatFrame_AddMessageEventFilter
+    if type(add)~="function" then return end
+    self.webFilter=function(frame,event,...) return Module:WebFilter(event,...) end
+    for _,event in ipairs(WEB_EVENTS) do pcall(add,event,self.webFilter) end
+end
+
 -- Arrow Keys in Chat: left and right move along the line being typed, up and
 -- down bring back lines already sent. The game's chat boxes only do that with
 -- Alt held; this flips that one switch on each box (a call, no keys written
@@ -222,4 +293,5 @@ function Module:Initialize()
     self:SetupTooltipIDs()
     self:SetupLinkToggle()
     self:SetupChatArrows()
+    self:ApplyWebLinks()
 end
