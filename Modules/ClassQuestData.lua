@@ -74,6 +74,32 @@ Q[6991]=training -- Feed Pet
 Q[982]=training -- Revive Pet
 Q[5149]=training -- Beast Training (Squirt had it after handing this in, 30 Nov)
 
+-- Priest -----------------------------------------------------------------------
+
+-- Each race's own priest spells, from a quest named after the spell (Squirt,
+-- 24 Dec 2026: Dark Sacrifice showed a trainer price). From the Forever test
+-- server's quest data (quest givers and races); one giver shown per race.
+local laurena={npc="High Priestess Laurena",spot="Cathedral of Light",where="Stormwind City"}
+local rohan={npc="High Priest Rohan",spot="Mystic Ward",where="Ironforge"}
+local alathea={npc="Priestess Alathea",spot="Temple of the Moon",where="Darnassus"}
+local aelthalyste={npc="Aelthalyste",where="Undercity"}
+local urkyo={npc="Ur'kyo",spot="Valley of Spirits",where="Orgrimmar"}
+local function Given(quest,giver)
+ local row={name=quest}
+ for k,v in pairs(giver)do row[k]=v end
+ return row
+end
+Q[1277370]={Human=Given("Divine Grace",laurena)} -- Divine Grace
+Q[13908]={Human=Given("Desperate Prayer",laurena),Dwarf=Given("Desperate Prayer",rohan)} -- Desperate Prayer
+Q[1277331]={Dwarf=Given("Chastise",rohan)} -- Chastise
+Q[2651]={NightElf=Given("Elune's Grace",alathea)} -- Elune's Grace
+Q[1277455]={Gnome=Given("Confounding Flash",laurena)} -- Confounding Flash
+Q[1277462]={Gnome=Given("Contingency Plan",laurena)} -- Contingency Plan
+Q[1277324]={Scourge=Given("Dark Sacrifice",aelthalyste)} -- Dark Sacrifice
+Q[2652]={Scourge=Given("Touch of Weakness",aelthalyste)} -- Touch of Weakness
+Q[9035]={Troll=Given("Hex of Weakness",urkyo)} -- Hex of Weakness
+Q[18137]={Troll=Given("Shadowguard",urkyo)} -- Shadowguard
+
 -- Shaman -----------------------------------------------------------------------
 
 Q[8071]={ -- Stoneskin Totem

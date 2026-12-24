@@ -1806,6 +1806,15 @@ do
     equal(table.concat(kinds, ","), "Empty Ring,Quest Items,Raid Markers,World Markers,Mounts,Mage Ring", "with them: World Markers, no (experimental)")
     p.menu.entries[1]:Click()
     equal(Ed.slot .. " " .. D.Ring(1).kind .. " " .. D.Ring(1).name .. " " .. tostring(p.menu.shown), "1 custom My Ring false", "Empty Ring made in slot 1")
+    -- Empty: centred in the right side as 8 faint slots, the line under it.
+    local shownGhosts = 0
+    for _, g in ipairs(p.preview.ghosts) do if g:IsShown() then shownGhosts = shownGhosts + 1 end end
+    equal(shownGhosts .. " " .. N(p.preview.points[1][4]) .. " " .. N(p.preview.points[1][5]), "8 " .. N(Ed.RIGHT + 141) .. " " .. N(Ed.EMPTY_TOP),
+        "an empty ring: 8 faint slots, centred")
+    equal(p.pick:GetText() .. " | " .. N(p.pick.points[1][4]) .. " " .. N(p.pick.points[1][5]) .. " " .. tostring(p.pick.justifyH),
+        "Drop something below, or pick it from the lists. | " .. N(Ed.RIGHT) .. " " .. N(Ed.EMPTY_TOP - Ed.PREVIEW + 6) .. " CENTER",
+        "its line centred under it")
+    Fits("an empty ring")
     equal(p.list[1].shown and p.list[1].name:GetText() .. " | " .. p.list[1].key:GetText(), "1  My Ring | no key", "listed with no key yet")
     G.bindings["CLICK EraUIRingButton1:LeftButton"] = "BUTTON4"
     M:OnEvent("UPDATE_BINDINGS")
@@ -1948,7 +1957,12 @@ do
     local function Tint(t) return string.format("%.3f,%.3f,%.3f", t[1], t[2], t[3]) end
     equal(tostring(p.preview.dial) .. " " .. tostring(p.preview.band) .. " " .. Ed.k, "nil nil 1", "the preview: no dark disc or track; slice 1 chosen")
     for _, t in ipairs(W.frames) do
-        if t.kind == "Texture" and t.parent == p.preview then equal(tostring(t.texture), "only icons", "a texture behind the preview's icons") end
+        -- Only an empty ring's faint slots, hidden while it has slices.
+        if t.kind == "Texture" and t.parent == p.preview then
+            local ghost = false
+            for _, g in ipairs(p.preview.ghosts) do if g == t then ghost = true end end
+            equal(ghost and not t:IsShown() and "hidden slot" or tostring(t.texture), "hidden slot", "a texture behind the preview's icons")
+        end
     end
     checks = checks + 1
     EraUIDB.darkMode = true

@@ -6,6 +6,24 @@ local _, EraUI = ...
 
 local UPDATES = {
     {
+        version = "1.10.0",
+        sections = {
+            { "Added", {
+                "Flyouts (Action Bars): hover an action bar button and click + to add a flyout of your own spells.",
+                "Dispel Squares (Group & Invites): a square for each group member that lights up when you can cleanse them. Click to cleanse.",
+            } },
+            { "Changed", {
+                "Item Marks: a locked item can no longer be sold, banked, mailed or traded.",
+                "Action Rings: an empty ring now shows faint slots in the editor.",
+            } },
+            { "Fixed", {
+                "The target's health number no longer goes past its frame.",
+                "The target's buffs no longer jump up and down.",
+                "Training Guide: priest spells taught by a quest now name the quest instead of a price.",
+            } },
+        },
+    },
+    {
         version = "1.9.1",
         sections = {
             { "Added", {

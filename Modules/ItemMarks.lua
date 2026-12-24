@@ -9,10 +9,12 @@ local _, EraUI = ...
 -- Marks go by item, so every stack and every character has them.
 --
 -- The small icons sit on mouse-free frames of ours. A locked item gets one
--- that takes the clicks meant for the item: left-click and drag always, and
--- right-click only while a vendor, bank, mailbox, trade or auction house is
--- open, so a locked potion still drinks. The game's own Clean Up button can
--- still move it.
+-- that takes its left-clicks and drags, so it can't be picked up. While a
+-- vendor, bank, mailbox, trade or auction house is open, every locked item in
+-- your bags is also locked by the game (C_Item.LockItem): a right-click to
+-- sell, deposit, send or trade it gets the game's "Item is locked". They're
+-- unlocked as those close, so away from them a locked potion still drinks.
+-- The game's own Clean Up button can still move it.
 local Module = {}
 EraUI:RegisterModule("ItemMarks", Module)
 
@@ -258,14 +260,13 @@ local function PaintButton(button, bag, slot)
     mark.lock:SetShown(kept.lock == true)
     mark.note:SetShown(kept.note ~= nil)
     if kept.lock then
-        -- Which clicks pass can't be changed in a fight, where nothing sells either.
+        -- Made out of a fight only. Right-clicks always reach the item: at a
+        -- vendor and the like the game's own lock refuses them.
         if InCombatLockdown() and not mark.shield then return end
         local shield = Shield(mark, button)
-        local trading = next(open) ~= nil
-        if shield.SetPassThroughButtons and not InCombatLockdown() and mark.trading ~= trading then
-            mark.trading = trading
-            if trading then pcall(shield.SetPassThroughButtons, shield)
-            else pcall(shield.SetPassThroughButtons, shield, "RightButton") end
+        if shield.SetPassThroughButtons and not mark.passing and not InCombatLockdown() then
+            mark.passing = true
+            pcall(shield.SetPassThroughButtons, shield, "RightButton")
         end
         shield:Show()
     elseif mark.shield then
@@ -273,8 +274,46 @@ local function PaintButton(button, bag, slot)
     end
 end
 
+-- The game's own lock on every locked item in your bags while a vendor,
+-- bank, mailbox, trade or auction house is open; lifted from the rest (and
+-- from all once they close or this is off). held: "bag:slot" -> {bag, slot}.
+local held = {}
+local function Place(bag, slot)
+    if not (ItemLocation and ItemLocation.CreateFromBagAndSlot) then return end
+    local fine, where = pcall(ItemLocation.CreateFromBagAndSlot, ItemLocation, bag, slot)
+    return fine and where or nil
+end
+function Module.GameLocks()
+    if not (C_Item and C_Item.LockItem and C_Item.UnlockItem and C_Container) then return end
+    local want = {}
+    if Active() and next(open) ~= nil then
+        for bag = 0, Number(NUM_BAG_SLOTS) or 4 do
+            for slot = 1, Number(C_Container.GetContainerNumSlots(bag)) or 0 do
+                local id = Held(bag, slot)
+                if id and Module.Locked(id) then want[bag .. ":" .. slot] = {bag, slot} end
+            end
+        end
+    end
+    for key, at in pairs(held) do
+        if not want[key] then
+            local where = Place(at[1], at[2])
+            if where then pcall(C_Item.UnlockItem, where) end
+            held[key] = nil
+        end
+    end
+    for key, at in pairs(want) do
+        local where = Place(at[1], at[2])
+        if where then
+            local fine, locked = pcall(C_Item.IsLocked, where)
+            if not (fine and locked == true) then pcall(C_Item.LockItem, where) end
+            held[key] = at
+        end
+    end
+end
+
 function Module:Paint()
     queued = false
+    Module.GameLocks()
     for _, mark in pairs(drawn) do mark:Hide() end
     if not Active() then return end
     local bags = EraUI.modules.BagItemLevels

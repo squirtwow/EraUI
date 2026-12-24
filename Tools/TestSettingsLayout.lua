@@ -42,7 +42,10 @@ local EXPECTED = {
     "trinketBarGlow", "trinketBarTime", "trinketBarTwoRows", "trinketBarColumn", "trinketBarQueue", "trinketBarReady",
     "trinketBarWarn", "trinketBarChat", "trinketBarSound", "trinketBarOpen", "trinketBarTimeStyle",
     "trinketBarSize", "trinketGridColumns", "trinketBarPlace"}},
-    {"YOUR SETS", {"trinketBarSets"}}}}}},
+    {"YOUR SETS", {"trinketBarSets"}}}},
+   -- Flyouts' own sub-tab (2026-12-23): its switch, then Opens while it's on
+   -- (Tools/TestFlyouts.lua has the flyouts themselves).
+   {"flyouts", "Flyouts", {{"FLYOUTS", {"actionFlyouts", "actionFlyoutDirection", "actionFlyoutArrowColour"}}}}}},
   {"frames", "Frames & Nameplates", "Unit frames, portraits and nameplates.", {
    {"unit", "Unit Frames", {{"UNIT FRAMES", {"unitFrames", "matchFocusSize", "disableAggroHighlight", "portraitDebuffs",
     "classIconPortraitMine", "classIconPortraitOthers", "hideRestInCities"}}}},
@@ -100,11 +103,14 @@ local EXPECTED = {
   -- Healer Mana (2026-11-22, Squirt: "i want it as floating so i can move
   -- it where ever"): its switch, then its options while it's on
   -- (Tools/TestHealerMana.lua has its rows).
-  {"group", "Group & Invites", "Friends, guild, group finder, invites and healer mana.", {
+  -- Dispel Squares (2026-12-22, Squirt: a square per person, lit when it
+  -- can be dispelled, a click dispels them) after it.
+  {"group", "Group & Invites", "Friends, guild, group finder, invites, healer mana and dispels.", {
    {"main", nil, {{"WINDOWS", {"socialWindows", "groupFinderPvp"}}, {"INVITES AND REQUESTS", {"blockDuels", "blockPartyInvites",
     "partyFromFriends", "inviteFromWhispers", "autoSummon", "autoResurrect", "releasePvP", "pvpMarks"}}, {"HEALER MANA", {"healerMana",
     "healerManaUnlock", "healerManaSelf", "healerManaAll", "healerManaParty", "healerManaRaid", "healerManaWidth", "healerManaScale",
-    "healerManaLow", "healerManaPlace"}}}}}},
+    "healerManaLow", "healerManaPlace"}}, {"DISPEL SQUARES", {"dispelSquares", "dispelSquaresUnlock", "dispelSquaresSolo",
+    "dispelSquaresPets", "dispelSquaresTips", "dispelSquaresSize", "dispelSquaresPerRow", "dispelSquaresGrow", "dispelSquaresPlace"}}}}}},
  }},
  {group = "EXTRAS", tabs = {
   {"screen", "Screen & Cursor", "The screen, your cursor, the AFK screen and mini-games.", {
@@ -2369,7 +2375,9 @@ do
  E.settings.actionRings = true
  E.settings.bagItemLevels = true
  E.settings.healerMana = true
+ E.settings.dispelSquares = true
  E.settings.trinketBar = true
+ E.settings.actionFlyouts = true
  -- Debuff Sizes on Nameplates on: its tick, sizes, preview and lists show.
  E.settings.plateDebuffGroups = true
  -- Also Ammo Restock's two folded rows: on its page's list, hidden while it's off.
@@ -2433,7 +2441,9 @@ local ONE_OF = {abilityTrailSeconds = true, abilityTrailBorderColour = true, amm
      -- Chat's rows open (one row past the window since Arrow Keys in Chat).
      -- Nameplates fits with Debuff Sizes on Nameplates open: its lists sit
      -- in the left column beside its sizes and preview (Squirt, 7 Dec 2026).
-     local long = id == "character" or (id == "casting" and sub[1] == "trail") or id == "chat"
+     -- Group & Invites too, with Healer Mana's and Dispel Squares' rows both
+     -- open (22 Dec 2026).
+     local long = id == "character" or (id == "casting" and sub[1] == "trail") or id == "chat" or id == "group"
      equal(f.settingsContent:GetHeight() <= f.settingsScroll:GetHeight() + .01 and not f.settingsScrollHint:IsShown(), not long,
       id .. " > " .. sub[1] .. (long and " scrolls, its long options open" or " fits without scrolling"))
     end
@@ -2576,8 +2586,9 @@ local ONE_OF = {abilityTrailSeconds = true, abilityTrailBorderColour = true, amm
  end
  -- Chat & Names too: Thank for Buffs is still on from its own block, and
  -- since Arrow Keys in Chat its open rows go one row past the window.
- equal(table.concat(scrolls, ","), "casting>trail,character>main,chat>main",
-  "only Casting's Ability Trail page, Character & Spells and Chat & Names (Thank for Buffs open) scroll at the default size, every fold open: the Stat Tracker's rows (the class tab's boxes are checked per class)")
+ -- Group & Invites too, with Healer Mana and Dispel Squares both open (22 Dec 2026).
+ equal(table.concat(scrolls, ","), "casting>trail,character>main,chat>main,group>main",
+  "only Casting's Ability Trail page, Character & Spells, Chat & Names (Thank for Buffs open) and Group & Invites scroll at the default size, every fold open: the Stat Tracker's rows (the class tab's boxes are checked per class)")
  E.settings.cursorRing, E.settings.cursorCastRing, E.settings.cursorTrail, E.settings.afkScreen = nil, nil, nil, nil
  E.settings.cleanMinimap, E.settings.cleanMinimapStyle, E.settings.castBarColour = nil, nil, nil
  E.settings.statTracker, E.settings.statTrackerNameColour = nil, nil
@@ -3630,7 +3641,9 @@ do
  E.settings.abilityTrail = true
  E.settings.actionRings = true
  E.settings.healerMana = true
+ E.settings.dispelSquares = true
  E.settings.trinketBar = true
+ E.settings.actionFlyouts = true
  E.settings.ammoRestock = true
  E.settings.plateDebuffGroups = true
  local sliders = 0
@@ -3651,9 +3664,9 @@ do
    sliders = sliders + 1
   end
  end
- equal(sliders, 26, "every slider row measured (Darkness, damage text size, seven cursor sliders, the drawer's icons per row, the Stat Tracker's Panel Size"
+ equal(sliders, 28, "every slider row measured (Darkness, damage text size, seven cursor sliders, the drawer's icons per row, the Stat Tracker's Panel Size"
   .. " and Stats per Line, Square Minimap's Square Size, Ability Trail's Speed, Travel Distance and Show For, Action Rings' Ring Size, Healer Mana's"
-  .. " Bar Width, Size and Low Mana Colour, the Trinket Bar's Icon Size and Icons per Row, Ammo Restock's Ammo to Carry, Debuff Sizes on Nameplates'"
+  .. " Bar Width, Size and Low Mana Colour, Dispel Squares' Square Size and Squares per Row, the Trinket Bar's Icon Size and Icons per Row, Ammo Restock's Ammo to Carry, Debuff Sizes on Nameplates'"
   .. " Large, Medium and Small Size; its lines' sliders in their own block)")
  E.settings.cursorRing, E.settings.cursorCastRing, E.settings.cursorTrail = nil, nil, nil
  E.settings.cleanMinimap, E.settings.cleanMinimapStyle = nil, nil
@@ -3662,6 +3675,7 @@ do
  E.settings.abilityTrail, E.settings.abilityTrailScroll = nil, nil
  E.settings.actionRings = nil
  E.settings.healerMana = nil
+ E.settings.dispelSquares = nil
  E.settings.trinketBar = nil
  E.settings.plateDebuffGroups = nil
  Open(f, "quests")

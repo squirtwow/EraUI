@@ -18,6 +18,7 @@ Ed.WIDTH, Ed.HEIGHT = 718, 530
 Ed.LEFT, Ed.LEFT_WIDTH, Ed.RIGHT, Ed.RIGHT_WIDTH = 10, 220, 246, 462
 Ed.ROW, Ed.ROW_STEP, Ed.LIST_TOP = 26, 28, -34
 Ed.PREVIEW, Ed.PREVIEW_ICON, Ed.PREVIEW_RADIUS = 180, 24, 66
+Ed.PREVIEW_TOP, Ed.EMPTY_TOP, Ed.GHOSTS = -96, -84, 8 -- an empty ring sits centred, a little higher, as 8 faint slots
 Ed.CELL, Ed.CELL_GAP, Ed.COLUMNS, Ed.LINES = 36, 6, 11, 3
 Ed.KEY_WIDTH = 96 -- a ring's key in the list at most; the ring's name has the rest
 Ed.TOP_HINT = "Bind each ring in Key Bindings > AddOns > EraUI. A change made in a fight waits for it to end."
@@ -224,11 +225,24 @@ end
 function Ed.BuildPreview(panel)
     local view = CreateFrame("Frame", nil, panel)
     view:SetSize(Ed.PREVIEW, Ed.PREVIEW)
-    Place(view, panel, Ed.RIGHT, -96)
+    Place(view, panel, Ed.RIGHT, Ed.PREVIEW_TOP)
     view.label = Text(view, "", 11, true, 2)
     view.label:SetWidth(2 * (Ed.PREVIEW_RADIUS - Ed.PREVIEW_ICON / 2 - 4))
     view.label:SetJustifyH("CENTER")
     view.label:SetPoint("CENTER", view, "CENTER", 0, 0)
+    -- An empty ring: faint empty slots on its circle, so the space shows
+    -- what it's for.
+    view.ghosts = {}
+    for k = 1, Ed.GHOSTS do
+        local ghost = view:CreateTexture(nil, "BACKGROUND")
+        ghost:SetTexture(DISC)
+        ghost:SetSize(Ed.PREVIEW_ICON + 4, Ed.PREVIEW_ICON + 4)
+        local angle = math.rad(E.RingSnippet.SliceAngle(k, Ed.GHOSTS))
+        ghost:SetPoint("CENTER", view, "CENTER", Ed.PREVIEW_RADIUS * math.sin(angle), Ed.PREVIEW_RADIUS * math.cos(angle))
+        ghost:SetVertexColor(.5, .52, .58, .18)
+        ghost:Hide()
+        view.ghosts[k] = ghost
+    end
     view.icons = {}
     for k = 1, D().SLICES do
         local icon = CreateFrame("Button", nil, view)
@@ -482,6 +496,15 @@ function Ed.DrawPreview(panel, ring, shown)
         end
     end
     view.label:SetText(not ring and "" or (n == 0 and "Empty" or (ring.name or "")))
+    -- Empty: centred in the right side, as faint slots; else at the left,
+    -- with the chosen slice beside it.
+    local empty = ring ~= nil and n == 0
+    if empty then
+        Place(view, panel, Ed.RIGHT + math.floor((Ed.RIGHT_WIDTH - Ed.PREVIEW) / 2), Ed.EMPTY_TOP)
+    else
+        Place(view, panel, Ed.RIGHT, Ed.PREVIEW_TOP)
+    end
+    for _, ghost in ipairs(view.ghosts) do ghost:SetShown(empty) end
 end
 
 function Ed.DrawDetail(panel, ring, shown)
@@ -490,6 +513,17 @@ function Ed.DrawDetail(panel, ring, shown)
     panel.pick:SetShown(ring ~= nil and not entry)
     panel.pick:SetText(#shown == 0 and (own and "Drop something below, or pick it from the lists." or "")
         or "Click a slice in the ring to see it.")
+    -- Empty: the line centred under the ring; else beside it.
+    if #shown == 0 then
+        panel.pick:SetWidth(Ed.RIGHT_WIDTH)
+        panel.pick:SetJustifyH("CENTER")
+        Place(panel.pick, panel, Ed.RIGHT, Ed.EMPTY_TOP - Ed.PREVIEW + 6)
+    else
+        local x = Ed.RIGHT + Ed.PREVIEW + 10
+        panel.pick:SetWidth(Ed.RIGHT + Ed.RIGHT_WIDTH - x)
+        panel.pick:SetJustifyH("LEFT")
+        Place(panel.pick, panel, x, -98)
+    end
     for _, part in ipairs({panel.slotIcon, panel.slotName, panel.slotKind}) do part:SetShown(entry and true or false) end
     for _, part in ipairs({panel.earlier, panel.later, panel.remove}) do part:SetShown((entry and own) and true or false) end
     panel.keep:Hide()

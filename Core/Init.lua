@@ -40,6 +40,18 @@ function EraUI:SetTrinketSetBindingName(slot, setName)
     local named = type(setName) == "string" and setName ~= ""
     _G["BINDING_NAME_CLICK EraUITrinketSetButton" .. slot .. ":LeftButton"] = named and (plain .. ": " .. setName) or plain
 end
+-- Flyouts (Modules/ActionFlyouts.lua, Modules/Flyouts.lua): ten more entries,
+-- each clicking a flyout's arrow (EraUIFlyoutToggle1 to 10), which opens or
+-- closes it, in a fight too. EraUI never sets their keys.
+for i = 1, 10 do _G["BINDING_NAME_CLICK EraUIFlyoutToggle" .. i .. ":LeftButton"] = "Flyout " .. i end
+-- A flyout's first slot in Key Bindings: "Flyout 3: Fireball"; nil puts the
+-- plain name back.
+function EraUI:SetFlyoutBindingName(slot, firstName)
+    if type(slot) ~= "number" or slot < 1 or slot > 10 or slot % 1 ~= 0 then return end
+    local plain = "Flyout " .. slot
+    local named = type(firstName) == "string" and firstName ~= ""
+    _G["BINDING_NAME_CLICK EraUIFlyoutToggle" .. slot .. ":LeftButton"] = named and (plain .. ": " .. firstName) or plain
+end
 
 EraUI.name = ADDON_NAME
 -- The version is the .toc's own "## Version", read as the addon loads, so it
@@ -256,6 +268,14 @@ local defaults = {
     actionRingNames = true, -- Slice Names: the name of the slice you point at, under the ring
     actionRingCooldowns = true, -- Cooldowns & Counts: cooldown sweeps and item counts on the icons
     actionRingMotion = true, -- Ring Motion: the icons swirl in as a ring opens and out as it closes
+    -- Flyouts (Modules/ActionFlyouts.lua, /era > Action Bars > Flyouts): hover
+    -- an action button and click the + on its edge for a flyout of your own
+    -- spells, items and macros; its arrow opens it, in a fight too. Off by
+    -- default, applies live (a change in a fight waits for its end). The
+    -- flyouts are this character's (EraUIClassicCharDB.actionFlyouts).
+    actionFlyouts = false,
+    actionFlyoutDirection = "up", -- Opens: "up", "down", "left" or "right"
+    actionFlyoutArrowColour = "FFD100", -- Arrow Colour: a hex colour, gold
     -- Trinket Bar (Modules/TrinketBar.lua, /era > Action Bars > Trinkets): a
     -- small bar of your trinket slots, each with its cooldown. A left-click
     -- opens the grid of what you carry for that slot (Modules/TrinketList.lua),
@@ -361,6 +381,18 @@ local defaults = {
     healerManaWidth = 130, -- Bar Width, 100 to 240 pixels
     healerManaScale = 100, -- Size, 50 to 150 (percent)
     healerManaLow = 30, -- Low Mana Colour: amber at or under this percent, 0 (off) to 60
+    -- Dispel Squares (Modules/DispelSquares.lua, /era > Group & Invites >
+    -- Dispel squares): a square per group member, lit when you can cleanse
+    -- them, a click casts it; off by default. Its place
+    -- (dispelSquaresPosition) is kept once you move it.
+    dispelSquares = false,
+    dispelSquaresSolo = true, -- Show When Solo: your own square out of a group
+    dispelSquaresPets = false, -- Include Pets
+    dispelSquaresTips = true, -- Hover Box: who a square is and what each click does
+    dispelSquaresSize = 22, -- Square Size, 14 to 40 pixels
+    dispelSquaresPerRow = 10, -- Squares per Row, 1 to 20
+    dispelSquaresGrow = "right", -- Grow: "right", "left", "down" or "up", the way new squares are added
+    dispelSquaresLocked = false, -- the drag handle locked (a right-click on it)
     -- Honor & Marks (Modules/PvPMarks.lua, /era > Group & Invites): a small
     -- strip with your Honor and battleground marks; off by default, applies
     -- live. Its place (pvpMarksPosition) is kept once you drag it.

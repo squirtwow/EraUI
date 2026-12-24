@@ -300,6 +300,9 @@ function M.Session(c, ready, soon, char, setup)
  -- Action Bars > Action Rings' rows (built by Settings' Initialize). The
  -- rings themselves aren't loaded here (Tools/TestRings.lua runs them).
  assert(loadfile("Modules/RingRows.lua"))("EraUI", E)
+ -- Action Bars > Flyouts' rows (the flyouts themselves are Tools/TestFlyouts.lua's).
+ assert(loadfile("Modules/Flyouts.lua"))("EraUI", E)
+ assert(loadfile("Modules/ActionFlyouts.lua"))("EraUI", E)
  E.modules.ClassReminders:Initialize()
  E.modules.MageSupplies:Initialize()
  if setup then setup(E) end

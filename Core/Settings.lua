@@ -163,6 +163,11 @@ for _, key in ipairs({"healerManaUnlock", "healerManaSelf", "healerManaAll", "he
     "healerManaWidth", "healerManaScale", "healerManaLow", "healerManaPlace"}) do
     SHOWN_WITH[key] = "healerMana"
 end
+-- Dispel Squares' button, ticks and sliders, shown while it's on.
+for _, key in ipairs({"dispelSquaresUnlock", "dispelSquaresSolo", "dispelSquaresPets", "dispelSquaresTips", "dispelSquaresSize", "dispelSquaresGrow",
+    "dispelSquaresPerRow", "dispelSquaresPlace"}) do
+    SHOWN_WITH[key] = "dispelSquares"
+end
 -- The Trinket Bar's button, ticks, choice, two sliders and its Your Sets
 -- heading (with the sets panel under it), shown while it's on.
 for _, key in ipairs({"trinketBarUnlock", "trinketBarBoth", "trinketBarRings", "trinketBarGlow", "trinketBarTime",
@@ -210,6 +215,9 @@ end
 for _, key in ipairs({"actionRingScale", "actionRingNames", "actionRingCooldowns", "actionRingMotion", "actionRingEditor"}) do
     SHOWN_WITH[key], BELONGS[key] = "actionRings", "actionRings"
 end
+-- Flyouts' Opens choice: shown only while it's on.
+SHOWN_WITH.actionFlyoutDirection = "actionFlyouts"
+SHOWN_WITH.actionFlyoutArrowColour = "actionFlyouts"
 local function GroupParent(key)
     if Nav.WIDE[key] then return FOLDS[key] or GROUPS[key] end
     return FOLDS[key] or GROUPS[key] or Parents(key)[1]
@@ -351,6 +359,15 @@ local settingHelp = {
     healerManaScale = "How big the whole panel is, from 50% to 150%. It stays where you put it.",
     healerManaLow = "A bar turns amber at or under this much mana. In a fight the game can hide other players' mana, and then it stays blue.",
     healerManaPlace = "Puts the panel back where it first showed, at the right of your screen.",
+    dispelSquares = "A square for each person in your group. It lights up in the debuff's colour when you can remove it. Click to cleanse them.",
+    dispelSquaresUnlock = "Unlock to drag the squares anywhere. Lock, or right-click them, when you're done. Not in a fight.",
+    dispelSquaresSolo = "Your own square shows while you're not in a group too.",
+    dispelSquaresPets = "A row of squares for your group's pets too, under the players'.",
+    dispelSquaresTips = "Hovering a square shows who it is and what each click does. Off, the square only brightens.",
+    dispelSquaresSize = "How big each square is, in pixels.",
+    dispelSquaresPerRow = "How many squares sit side by side before a new row starts. Growing down or up, how many stack before a new column.",
+    dispelSquaresGrow = "Which way new squares are added as people join. Your first square stays where you put it.",
+    dispelSquaresPlace = "Puts the squares back where they first showed, under your character.",
     trinketBar = "A small bar of your trinket slots with their cooldowns. Left-click a slot to swap it from your bags, right-click it for these options.",
     trinketBarUnlock = "Unlock to drag the bar anywhere. Lock, or right-click the bar, when you're done. A fight locks it too.",
     trinketBarBoth = "Both trinket slots on the bar. Off keeps your first slot alone.",
@@ -545,6 +562,9 @@ local settingHelp = {
     actionRingCooldowns = "Cooldown sweeps on the icons, and how many of each item you carry.",
     actionRingMotion = "The icons swirl in as a ring opens and swirl out as it closes, and the slice you pick glows. Off, rings just show and go.",
     actionRingEditor = "Up to 10 rings of 16 slices. Make one, fill it, then give it a key in Key Bindings > AddOns > EraUI.",
+    actionFlyouts = "Hover an action button and click the + on its edge to add a slot. Drag a spell, item or macro onto it. The arrow opens it, in a fight too.",
+    actionFlyoutDirection = "Which way your flyouts open from their button. A change in a fight waits for it to end.",
+    actionFlyoutArrowColour = "The colour of the small arrow on a button with a flyout. Click to pick one.",
     matchFocusSize = "Your focus frame takes the target frame's size. Off, it keeps the game's own layout.",
     advancedCastLatency = "A red zone at the end of the bar, as long as your world latency. It shows whenever the cast's length can be read.",
     advancedCastBatch = "With Create All or a number of crafts, the bar shows which one you're on, like 4 / 133, and the time left for them all.",
@@ -616,6 +636,10 @@ local function DefaultText(key)
     if key == "miniGameWhack" or key == "miniGameBlast" or key == "miniGameReset" then return nil end
     if key == "abilityTrailIgnored" or key == "abilityTrailPlace" or key == "abilityTrailUnlock" or key == "actionRingEditor" then return nil end
     if key == "healerManaUnlock" or key == "healerManaPlace" then return nil end
+    if key == "dispelSquaresUnlock" or key == "dispelSquaresPlace" then return nil end
+    if key == "dispelSquaresSize" then return "Default: 22 px." end
+    if key == "dispelSquaresPerRow" then return "Default: 10." end
+    if key == "dispelSquaresGrow" then return "Default: Right." end
     if key == "trinketBarUnlock" or key == "trinketBarPlace" or key == "trinketBarSets" then return nil end
     if key == "plateDebuffLarge" or key == "plateDebuffMedium" or key == "plateDebuffSmall" then
         local size = EraUI.settingDefaults[key]
@@ -625,6 +649,8 @@ local function DefaultText(key)
     if key == "trinketGridColumns" then return "Default: 6." end
     if key == "trinketBarOpen" then return "Default: Hover." end
     if key == "trinketBarTimeStyle" then return "Default: Short." end
+    if key == "actionFlyoutDirection" then return "Default: Up." end
+    if key == "actionFlyoutArrowColour" then return "Default: Gold." end
     if key == "healerManaWidth" then return "Default: 130 px." end
     if key == "healerManaLow" then return "Default: 30%." end
     if key == "abilityTrailDirection" or key == "abilityTrailPartyDirection" then return "Default: Right." end
@@ -991,6 +1017,16 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
             end
             return
         end
+        -- Flyouts (Modules/ActionFlyouts.lua): the switch opens or closes its
+        -- Opens choice and starts or stops the flyouts at once (in a fight,
+        -- when it ends).
+        if key=="actionFlyouts" then
+            if parent.RefreshFolds then parent:RefreshFolds() end
+            if EraUI.modules.ActionFlyouts then EraUI.modules.ActionFlyouts:Refresh() end
+            local later=InCombatLockdown() and " It changes when this fight ends." or ""
+            EraUI:Status("Flyouts "..(value and "enabled. Hover an action button and click + to add one." or "disabled.")..later)
+            return
+        end
         -- Thank for Buffs: listens, or stops, at once (Modules/ThankBuffs.lua),
         -- its whisper and skip ticks showing while it's on. A skip tick is
         -- read at each whisper; Skip Your Guild on asks for the guild's
@@ -1050,6 +1086,18 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
                 EraUI:Status("Healer Mana "..(value and "enabled. It shows in a party or raid; Unlock under it to move it." or "disabled."))
             else
                 EraUI:Status("Healer Mana: "..label..(value and " on." or " off."))
+            end
+            return
+        end
+        -- Dispel Squares and its ticks change the squares (Modules/DispelSquares.lua),
+        -- at once or as the fight ends; its switch opens or closes its rows.
+        if key:find("^dispelSquares") then
+            if key=="dispelSquares" and parent.RefreshFolds then parent:RefreshFolds() end
+            if EraUI.modules.DispelSquares then EraUI.modules.DispelSquares:Refresh() end
+            if key=="dispelSquares" then
+                EraUI:Status("Dispel Squares "..(value and "enabled. Click a lit square to cleanse that person; Unlock under it to move them." or "disabled."))
+            else
+                EraUI:Status("Dispel Squares: "..label..(value and " on." or " off."))
             end
             return
         end
@@ -2038,6 +2086,89 @@ local function BuildHealerRows(frame)
     end)
     place.summary = "The panel back where it starts."
     place.searchText = "healer mana position place reset move back"
+end
+
+-- Group & Invites > Dispel squares (Modules/DispelSquares.lua): the switch,
+-- Move Squares (Unlock, then Lock), two ticks, Square Size and Squares per
+-- Row (sliders), and Reset Position. All but the switch show only while
+-- it's on (SHOWN_WITH).
+local function BuildDispelRows(frame)
+    local function Module() return EraUI.modules.DispelSquares end
+    local switch = MakeCheck(frame, "Dispel Squares", "dispelSquares", nil, "A square per group member that lights up when you can cleanse them.", false)
+    switch.searchText = switch.searchText .. " dispel dispels cleanse cure decurse debuff debuffs squares click"
+    local unlock
+    local function Label(on) unlock.button.label:SetText(on and "Lock" or "Unlock") end
+    local function Watched()
+        local module = Module()
+        if module then module.watch = Label end
+        return module
+    end
+    unlock = Rows.ButtonRow(frame, "dispelSquaresUnlock", "Move Squares", "Unlock", function()
+        local module = Watched()
+        if not module then return end
+        local on = not module.unlocked
+        if module:SetUnlocked(on) == false then
+            EraUI:Status("Dispel Squares: switch it on first, and not in a fight. Warriors, rogues, hunters and warlocks get no squares.")
+            return
+        end
+        Label(on)
+        EraUI:Status(on and "Dispel Squares: drag the gold box to move them. Lock, or right-click it, when you're done." or "Dispel Squares: locked.")
+    end)
+    unlock:HookScript("OnShow", function() local module = Watched(); Label(module and module.unlocked) end)
+    unlock.summary = "Drag the squares anywhere."
+    unlock.searchText = "dispel squares move unlock lock drag position place"
+    local solo = MakeCheck(frame, "Show When Solo", "dispelSquaresSolo", nil, "Your own square out of a group too.", false)
+    solo.searchText = solo.searchText .. " dispel squares solo alone own"
+    local pets = MakeCheck(frame, "Include Pets", "dispelSquaresPets", nil, "Squares for your group's pets too.", false)
+    pets.searchText = pets.searchText .. " dispel squares pet pets minion"
+    local tips = MakeCheck(frame, "Hover Box", "dispelSquaresTips", nil, "Who a square is and what each click does.", false)
+    tips.searchText = tips.searchText .. " dispel squares tooltip tooltips tip hover box name"
+    local function Slider(key, label, low, high, step, default, format, summary, words)
+        local row = Rows.Slider(frame, key, label, {low = low, high = high, step = step, format = format,
+            read = function()
+                local value = tonumber(EraUI:GetSavedSetting(key))
+                if not value or value ~= value or math.abs(value) == math.huge then return default end
+                return value
+            end,
+            save = function(value)
+                EraUI:SetSetting(key, value)
+                local module = Module()
+                if module then module:Refresh() end
+            end})
+        row.searchText = "dispel squares " .. string.lower(label) .. " " .. words
+        row.summary = summary
+        return row
+    end
+    Slider("dispelSquaresSize", "Square Size", 14, 40, 1, 22, function(value) return value .. " px" end,
+        "How big each square is.", "bigger smaller big small scale pixels")
+    Slider("dispelSquaresPerRow", "Squares per Row", 1, 20, 1, 10, function(value) return tostring(value) end,
+        "Squares side by side before a new row.", "row rows columns wide")
+    -- Grow (Squirt, 24 Dec 2026): which way new squares go as people join.
+    local GROW = {"right", "left", "down", "up"}
+    local grow
+    local function GrowIndex()
+        local saved = EraUI:GetSavedSetting("dispelSquaresGrow")
+        for i, id in ipairs(GROW) do if id == saved then return i end end
+        return 1
+    end
+    grow = Rows.Choice(frame, "dispelSquaresGrow", "Grow", {"Right", "Left", "Down", "Up"}, function(index)
+        if grow.dependencyDisabled then grow:SetChecked(); return end
+        EraUI:SetSetting("dispelSquaresGrow", GROW[index] or GROW[1])
+        grow:SetChecked()
+        local module = Module()
+        if module then module:Refresh() end
+    end)
+    grow.SetChecked = function() Rows.SelectChoice(grow, GrowIndex()) end
+    grow:HookScript("OnShow", function() grow:SetChecked() end)
+    grow.summary = "Which way new squares go as people join."
+    grow.searchText = "dispel squares grow direction left right up down vertical horizontal join"
+    local place = Rows.ButtonRow(frame, "dispelSquaresPlace", "Reset Position", "Reset", function()
+        local module = Module()
+        if module then module:ResetPosition() end
+        EraUI:Status("Dispel Squares: back where they start.")
+    end)
+    place.summary = "The squares back where they start."
+    place.searchText = "dispel squares position place reset move back"
 end
 
 -- Action Bars > Trinkets (Modules/TrinketBar.lua): the switch, Move Bar
@@ -3321,9 +3452,15 @@ function SettingsModule:Initialize()
     BuildThankRows(frame)
     BuildNameRows(frame)
     BuildHealerRows(frame)
+    BuildDispelRows(frame)
     -- Action Bars > Action Rings (Modules/RingRows.lua), with this file's ticks.
     if EraUI.RingRows then EraUI.RingRows.Build(frame, MakeCheck) end
     BuildTrinketRows(frame)
+    -- Action Bars > Flyouts (Modules/ActionFlyouts.lua), with this file's
+    -- ticks and colour picker.
+    if EraUI.modules.ActionFlyouts then
+        EraUI.modules.ActionFlyouts:BuildRows(frame, MakeCheck, {open = OpenPicker, picked = PickedHex})
+    end
     BuildStatRows(frame)
     BuildCursorRows(frame)
     BuildScreenRows(frame)

@@ -101,6 +101,28 @@ local function Labels(frame, kind, container, main, contextual, host)
     if threat then Look.Pin(threat, "BOTTOM", frame, "TOP", -30, -26) end
 end
 
+-- Since build 70755 the game re-pins the health number to its parent's right
+-- edge on every target change (UpdateHealthBarVisuals); EraUI's holder is
+-- that parent now, so it landed past the portrait. Its spot once dressed
+-- (EraUI's or Thick Frames') is noted on EraUI's own record and kept.
+local function NoteNumber(main, record)
+    record.number = nil
+    local text = Look.Path(main, "HealthBarsContainer", "RightText")
+    if not text then return end
+    local point, relative, relativePoint, x, y = text:GetPoint(1)
+    if Look.Secret(point) or Look.Secret(relative) or Look.Secret(relativePoint) or Look.Secret(x) or Look.Secret(y)
+        or not point or not relative then
+        return
+    end
+    record.number = { point, relative, relativePoint, Look.Number(x) or 0, Look.Number(y) or 0 }
+end
+
+local function KeepNumber(main, record)
+    local spot = record.number
+    local text = spot and Look.Path(main, "HealthBarsContainer", "RightText")
+    if text then UF.KeepAt(text, spot[1], spot[2], spot[3], spot[4], spot[5]) end
+end
+
 -- kind: "target" or "focus" (the frame's own unit field wins when set).
 function UF.DressTarget(frame, kind)
     if not frame then return end
@@ -137,6 +159,7 @@ function UF.DressTarget(frame, kind)
     else
         UF.ThickCall("Off", frame)
     end
+    NoteNumber(main, record)
     UF.DressToT(frame, kind, unit)
 end
 
@@ -207,6 +230,9 @@ function UF.KeepAuras(frame)
     local art = container and container.FrameTexture
     local fine, row = Look.Ask(frame, "GetAuraContainer")
     if not art or not fine or not row then return end
+    -- Buffs on top (Edit Mode): the game's own place above the frame stays.
+    local asked, onTop = Look.Ask(row, "IsFlowLayoutMirroredVertically")
+    if asked and not Look.Secret(onTop) and onTop == true then return end
     local y = UF.ThickWorn(frame) and UF.ThickNumber("AURA_Y", 20) or AURA_Y
     if UF.FirstPointIs(row, "TOPLEFT", art, "BOTTOMLEFT", AURA_X, y) then return end
     if Look.HeldInFight(row) then
@@ -214,6 +240,12 @@ function UF.KeepAuras(frame)
         return
     end
     Look.Pin(row, "TOPLEFT", art, "BOTTOMLEFT", AURA_X, y)
+end
+
+-- The game puts the aura row back in its own spot on every change of the
+-- target's auras: put it back at once, so the row never jumps.
+local function AfterAuraAnchor(frame)
+    if UF.dressed[frame] then UF.KeepAuras(frame) end
 end
 
 function UF.KeepTarget(frame)
@@ -234,10 +266,12 @@ function UF.KeepTarget(frame)
     local classification = Classification(unit, record)
     KindArt(frame, container, main, contextual, record, classification)
     UF.KeepPin(Look.Path(main, "HealthBarsContainer", "HealthBar"), record.health)
+    KeepNumber(main, record)
     RepairName(main.Name, unit)
     local thick = UF.ThickWorn(frame)
     if thick then UF.ThickCall("KeepTarget", frame, unit, classification) end
     LevelOrSkull(main, contextual, record, unit, thick)
+    Look.Hook(frame, "AnchorAuraContainer", AfterAuraAnchor)
     UF.KeepAuras(frame)
     UF.KeepToT(frame)
 end

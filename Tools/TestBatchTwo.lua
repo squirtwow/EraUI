@@ -247,16 +247,29 @@ do
     equal(mark.shown and mark.lock.shown, true, "its padlock shows")
     equal(On(buttons[2]), nil, "an item with no marks gets no frame")
     equal(mark.shield.passes, "RightButton", "right-click still uses a locked item")
+    -- The game's own lock, while a vendor and the like is open.
+    local gameLocked = {}
+    ItemLocation = {CreateFromBagAndSlot = function(_, bag, slot) return {bag = bag, slot = slot} end}
+    C_Item.LockItem = function(at) gameLocked[at.bag .. ":" .. at.slot] = true end
+    C_Item.UnlockItem = function(at) gameLocked[at.bag .. ":" .. at.slot] = nil end
+    C_Item.IsLocked = function(at) return gameLocked[at.bag .. ":" .. at.slot] == true end
+    local function Locks() local list = {} for key in pairs(gameLocked) do list[#list + 1] = key end table.sort(list) return table.concat(list, ",") end
+    equal(Locks(), "", "away from a vendor: no game lock, so a potion still drinks")
     Fire("MERCHANT_SHOW")
-    equal(mark.shield.passes, nil, "but not at a vendor, where it would sell")
-    mark.shield:Click("RightButton")
-    equal(Last():find("is locked") ~= nil, true, "it says why")
+    equal(Locks() .. " " .. mark.shield.passes, "0:1 RightButton", "at a vendor: the game locks it (selling says Item is locked)")
+    mark.shield:Click("LeftButton")
+    equal(Last():find("is locked") ~= nil, true, "picking it up: it says why")
     combat = true
     Fire("MERCHANT_CLOSED"); Timers()
-    equal(mark.shield.passes, nil, "nothing guarded changes in a fight")
+    equal(Locks(), "", "the vendor closed: unlocked, in a fight too")
     combat = false
-    Fire("PLAYER_REGEN_ENABLED"); Timers()
-    equal(mark.shield.passes, "RightButton", "and it's put right after")
+    Fire("MAIL_SHOW")
+    equal(Locks(), "0:1", "at the mailbox too")
+    Marks.Set(101, "lock", nil)
+    equal(Locks(), "", "unlocked in the menu: the game's lock lifted")
+    Marks.Set(101, "lock", true)
+    Fire("MAIL_CLOSED"); Timers()
+    equal(Locks(), "", "and gone as the mailbox closes")
     -- The menu.
     buttons[2]:Click("RightButton")
     equal(_G.EraUIItemMarks, nil, "a plain right-click opens nothing")

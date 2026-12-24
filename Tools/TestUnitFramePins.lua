@@ -256,7 +256,27 @@ local function Session()
         hb:SetPoint("TOPLEFT", h, "TOPLEFT", 0, 3)
         Overlays(hb, unit)
         Put(h, "HealthBarMask", G("MaskTexture", name .. "HealthBarMask", h))
+        local number = Put(h, "RightText", G("FontString", name .. "HealthRightText", h, 30, 10))
+        number:SetPoint("RIGHT", h, "RIGHT", -3, 0)
         Put(m, "ManaBar", G("StatusBar", name .. "ManaBar", m))
+        -- The aura row (TargetFrameAuraContainer) and the game's placing of
+        -- it (Mainline TargetFrameMixin:AnchorAuraContainer: 5,9 under the
+        -- frame art, or 5,-6 over it with Buffs on top).
+        local art = Put(frame.TargetFrameContainer, "FrameTexture",
+            G("Texture", name .. "FrameTexture", frame.TargetFrameContainer, 232, 100))
+        art:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
+        local row = G("Frame", name .. "AuraContainer", frame, 120, 20)
+        Put(row, "IsFlowLayoutMirroredVertically", function() return S[row].onTop == true end)
+        Put(frame, "GetAuraContainer", function() return row end)
+        Put(frame, "AnchorAuraContainer", function(self)
+            row:ClearAllPoints()
+            if row:IsFlowLayoutMirroredVertically() then
+                row:SetPoint("BOTTOMLEFT", art, "TOPLEFT", 5, -6)
+            else
+                row:SetPoint("TOPLEFT", art, "BOTTOMLEFT", 5, 9)
+            end
+        end)
+        frame:AnchorAuraContainer()
         return frame
     end
     TargetFrame = TargetLike("TargetFrame", "target", 500, -100)
@@ -457,6 +477,48 @@ modules.unitFrames.restore()
 PlayerArt()
 Tick()
 equal(Stretched(), STRETCHED, "unit frames off: the icon left alone")
+
+-- 3. The target's health number and aura row -------------------------------------------------
+Session()
+local number = TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.RightText
+local function Number() return Rel(number, TargetFrame) end
+local NUMBER_HOME = "109,-46,139,-56"
+equal(Number(), NUMBER_HOME, "styled: the health number at the right end of EraUI's bar")
+-- Build 70755: UpdateHealthBarVisuals re-pins it to its parent's right edge
+-- on a target change; its parent is EraUI's holder by then.
+local function GameMovesNumber() number:SetPoint("RIGHT", -3, 0) end
+GameMovesNumber()
+equal(Number() == NUMBER_HOME, false, "build 70755: the game's new target moves the number off EraUI's bar")
+Fire("PLAYER_TARGET_CHANGED")
+equal(Number(), NUMBER_HOME, "the target keeper puts it back at the target change")
+combat = true
+GameMovesNumber()
+Fire("PLAYER_TARGET_CHANGED")
+equal(Number(), NUMBER_HOME, "in a fight too")
+combat = false
+local row = TargetFrame:GetAuraContainer()
+local function Row() return Rel(row, TargetFrame) end
+local ROW_HOME = Row()
+equal(ROW_HOME, "25,-72,145,-92", "styled: the aura row 5,32 under the frame art")
+-- The game's own placing on an aura change: put back at once, before any check.
+TargetFrame:AnchorAuraContainer()
+equal(Row(), ROW_HOME, "the target's auras change: the row put back at once (was: 23 higher until the next check)")
+combat = true
+TargetFrame:AnchorAuraContainer()
+equal(Row(), ROW_HOME, "in a fight too")
+combat = false
+-- Buffs on top: the game's place over the frame stays.
+S[row].onTop = true
+TargetFrame:AnchorAuraContainer()
+Tick()
+equal(Row(), "25,10,145,-10", "Buffs on top: the row left over the frame (was: dragged under it)")
+S[row].onTop = nil
+TargetFrame:AnchorAuraContainer()
+equal(Row(), ROW_HOME, "Buffs on top off: under the frame again")
+equal(table.concat(writes, ","), "", "no key written on the game's frames")
+modules.unitFrames.restore()
+TargetFrame:AnchorAuraContainer()
+equal(Row(), "25,-95,145,-115", "unit frames off: the game's own place")
 equal(table.concat(reported, " | "), "", "no error reported along the way")
 
 print("Unit frame pin checks passed: " .. checks .. " assertions.")

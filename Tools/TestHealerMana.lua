@@ -730,8 +730,8 @@ end
 Ex.Status = function(_, text) said = text end
 f:Hide(); f:Show(); Flush2()
 Open(f, "group")
-equal(f.sectionAbout:GetText(), "Friends, guild, group finder, invites and healer mana.", "Group & Invites says it has healer mana")
-equal(Keys(f), "socialWindows,groupFinderPvp,blockDuels,blockPartyInvites,partyFromFriends,inviteFromWhispers,autoSummon,autoResurrect,releasePvP,pvpMarks,healerMana",
+equal(f.sectionAbout:GetText(), "Friends, guild, group finder, invites, healer mana and dispels.", "Group & Invites says it has healer mana")
+equal(Keys(f), "socialWindows,groupFinderPvp,blockDuels,blockPartyInvites,partyFromFriends,inviteFromWhispers,autoSummon,autoResurrect,releasePvP,pvpMarks,healerMana,dispelSquares",
     "Healer Mana: its switch alone while it's off, after Invites and requests")
 local switch = f.checks.healerMana
 equal(switch.text:GetText() .. " " .. tostring(switch:GetChecked()), "Healer Mana false", "its tick, off")
@@ -739,7 +739,7 @@ switch:Click(); Flush2()
 equal(tostring(Ex.settings.healerMana) .. " " .. calls.refresh .. " " .. tostring(said), "true 1 Healer Mana enabled. It shows in a party or raid; Unlock under it to move it.",
     "switched on: the panel follows, chat says how to move it")
 equal(Keys(f):match("healerMana.*$"), "healerMana,healerManaUnlock,healerManaSelf,healerManaAll,healerManaParty,healerManaRaid,healerManaWidth,"
-    .. "healerManaScale,healerManaLow,healerManaPlace", "its options show under it, in order")
+    .. "healerManaScale,healerManaLow,healerManaPlace,dispelSquares", "its options show under it, in order (Dispel Squares' switch after)")
 M.NoOverlaps(f, "Healer Mana"); M.Fits(f, "Healer Mana")
 equal(tostring(f.checks.healerManaSelf:GetChecked()) .. " " .. tostring(f.checks.healerManaAll:GetChecked()) .. " " .. tostring(f.checks.healerManaParty:GetChecked())
     .. " " .. tostring(f.checks.healerManaRaid:GetChecked()), "false false true true", "Include Me and Every Mana User off, Show in Party and Raid on")

@@ -15,6 +15,8 @@ local layouts = {
     statTrackerPosition=true, rewardProfiles=true,
     -- Healer Mana's place (Modules/HealerMana.lua).
     healerManaPosition=true,
+    -- Dispel Squares' place (Modules/DispelSquares.lua).
+    dispelSquaresPosition=true,
     -- Honor & Marks' place (Modules/PvPMarks.lua).
     pvpMarksPosition=true,
     -- The Trinket Bar's place (Modules/TrinketBar.lua).

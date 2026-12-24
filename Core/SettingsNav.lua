@@ -86,6 +86,11 @@ local TABS = {
                     "trinketBarWarn", "trinketBarChat", "trinketBarSound", "trinketBarOpen", "trinketBarTimeStyle",
                     "trinketBarSize", "trinketGridColumns", "trinketBarPlace"}),
                 S("Your sets", {"trinketBarSets"})}},
+            -- Flyouts on a sub-tab of its own (Modules/ActionFlyouts.lua): its
+            -- switch, then Opens and Arrow Colour, shown only while it's on
+            -- (SHOWN_WITH).
+            {id = "flyouts", name = "Flyouts", sections = {
+                S("Flyouts", {"actionFlyouts", "actionFlyoutDirection", "actionFlyoutArrowColour"})}},
         }},
     frames = {name = "Frames & Nameplates", icon = "Interface\\Icons\\INV_Helmet_03",
         about = "Unit frames, portraits and nameplates.", subs = {
@@ -175,12 +180,16 @@ local TABS = {
     -- Healer Mana (Modules/HealerMana.lua): its switch, then its options,
     -- shown only while it's on (SHOWN_WITH).
     group = {name = "Group & Invites", icon = "Interface\\Icons\\INV_Misc_GroupLooking",
-        about = "Friends, guild, group finder, invites and healer mana.", sections = {
+        about = "Friends, guild, group finder, invites, healer mana and dispels.", sections = {
             S("Windows", {"socialWindows", "groupFinderPvp"}),
             S("Invites and requests", {"blockDuels", "blockPartyInvites", "partyFromFriends", "inviteFromWhispers",
                 "autoSummon", "autoResurrect", "releasePvP", "pvpMarks"}),
             S("Healer mana", {"healerMana", "healerManaUnlock", "healerManaSelf", "healerManaAll", "healerManaParty",
-                "healerManaRaid", "healerManaWidth", "healerManaScale", "healerManaLow", "healerManaPlace"})}},
+                "healerManaRaid", "healerManaWidth", "healerManaScale", "healerManaLow", "healerManaPlace"}),
+            -- Dispel Squares (Modules/DispelSquares.lua): its switch, then
+            -- its options, shown only while it's on (SHOWN_WITH).
+            S("Dispel squares", {"dispelSquares", "dispelSquaresUnlock", "dispelSquaresSolo", "dispelSquaresPets", "dispelSquaresTips",
+                "dispelSquaresSize", "dispelSquaresPerRow", "dispelSquaresGrow", "dispelSquaresPlace"})}},
     screen = {name = "Screen & Cursor", icon = "Interface\\Icons\\Spell_Nature_FarSight",
         about = "The screen, your cursor, the AFK screen and mini-games.", subs = {
             {id = "screenmain", name = "Screen", sections = {S("Screen", {"hideZoneText", "maxCameraZoom", "noWhatsNewPopup", "easyFishing", "fishingKey", "damageFont", "damageTextScale"})}},

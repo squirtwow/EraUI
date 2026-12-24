@@ -35,4 +35,15 @@
 	<Binding name="CLICK EraUIBankViewerBind:LeftButton" category="ADDONS"/>
 	<Binding name="CLICK EraUIMacroListBind:LeftButton" category="ADDONS"/>
 	<Binding name="CLICK EraUIFishingKey:LeftButton" category="ADDONS"/>
+	<!-- Flyouts: each opens or closes a flyout by clicking its arrow (Modules/Flyouts.lua); EraUI never sets a key. -->
+	<Binding name="CLICK EraUIFlyoutToggle1:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK EraUIFlyoutToggle2:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK EraUIFlyoutToggle3:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK EraUIFlyoutToggle4:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK EraUIFlyoutToggle5:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK EraUIFlyoutToggle6:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK EraUIFlyoutToggle7:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK EraUIFlyoutToggle8:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK EraUIFlyoutToggle9:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK EraUIFlyoutToggle10:LeftButton" category="ADDONS"/>
 </Bindings>
