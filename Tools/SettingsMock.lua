@@ -303,6 +303,8 @@ function M.Session(c, ready, soon, char, setup)
  -- Action Bars > Flyouts' rows (the flyouts themselves are Tools/TestFlyouts.lua's).
  assert(loadfile("Modules/Flyouts.lua"))("EraUI", E)
  assert(loadfile("Modules/ActionFlyouts.lua"))("EraUI", E)
+ -- Screen & Cursor > Screen > Jump counter's rows (the counter itself is Tools/TestJumpCounter.lua's).
+ assert(loadfile("Modules/JumpCounter.lua"))("EraUI", E)
  E.modules.ClassReminders:Initialize()
  E.modules.MageSupplies:Initialize()
  if setup then setup(E) end

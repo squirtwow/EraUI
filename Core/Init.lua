@@ -386,6 +386,11 @@ local defaults = {
     -- them, a click casts it; off by default. Its place
     -- (dispelSquaresPosition) is kept once you move it.
     dispelSquares = false,
+    -- Jump Counter (Modules/JumpCounter.lua, /era > Screen & Cursor >
+    -- Screen > Jump counter): a box counting your jumps; off by default.
+    -- The counts (jumpCounts) and its place (jumpCounterPosition) are kept.
+    jumpCounter = false,
+    jumpCounterAll = false, -- All Characters: a second line adding up every character's
     dispelSquaresSolo = true, -- Show When Solo: your own square out of a group
     dispelSquaresPets = false, -- Include Pets
     dispelSquaresTips = true, -- Hover Box: who a square is and what each click does

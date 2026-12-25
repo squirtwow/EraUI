@@ -192,7 +192,10 @@ local TABS = {
                 "dispelSquaresSize", "dispelSquaresPerRow", "dispelSquaresGrow", "dispelSquaresPlace"})}},
     screen = {name = "Screen & Cursor", icon = "Interface\\Icons\\Spell_Nature_FarSight",
         about = "The screen, your cursor, the AFK screen and mini-games.", subs = {
-            {id = "screenmain", name = "Screen", sections = {S("Screen", {"hideZoneText", "maxCameraZoom", "noWhatsNewPopup", "easyFishing", "fishingKey", "damageFont", "damageTextScale"})}},
+            {id = "screenmain", name = "Screen", sections = {S("Screen", {"hideZoneText", "maxCameraZoom", "noWhatsNewPopup", "easyFishing", "fishingKey", "damageFont", "damageTextScale"}),
+                -- Jump Counter (Modules/JumpCounter.lua): its switch, then
+                -- its options, shown only while it's on (SHOWN_WITH).
+                S("Jump counter", {"jumpCounter", "jumpCounterUnlock", "jumpCounterAll", "jumpCounterPlace"})}},
             {id = "cursor", name = "Cursor", sections = {
                 S("Cursor ring", {"cursorRing", "cursorRingClassColour", "cursorRingSize", "cursorRingThickness"}),
                 S("Cast ring and trail", {"cursorCastRing", "cursorCastClassColour", "cursorCastSize", "cursorCastOpacity",

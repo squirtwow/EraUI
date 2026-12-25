@@ -216,6 +216,8 @@ for _, key in ipairs({"actionRingScale", "actionRingNames", "actionRingCooldowns
     SHOWN_WITH[key], BELONGS[key] = "actionRings", "actionRings"
 end
 -- Flyouts' Opens choice: shown only while it's on.
+-- Jump Counter's buttons and tick (Modules/JumpCounter.lua), shown while it's on.
+for _, key in ipairs({"jumpCounterUnlock", "jumpCounterAll", "jumpCounterPlace"}) do SHOWN_WITH[key] = "jumpCounter" end
 SHOWN_WITH.actionFlyoutDirection = "actionFlyouts"
 SHOWN_WITH.actionFlyoutArrowColour = "actionFlyouts"
 local function GroupParent(key)
@@ -565,6 +567,10 @@ local settingHelp = {
     actionFlyouts = "Hover an action button and click the + on its edge to add a slot. Drag a spell, item or macro onto it. The arrow opens it, in a fight too.",
     actionFlyoutDirection = "Which way your flyouts open from their button. A change in a fight waits for it to end.",
     actionFlyoutArrowColour = "The colour of the small arrow on a button with a flyout. Click to pick one.",
+    jumpCounter = "A small box counting your jumps, kept for each character. Only jumps from the ground count.",
+    jumpCounterUnlock = "Unlock to drag the counter anywhere. Lock, or right-click it, when you're done.",
+    jumpCounterAll = "A second line under your count adding up the jumps of every character you've played with it on.",
+    jumpCounterPlace = "Puts the counter back where it first showed, above the middle of the screen.",
     matchFocusSize = "Your focus frame takes the target frame's size. Off, it keeps the game's own layout.",
     advancedCastLatency = "A red zone at the end of the bar, as long as your world latency. It shows whenever the cast's length can be read.",
     advancedCastBatch = "With Create All or a number of crafts, the bar shows which one you're on, like 4 / 133, and the time left for them all.",
@@ -637,6 +643,7 @@ local function DefaultText(key)
     if key == "abilityTrailIgnored" or key == "abilityTrailPlace" or key == "abilityTrailUnlock" or key == "actionRingEditor" then return nil end
     if key == "healerManaUnlock" or key == "healerManaPlace" then return nil end
     if key == "dispelSquaresUnlock" or key == "dispelSquaresPlace" then return nil end
+    if key == "jumpCounterUnlock" or key == "jumpCounterPlace" then return nil end
     if key == "dispelSquaresSize" then return "Default: 22 px." end
     if key == "dispelSquaresPerRow" then return "Default: 10." end
     if key == "dispelSquaresGrow" then return "Default: Right." end
@@ -1014,6 +1021,18 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
                 EraUI:Status("Action Rings "..(value and "enabled. Give each ring a key in Key Bindings > AddOns > EraUI." or "disabled.")..later)
             else
                 EraUI:Status("Action Rings: "..label..(value and " on." or " off."))
+            end
+            return
+        end
+        -- Jump Counter (Modules/JumpCounter.lua): shows, hides or repaints at
+        -- once; its switch opens or closes its rows.
+        if key=="jumpCounter" or key=="jumpCounterAll" then
+            if key=="jumpCounter" and parent.RefreshFolds then parent:RefreshFolds() end
+            if EraUI.modules.JumpCounter then EraUI.modules.JumpCounter:Refresh() end
+            if key=="jumpCounter" then
+                EraUI:Status("Jump Counter "..(value and "enabled. Unlock under it to move it." or "disabled."))
+            else
+                EraUI:Status("Jump Counter: "..label..(value and " on." or " off."))
             end
             return
         end
@@ -3464,6 +3483,8 @@ function SettingsModule:Initialize()
     BuildStatRows(frame)
     BuildCursorRows(frame)
     BuildScreenRows(frame)
+    -- Screen & Cursor > Screen > Jump counter (Modules/JumpCounter.lua).
+    if EraUI.modules.JumpCounter then EraUI.modules.JumpCounter:BuildRows(frame, MakeCheck) end
     BuildMiniGameRows(frame)
     for _, info in ipairs(MORE) do MoreRow(frame, info) end
     BuildClassRows(frame, className, classToken)

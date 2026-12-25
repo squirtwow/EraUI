@@ -223,6 +223,7 @@ Modules\MacroList.lua
 Modules\CharacterItemLevels.lua
 Modules\HealerMana.lua
 Modules\DispelSquares.lua
+Modules\JumpCounter.lua
 Modules\PvPMarks.lua
 Modules\StatTracker.lua
 Modules\RingSnippet.lua

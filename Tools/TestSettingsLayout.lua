@@ -114,7 +114,8 @@ local EXPECTED = {
  }},
  {group = "EXTRAS", tabs = {
   {"screen", "Screen & Cursor", "The screen, your cursor, the AFK screen and mini-games.", {
-   {"screenmain", "Screen", {{"SCREEN", {"hideZoneText", "maxCameraZoom", "noWhatsNewPopup", "easyFishing", "fishingKey", "damageFont", "damageTextScale"}}}},
+   {"screenmain", "Screen", {{"SCREEN", {"hideZoneText", "maxCameraZoom", "noWhatsNewPopup", "easyFishing", "fishingKey", "damageFont", "damageTextScale"}},
+    {"JUMP COUNTER", {"jumpCounter", "jumpCounterUnlock", "jumpCounterAll", "jumpCounterPlace"}}}},
    {"cursor", "Cursor", {{"CURSOR RING", {"cursorRing", "cursorRingClassColour", "cursorRingSize", "cursorRingThickness"}},
     {"CAST RING AND TRAIL", {"cursorCastRing", "cursorCastClassColour", "cursorCastSize", "cursorCastOpacity", "cursorCastColour",
      "cursorTrail", "cursorTrailClassColour", "cursorTrailSize", "cursorTrailOpacity", "cursorTrailLength", "cursorTrailColour"}}}},
@@ -2376,6 +2377,7 @@ do
  E.settings.bagItemLevels = true
  E.settings.healerMana = true
  E.settings.dispelSquares = true
+ E.settings.jumpCounter = true
  E.settings.trinketBar = true
  E.settings.actionFlyouts = true
  -- Debuff Sizes on Nameplates on: its tick, sizes, preview and lists show.
