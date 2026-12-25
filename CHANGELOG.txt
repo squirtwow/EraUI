@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.1
+
+### Added
+- Jump Counter (Screen & Cursor): A small box counting your jumps, with an option to add up every character's.
+
 ## 1.10.0
 
 ### Added

@@ -6,6 +6,14 @@ local _, EraUI = ...
 
 local UPDATES = {
     {
+        version = "1.10.1",
+        sections = {
+            { "Added", {
+                "Jump Counter (Screen & Cursor): A small box counting your jumps, with an option to add up every character's.",
+            } },
+        },
+    },
+    {
         version = "1.10.0",
         sections = {
             { "Added", {
