@@ -91,6 +91,10 @@ local TABS = {
             -- (SHOWN_WITH).
             {id = "flyouts", name = "Flyouts", sections = {
                 S("Flyouts", {"actionFlyouts", "actionFlyoutDirection", "actionFlyoutArrowColour"})}},
+            -- Food & Drink (Modules/FoodDrink.lua): its switch, then its
+            -- options, shown only while it is on (SHOWN_WITH).
+            {id = "food", name = "Food & Drink", sections = {
+                S("Food & drink", {"foodDrink", "foodDrinkStyle", "foodDrinkOpen", "foodDrinkAnim", "foodDrinkWhere", "foodDrinkPotions", "foodDrinkLow", "foodDrinkMacro"})}},
         }},
     frames = {name = "Frames & Nameplates", icon = "Interface\\Icons\\INV_Helmet_03",
         about = "Unit frames, portraits and nameplates.", subs = {
@@ -106,8 +110,15 @@ local TABS = {
     map = {name = "Map & Minimap", icon = "Interface\\Icons\\INV_Misc_Map_01",
         about = "The minimap and the world map.", sections = {
             S("Minimap", {"minimap", "squareMinimap", "squareMinimapScale", "cleanMinimap", "cleanMinimapStyle", "minimapDrawerColumns",
-                "coordinates", "rememberMinimapZoom"}),
-            S("World map", {"mapQuestObjectives", "movableMap", "revealMap", "wayCommand"})}},
+                "coordinates", "rememberMinimapZoom", "minimapLook", "minimapLookKey"}),
+            S("World map", {"mapQuestObjectives", "movableMap", "revealMap", "wayCommand"}),
+            -- Library Books and Compass Strip (Modules/LibraryBooks.lua,
+            -- Modules/CompassStrip.lua): each switch, then its options.
+            S("Library books", {"libraryBooks", "libraryBooksOpen"}),
+            S("Compass strip", {"compassStrip", "compassStripWidth", "compassStripUnlock", "compassStripPlace"}),
+            -- Farm Mode (Modules/FarmMode.lua): its switch, then its options,
+            -- shown only while it is on (SHOWN_WITH).
+            S("Farm mode", {"farmMode", "farmModeStart", "farmModeSize", "farmModeGatherOnly", "farmModeAutoRoute"})}},
     windows = {name = "Windows & Tooltips", icon = "Interface\\Icons\\INV_Misc_Gear_01",
         about = "Classic frames for the game's windows, and tooltips.", sections = {
             S("Windows", {"gameMenu", "popups", "blizzardSettings", "mailSkin", "mailFavourites", "auctionHouse", "damageMeterSkin",
@@ -140,7 +151,7 @@ local TABS = {
         }},
     quests = {name = "Quests", icon = "Interface\\GossipFrame\\AvailableQuestIcon",
         about = "The quest log, dialogue and tracker.", sections = {
-            S("Quests", {"questLog", "questDialogs", "questTracker", "questLevels", "questItemTips"}),
+            S("Quests", {"questLog", "questDialogs", "questTracker", "questLevels", "questItemTips", "zoneQuests", "zoneQuestsKeepCompleted"}),
             S("Sparkles", {"questSparkles", "gatherSparkles"}),
             S("Automation", {"autoQuests", "autoGossip", "rewardUpgradeHighlight", "rewardProfile"})}},
     character = {name = "Character & Spells", icon = "Interface\\Icons\\INV_Chest_Plate04",
@@ -160,10 +171,16 @@ local TABS = {
     bags = {name = "Bags & Vendors", icon = "Interface\\Icons\\INV_Misc_Bag_08",
         about = "Bags, loot and merchants.", subs = {
             {id = "bagsloot", name = "Bags & Loot", sections = {S("Bags", {"bagsBank", "bagSpace", "bagItemLevels", "bagArrowArmourColour", "bagBigCounts",
-                "lootWindow", "fastAutoLoot", "discardCheapestJunk", "cheapestItems", "openClams"})}},
+                "lootWindow", "fastAutoLoot", "discardCheapestJunk", "cheapestItems", "openClams"}),
+                -- Loot Reminder (Modules/LootReminder.lua).
+                S("Loot reminder", {"lootReminder", "lootReminderSound"})}},
             {id = "bank", name = "Bank & Marks", sections = {S("Bank and marks", {"itemMarks", "bankButtons", "bankViewer"})}},
             {id = "vendors", name = "Vendors", sections = {S("Vendors", {"merchantSkin", "merchantSearch", "autoSellJunk", "autoRepair",
                 "ammoRestock", "ammoRestockTarget", "ammoRestockAuto", "vendorPrice", "junkValueSummary", "durabilityWarning"})}},
+            -- Gold Tracker (Modules/GoldTracker.lua): its switch, then its
+            -- options, shown only while it is on (SHOWN_WITH).
+            {id = "goldtracker", name = "Gold Tracker", sections = {S("Gold tracker", {"goldTracker", "goldTrackerOpen",
+                "goldTrackerUnlock", "goldTrackerCompact", "goldTrackerSummary", "goldTrackerPlace"})}},
         }},
     chat = {name = "Chat & Names", icon = "Interface\\Icons\\INV_Letter_15",
         about = "Chat, names and EraUI's own messages.", sections = {
@@ -189,7 +206,10 @@ local TABS = {
             -- Dispel Squares (Modules/DispelSquares.lua): its switch, then
             -- its options, shown only while it's on (SHOWN_WITH).
             S("Dispel squares", {"dispelSquares", "dispelSquaresUnlock", "dispelSquaresSolo", "dispelSquaresPets", "dispelSquaresTips",
-                "dispelSquaresSize", "dispelSquaresPerRow", "dispelSquaresGrow", "dispelSquaresPlace"})}},
+                "dispelSquaresSize", "dispelSquaresPerRow", "dispelSquaresGrow", "dispelSquaresPlace"}),
+            -- Healer Alerts (Modules/HealerAlerts.lua): its switch, then its
+            -- options, shown only while it is on (SHOWN_WITH).
+            S("Healer alerts", {"healerAlerts", "healerAlertsUnlock", "healerAlertsLowMana", "healerAlertsChat", "healerAlertsSound", "healerAlertsPlace"})}},
     screen = {name = "Screen & Cursor", icon = "Interface\\Icons\\Spell_Nature_FarSight",
         about = "The screen, your cursor, the AFK screen and mini-games.", subs = {
             {id = "screenmain", name = "Screen", sections = {S("Screen", {"hideZoneText", "maxCameraZoom", "noWhatsNewPopup", "easyFishing", "fishingKey", "damageFont", "damageTextScale"}),

@@ -42,7 +42,7 @@ for pair in ([[CharacterMicroButton=Character ProfessionMicroButton=Abilities Sp
     TalentMicroButton=Talents PlayerSpellsMicroButton=Talents AchievementMicroButton=Achievement
     LegacyMicroButton=Achievement QuestLogMicroButton=Quest GuildMicroButton=Socials LFDMicroButton=LFG
     CollectionsMicroButton=Mounts EJMicroButton=EJ HelpMicroButton=Help StoreMicroButton=BStore
-    MainMenuMicroButton=MainMenu EraUIClassicWorldMapMicroButton=World]]):gmatch("%S+") do
+    MainMenuMicroButton=MainMenu EraUIClassicWorldMapMicroButton=World EraUIClassicHelpMicroButton=Help]]):gmatch("%S+") do
     local called, sheet = pair:match("^(%w+)=(%w+)$")
     SHEET_OF[called] = sheet
 end
@@ -70,7 +70,7 @@ local function Portrait(micro)
     Hidden(micro.Shadow)
     Hidden(micro.PushedShadow)
     face:SetSize(18, 25)
-    Pin(face, "TOP", micro, "TOP", 0, -7)
+    Pin(face, "CENTER", micro, "CENTER", 0, -1) -- Classic Era's CharacterMicroButton: 18 x 25, centred, 1 down
     face:SetDrawLayer("OVERLAY")
     local down = micro:GetButtonState() == "PUSHED"
     if down then Crop(face, 0.2666, 0.8666, 0, 0.8333) else Crop(face, 0.2, 0.8, 0.0666, 0.9) end
@@ -98,6 +98,13 @@ local function PaintMicro(micro)
     end
     Hidden(micro.Background)
     Hidden(micro.PushedBackground)
+    -- The game draws your guild's emblem on the guild button (its Emblem and
+    -- HighlightEmblem, shown again on each of its updates, after which this
+    -- paints again): hidden, so it's 1.x's plain bubble with "!".
+    if sheet == "Socials" then
+        Hidden(micro.Emblem)
+        Hidden(micro.HighlightEmblem)
+    end
     if sheet == "Character" then Portrait(micro) end
     painting[micro] = nil
 end
@@ -169,7 +176,7 @@ end
 
 local DARK_MENU = {}
 for called in pairs(SHEET_OF) do
-    if called ~= "EraUIClassicWorldMapMicroButton" then DARK_MENU[#DARK_MENU + 1] = called end
+    if called ~= "EraUIClassicWorldMapMicroButton" and called ~= "EraUIClassicHelpMicroButton" then DARK_MENU[#DARK_MENU + 1] = called end
 end
 table.sort(DARK_MENU)
 
@@ -532,13 +539,21 @@ local function OpenBagLine(bag)
     Alpha(line, 1)
 end
 
-local function DressBagFaces(bag, width, height)
-    local ring = StateArt(bag, "Normal", "slotNormal")
+local function DressBagFaces(bag, width, height, classic)
+    local ring = StateArt(bag, "Normal", classic and "bandSlotNormal" or "slotNormal")
     if ring then
         Crop(ring, 0, 1, 0, 1)
-        ring:SetSize(width * 50 / 30, height * 50 / 30)
-        Pin(ring, "CENTER", bag, "CENTER", 0, -1)
-        Alpha(ring, 0) -- set, but never shown
+        if classic then
+            -- 1.x's bevelled square frame, shown: 64 square over a 37 bag,
+            -- 1 down, as 1.x's item buttons wore it (the Classic bar).
+            ring:SetSize(width * 64 / 37, height * 64 / 37)
+            Pin(ring, "CENTER", bag, "CENTER", 0, -1)
+            Alpha(ring, 1)
+        else
+            ring:SetSize(width * 50 / 30, height * 50 / 30)
+            Pin(ring, "CENTER", bag, "CENTER", 0, -1)
+            Alpha(ring, 0) -- set, but never shown
+        end
     end
     local down = StateArt(bag, "Pushed", "slotPushed")
     if down then
@@ -558,7 +573,7 @@ local function ApplyBagSkin(bag)
     if not how then return end
     local width, height = how.size, how.size
     if how.slim then width, height = Number(bag:GetWidth()) or 18, Number(bag:GetHeight()) or 39 end
-    DressBagFaces(bag, width, height)
+    DressBagFaces(bag, width, height, how.classic)
     OpenBagLine(bag)
     if bag.CircleMask then bag.CircleMask:SetShown(how.round) end
     BagBorder(bag, how, width, height)
@@ -585,11 +600,11 @@ local function ReapplyBagSkin(bag)
 end
 
 -- size: the button's size; slim: narrow (keeps the icon's shape); round: the
--- small round reagent bag.
-local function DressBag(bag, size, isBackpack, slim, round)
+-- small round reagent bag; classic: 1.x's bevelled frame shown (the Classic bar).
+local function DressBag(bag, size, isBackpack, slim, round, classic)
     if not bag then return end
     bagWorn[bag] = { size = Number(size) or Number(bag:GetWidth()) or 30, backpack = isBackpack and true or false,
-        slim = slim and true or false, round = round and true or false }
+        slim = slim and true or false, round = round and true or false, classic = classic and true or false }
     if not bagFollowed[bag] then
         bagFollowed[bag] = true
         Look.HookOwn(bag, "UpdateTextures", ReapplyBagSkin)

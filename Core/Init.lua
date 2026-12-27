@@ -16,6 +16,10 @@ _G["BINDING_NAME_CLICK EraUICommandPaletteBind:LeftButton"] = "Command Palette"
 _G["BINDING_NAME_CLICK EraUIBankViewerBind:LeftButton"] = "Bank Viewer"
 _G["BINDING_NAME_CLICK EraUIMacroListBind:LeftButton"] = "Macro List"
 _G["BINDING_NAME_CLICK EraUIFishingKey:LeftButton"] = "Fish"
+-- Food & Drink (Modules/FoodDrink.lua): opens the list, held or pressed once.
+_G["BINDING_NAME_CLICK EraUIFoodDrinkKey:LeftButton"] = "Food & Drink"
+-- Farm Mode (Modules/FarmMode.lua): turns it on or off.
+_G["BINDING_NAME_CLICK EraUIFarmModeToggle:LeftButton"] = "Farm Mode"
 -- Action Rings (Modules/ActionRings.lua): ten more entries, each clicking a
 -- ring's named button (Modules/RingSecure.lua). EraUI never sets their keys.
 for i = 1, 10 do _G["BINDING_NAME_CLICK EraUIRingButton" .. i .. ":LeftButton"] = "Action Ring " .. i end
@@ -201,6 +205,8 @@ local defaults = {
     gameMenu = true,
     popups = true,
     coordinates = false,
+    minimapLook = false, -- Look-around Minimap: hold the key over the minimap to drag around or zoom out (Modules/MinimapLook.lua); off by default
+    minimapLookKey = "alt", -- its Key: "alt", "ctrl" or "shift"
     rememberMinimapZoom = false, -- Remember Minimap Zoom: keeps this character's minimap zoom, indoors and outdoors apart, and puts it back after logging in (Modules/MinimapZoom.lua); off by default, applies live
     questSparkles = true, -- Quest Item Sparkles: the game's own sparkle on lootable quest items, which needs its outlines off (Modules/QuestSparkles.lua); on by default (Squirt's call, 2026-11-04), applies live
     gatherSparkles = false, -- Herb and Ore Sparkles: the same, plus the game's soft targeting picking out the nearest herb or ore as you get close; off by default, applies live
@@ -276,6 +282,22 @@ local defaults = {
     actionFlyouts = false,
     actionFlyoutDirection = "up", -- Opens: "up", "down", "left" or "right"
     actionFlyoutArrowColour = "FFD100", -- Arrow Colour: a hex colour, gold
+    -- Food & Drink (Modules/FoodDrink.lua, /era > Action Bars > Food & Drink):
+    -- a pop-up list of the food and drink in your bags, strongest first, from a
+    -- key in Key Bindings or an action bar macro. Off by default, applies live.
+    foodDrink = false,
+    foodDrinkStyle = "blizz", -- Style: "blizz" (Blizzlike), "neutral" or "modern"
+    foodDrinkOpen = "hold", -- Key: "hold" (open while held) or "toggle" (press once)
+    foodDrinkAnim = true, -- Pop-up Animation: the list fades and grows in
+    foodDrinkWhere = "cursor", -- Opens At: "cursor" or "middle"
+    foodDrinkPotions = false, -- Potions Tab: bandages, potions and healthstones on a tab of their own
+    foodDrinkLow = 0, -- Running Low: 0 (off), 10, 20 or 40; a chat line when food or drink drops under it
+    -- Gold Tracker (Modules/GoldTracker.lua, /era > Bags & Vendors > Gold
+    -- Tracker): off by default. Kept: goldTrackerSession,
+    -- goldTrackerLastSummary, goldTrackerPosition, goldTrackerShown.
+    goldTracker = false,
+    goldTrackerCompact = false, -- Compact View: gold per hour, total and time only
+    goldTrackerSummary = true, -- Logout Summary: last session printed in your chat at login
     -- Trinket Bar (Modules/TrinketBar.lua, /era > Action Bars > Trinkets): a
     -- small bar of your trinket slots, each with its cooldown. A left-click
     -- opens the grid of what you carry for that slot (Modules/TrinketList.lua),
@@ -391,6 +413,28 @@ local defaults = {
     -- The counts (jumpCounts) and its place (jumpCounterPosition) are kept.
     jumpCounter = false,
     jumpCounterAll = false, -- All Characters: a second line adding up every character's
+    -- Healer Alerts (Modules/HealerAlerts.lua, /era > Group & Invites > Healer alerts); off by default.
+    healerAlerts = false,
+    healerAlertsChat = false, -- Say It In Group Chat
+    healerAlertsLowMana = 30, -- Low Mana Warning: 20, 30 or 40 (percent)
+    healerAlertsSound = false,
+    -- Library Books and Compass Strip (/era > Map & Minimap); off by default.
+    libraryBooks = false, -- Library Books (Modules/LibraryBooks.lua)
+    compassStrip = false, -- Compass Strip (Modules/CompassStrip.lua); its place (compassStripPosition) is kept
+    compassStripWidth = "medium", -- Width: "narrow", "medium" or "wide"
+    -- Farm Mode (Modules/FarmMode.lua, /era > Map & Minimap > Farm mode):
+    -- off by default; the mode itself always starts off. The minimap's
+    -- spot (farmModePosition) is kept once you drag it.
+    farmMode = false,
+    farmModeSize = "medium", -- Minimap Size: "small", "medium" or "large" (35, 45 or 55% of the screen's height)
+    farmModeGatherOnly = true, -- Only What I Can Gather: the route skips spots your skill is too low for
+    farmModeAutoRoute = "off", -- Route: "off", "herb" or "ore", the route that starts with it
+    -- Zone Quests (Modules/ZoneQuests.lua, /era > Quests); off by default.
+    zoneQuests = false,
+    zoneQuestsKeepCompleted = true,
+    -- Loot Reminder (Modules/LootReminder.lua, /era > Bags & Vendors > Bags & Loot); off by default.
+    lootReminder = false,
+    lootReminderSound = true,
     dispelSquaresSolo = true, -- Show When Solo: your own square out of a group
     dispelSquaresPets = false, -- Include Pets
     dispelSquaresTips = true, -- Hover Box: who a square is and what each click does

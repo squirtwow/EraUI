@@ -142,7 +142,7 @@ do
     Equal(left:IsShown() and right:IsShown(), true, "both gryphons shown")
     Grey(left.color, .55, "Darkness 90: the left gryphon about half bright")
     Grey(right.color, .55, "Darkness 90: the right gryphon too")
-    Equal(#band.slices >= 6, true, "the band's art slices")
+    Equal(#band.slices >= 5, true, "the band's art slices (Classic Era's key ring layout: five)")
     for i, slice in ipairs(band.slices) do
         if slice:IsShown() then Grey(slice.color, .10, "Darkness 90: band slice " .. i .. " near black, as before") end
     end

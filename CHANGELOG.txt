@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.11.0
+
+### Added
+- Food & Drink (Action Bars): a pop-up list of the food and drink in your bags, strongest first, with what each one gives. A Potions tab too.
+- Gold Tracker (Bags & Vendors): a window counting the gold and loot you make each session, with gold per hour and whether each item is worth more at the auction house or a vendor.
+- Healer Alerts (Group & Invites): lines in the middle of the screen when you're out of line of sight, out of mana, stunned or silenced, or have aggro.
+- Loot Reminder (Bags & Vendors): a big warning if you start a Hearthstone or teleport before looting a boss you killed.
+- Library Books (Map & Minimap): every library book with where it is and whether you've handed it in, and a button to find the nearest one you still need.
+- Compass Strip (Map & Minimap): a thin compass across the top of the screen pointing to your waypoint, tracked quest or picked book.
+- Zone Quests (Quests): the quest tracker shows only the quests for the zone you're in.
+- Look-around Minimap (Map & Minimap): hold Alt over the minimap to drag around or zoom out. It goes back when you move.
+- Farm Mode (Map & Minimap): a big minimap with only one action bar, your unit frames and the cast bar, plus herb and ore routes for each zone.
+
+### Changed
+- Micro Menu: only the eight 1.x buttons in their old icons, with no bag slot. The rest are under Legacy & More in the game menu.
+
 ## 1.10.1
 
 ### Added

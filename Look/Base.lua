@@ -434,6 +434,11 @@ do
     define("tickHighlight", BAR .. "UI-ExhaustionTickHighlight")
     define("slotEmpty", BUTTONS .. "UI-Quickslot", "UI-Quickslot", "slotEmpty")
     define("slotNormal", BUTTONS .. "UI-Quickslot2", "UI-Quickslot2", "slotNormal")
+    -- The Classic bag area wears EraUI's 2019 copies first: Forever's own
+    -- files of these two drew thinner, darker frames and no stone pillars
+    -- (his screenshot next to the 2019 one, 27 Dec 2026).
+    define("bandKeyring", BAR .. "UI-MainMenuBar-KeyRing", "UI-MainMenuBar-KeyRing", "barKeyring", true)
+    define("bandSlotNormal", BUTTONS .. "UI-Quickslot2", "UI-Quickslot2", "slotNormal", true)
     define("slotPushed", BUTTONS .. "UI-Quickslot-Depress", "UI-Quickslot-Depress")
     define("slotFlash", BUTTONS .. "UI-QuickslotRed", "UI-QuickslotRed")
     define("slotHighlight", BUTTONS .. "ButtonHilight-Square", "ButtonHilight-Square")
@@ -453,13 +458,18 @@ do
             define("page" .. way .. look, BAR .. file, file)
         end
     end
-    -- Micro button sheets: the game's name for each, and the bundled copy's
-    -- (the client's own Socials file is a guild banner now: the copy first).
+    -- Micro button sheets: the game's name for each, and the bundled copy's.
+    -- The copy first where Forever's own file is a newer icon (27 Dec 2026,
+    -- the Discord picture of 1.x's eight, checked by decoding the copies):
+    -- Socials (the client's is a guild banner; 1.x: the bubble with "!"),
+    -- Quest (1.x: the gold chalice), MainMenu (1.x: the computer) and Help
+    -- (1.x: the red "?").
+    local COPY_FIRST = { Socials = true, Quest = true, MainMenu = true, Help = true }
     local microStates = Look.Words("Up Down Disabled")
     for sheet in ("Abilities Spellbook Talents Achievement Quest Socials LFG Mounts EJ Help BStore MainMenu"):gmatch("%S+") do
         for _, look in ipairs(microStates) do
             define("micro" .. sheet .. look, BUTTONS .. "UI-MicroButton-" .. sheet .. "-" .. look,
-                "UI-MicroButton-" .. sheet:lower() .. "-" .. look:lower(), nil, sheet == "Socials")
+                "UI-MicroButton-" .. sheet:lower() .. "-" .. look:lower(), nil, COPY_FIRST[sheet] == true)
         end
     end
     for _, look in ipairs(microStates) do

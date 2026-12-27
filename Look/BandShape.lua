@@ -17,7 +17,33 @@ Shape.BAGS = 182        -- the bag area (the key ring sheet's right-most columns
 Shape.NOOK = 36         -- the page arrow nook
 Shape.POST = 8          -- the closing stone post
 Shape.MICRO_ROOM = 280  -- room for the micro buttons before they shrink
-Shape.MICRO_PITCH = 25  -- 28-unit buttons overlapping by 3
+-- The micro buttons at Classic Era's own size and pitch, always (docked or
+-- in their own tray, whatever the count): 29 x 37, overlapping by 3, 2 up;
+-- the first one MICRO_LEAD into the micro group (the group sits that far
+-- before the shape's microX).
+Shape.MICRO_W, Shape.MICRO_H = 29, 37
+Shape.MICRO_PITCH = 26  -- 29 wide, overlapping by 3
+Shape.MICRO_Y = 2
+Shape.MICRO_LEAD = 7
+-- 1.x's eight (Era Micro Menu, Look/BandMicro.lua) at Classic Era's own
+-- numbers, from Blizzard's Classic Era UI (wow-ui-source, branch classic_era:
+-- Blizzard_MicroMenu/Classic/MainMenuBarMicroButtons.xml and
+-- MicroMenuContainer.xml, Blizzard_MainMenuBarBagButtons/Classic,
+-- Blizzard_ActionBar/Classic/MainMenuBar.xml and .lua, Blizzard_EditMode/
+-- Classic/EditModePresetLayouts.lua and its constants), with the key ring
+-- shown: micro buttons 29 x 37, 3 overlapping, the first 40 past the bar's
+-- middle and 2 up; the latency bar's frame ending 235 from the bar's right;
+-- the key ring (18 x 39) 5 left of the bags; bags 37 square, 5 apart, the
+-- backpack 6 from the right and 2 up; both at Edit Mode's default 100%.
+Shape.ERA_MICRO_X = 40      -- the first button, from the right half's start
+Shape.ERA_REGION = 278      -- the right half's start to the key ring: 40 + 8 x 26 + 3 + 27 to the latency bar and ring
+Shape.ERA_BAGS = 234        -- the key ring's left to the band's right: 18 + 5 + 5 x 37 + 4 x 5 + 6
+Shape.ERA_BAG, Shape.ERA_BAG_GAP, Shape.ERA_BAG_RIGHT = 37, 5, 6
+
+-- The pitch the micro buttons are laid at: Classic Era's 26, always.
+function Shape.MicroPitch()
+    return Shape.MICRO_PITCH
+end
 Shape.MICRO_MAX, Shape.MICRO_MIN = 330, 50
 
 -- The four 256-unit pieces: their sheet, the rows of the band body (drawn 43
@@ -36,10 +62,16 @@ Shape.BAG_COLUMNS = { 74, 256 } -- piece 4's bag area
 -- at size 1.
 function Shape.MicroFit(count, microScale)
     count = math.max(0, tonumber(count) or 0)
-    local need = Shape.MICRO_PITCH * count + 3
+    local need = Shape.MicroPitch() * count + 3
     local fitAtOne = math.min(1, Shape.MICRO_ROOM / need)
     local fit = fitAtOne * (tonumber(microScale) or 1)
     local region = math.ceil(45 + need * fit + 5)
+    -- With 1.x's eight (Era Micro Menu, Look/BandMicro.lua) the region keeps
+    -- 1.x's own room, so the band is Era's 1024 (512 + 330 + 182), with the
+    -- gap after Help that 1.x had.
+    if count >= 1 and count <= 8 and Look.EraMicro and Look.EraMicro() then
+        region = math.max(region, math.ceil(Shape.MICRO_MAX * (tonumber(microScale) or 1)))
+    end
     region = math.max(Shape.MICRO_MIN, math.min(Shape.MICRO_MAX, region))
     return region, fit, fitAtOne
 end
@@ -66,6 +98,23 @@ function Shape.Slices(s)
         Add(list, 2, 256 - cut, 256, 0, 256)
     else
         Add(list, 2, 0, Shape.HALF - cut, cut - 256, 256)
+    end
+    if s.era then
+        -- Classic Era's right half, as the Discord picture shows it: the key
+        -- ring sheet's lower piece under the micro buttons, then plain stone
+        -- (more runs of that piece's stone, columns 36 to 256) under the key
+        -- ring and the 37 bags, whose own sockets frame them (the sheet's
+        -- upper piece has slots cut for 1.x's smaller bags, which showed
+        -- through, 27 Dec 2026), and the stone post at the end.
+        Add(list, 3, base, 256, 0, 256)
+        local x = base + 256
+        while x < s.width do
+            local run = math.min(220, s.width - x)
+            Add(list, 3, x, run, 36, 36 + run)
+            x = x + run
+        end
+        Add(list, 4, s.width - Shape.POST, Shape.POST, Shape.POST_COLUMNS[1], Shape.POST_COLUMNS[2])
+        return list
     end
     if s.microLeads and s.pages then
         local first = math.min(s.region, 256)
@@ -104,6 +153,19 @@ function Shape.Compute(input)
     s.region, s.fit, s.fitAtOne = Shape.MicroFit(input.microCount, input.microScale)
     s.microLeads = s.microOn and not s.bagsFirst
     local x = s.base
+    -- 1.x's eight (Era Micro Menu) with the menu leading, the page arrows and
+    -- the bags: Classic Era's own layout (the numbers above).
+    s.era = (s.microLeads and s.pages and s.bagsOn and (tonumber(input.microCount) or 0) <= 8
+        and Look.EraMicro and Look.EraMicro()) and true or false
+    if s.era then
+        s.region = Shape.ERA_REGION
+        s.microStart, s.microX = x, x + Shape.ERA_MICRO_X
+        s.microEnd = x + Shape.ERA_REGION
+        s.bagsX = s.microEnd
+        s.width = s.bagsX + Shape.ERA_BAGS
+        s.slices = Shape.Slices(s)
+        return s
+    end
     if s.microLeads then
         s.microStart = x
         if s.pages then

@@ -60,8 +60,33 @@ function Look.WorldMapButton()
     return mapButton
 end
 
+-- EraUI's Help button (27 Dec 2026, for 1.x's eight: Forever keeps the
+-- game's own Help button hidden): the 1.x red "?", a click opens the support
+-- window the way the game menu's Support button does (ToggleHelpFrame), out
+-- of a fight.
+local helpButton
+function Look.HelpButton()
+    if helpButton then return helpButton end
+    helpButton = CreateFrame("Button", "EraUIClassicHelpMicroButton", Look.BuildBand())
+    helpButton:SetSize(28, 38)
+    helpButton:RegisterForClicks("AnyUp")
+    helpButton:SetScript("OnClick", function()
+        if ToggleHelpFrame and not Look.InFight() then ToggleHelpFrame() end
+    end)
+    helpButton:SetScript("OnEnter", function(self)
+        Look.ShowTip(self, "RIGHT", { { HELP_BUTTON or "Help Request", 1, 1, 1 } })
+    end)
+    helpButton:SetScript("OnLeave", Look.HideTip)
+    ns.SkinMicroButton(helpButton)
+    return helpButton
+end
+
 -- The game's layout-indexed micro buttons in order (else the named ones),
--- with EraUI's World Map button after the quest button. Built once.
+-- with EraUI's World Map button after the quest button. Built once. For 1.x's
+-- eight (Era Micro Menu) the World Map comes after the guild button (1.x's
+-- Social) when there is one, and EraUI's Help button goes last, after the
+-- main menu: Character, Spellbook, Talents, Quest Log, Social, World Map,
+-- Game Menu, Help.
 function Look.MicroList()
     if order then return order end
     local found = {}
@@ -74,20 +99,201 @@ function Look.MicroList()
     if #found == 0 then
         for _, called in ipairs(NAMED) do found[#found + 1] = _G[called] end
     end
-    local after = #found
+    local after, social = #found, nil
     for index, entry in ipairs(found) do
         if entry == QuestLogMicroButton then after = index end
+        if entry == GuildMicroButton then social = index end
     end
+    if social and Look.EraMicro() and social > after then after = social end
     table.insert(found, after + 1, Look.WorldMapButton())
+    if Look.EraMicro() then found[#found + 1] = Look.HelpButton() end
     order = found
     return order
 end
 
--- The shown buttons (the shop never counts).
+-- Era Micro Menu (a Discord suggestion with a picture, 26 Dec 2026; Squirt's
+-- table of 1.x's eight, 27 Dec): Character, Spellbook, Talents, Quest Log
+-- (the gold chalice), Social (the guild button in 1.x's bubble with "!"),
+-- World Map, Game Menu (the computer) and Help (the red "?", EraUI's own),
+-- so the band is Era's width again. The rest Forever added (Legacy,
+-- Professions, Group Finder, Collections) are parked off the screen and faded
+-- like the shop; the game menu's Legacy & More list opens them.
+local ERA_LEFT_OUT = {}
+for _, called in ipairs(Look.Words([[ProfessionMicroButton AchievementMicroButton LegacyMicroButton LFDMicroButton
+    CollectionsMicroButton EJMicroButton HousingMicroButton HelpMicroButton]])) do ERA_LEFT_OUT[called] = true end
+-- (The game's own Help button, if it ever shows, is parked too: EraUI's red "?" stands in for it.)
+local eraParked = setmetatable({}, { __mode = "k" })
+
+-- Always (Squirt's call, 26 Dec 2026: "that's how I wanted it actually"):
+-- no option, this is the band's micro menu now.
+function Look.EraMicro()
+    return true
+end
+
+-- A button Era Micro Menu leaves out. With a Spellbook button there, the
+-- spells-and-talents one (in the Talents art) goes too, else it stands in
+-- for both.
+local function LeftOut(entry)
+    if not Look.EraMicro() or entry == nil then return false end
+    local called = entry.GetName and entry:GetName()
+    if called and ERA_LEFT_OUT[called] then return true end
+    if entry == PlayerSpellsMicroButton and SpellbookMicroButton and TalentMicroButton then return true end
+    return false
+end
+Look.EraLeftOut = LeftOut
+
+---------------------------------------------------------------------------
+-- "More" in the game menu (Squirt, 26 Dec 2026: in the gap under Shop): a
+-- button of EraUI's own in the space between the menu's first group (Options,
+-- Shop) and the next, opening a small list beside the menu with the buttons
+-- Era Micro Menu leaves out, each named and clicking the game's own button
+-- (as the Command Palette does). The list closes with the menu, or on a pick,
+-- which closes the menu too. Out of a fight only: some of those windows are
+-- the game's protected ones.
+---------------------------------------------------------------------------
+
+local MORE_NAMES = {
+    {"LegacyMicroButton", "Legacy"},
+    {"ProfessionMicroButton", "Professions"}, {"LFDMicroButton", "Group Finder"},
+    {"CollectionsMicroButton", "Collections"},
+}
+local more = {}
+
+local function MenuButtons()
+    local menu, list = GameMenuFrame, {}
+    local pool = menu and menu.buttonPool
+    if type(pool) ~= "table" or type(pool.EnumerateActive) ~= "function" then return list end
+    pcall(function() for button in pool:EnumerateActive() do list[#list + 1] = button end end)
+    return list
+end
+
+-- The game menu's own button whose words are one of these.
+local function MenuButtonCalled(...)
+    local wanted = {...}
+    for _, button in ipairs(MenuButtons()) do
+        local words = button.GetText and button:GetText()
+        if type(words) == "string" and not Look.Secret(words) then
+            for _, name in ipairs(wanted) do if name and words == name then return button end end
+        end
+    end
+end
+
+-- EraUI's own red 1.x panel button (Look/Base.lua), as the menu's are dressed.
+local function RedButton(parent, words, width)
+    local made = Look.PanelButton(parent, words, width or 144)
+    made:SetHeight(21)
+    -- White words, also under the mouse, like the menu's own buttons
+    -- (Look/GameMenu.lua dresses them so).
+    if GameFontHighlight then
+        if made.SetNormalFontObject then made:SetNormalFontObject(GameFontHighlight) end
+        if made.SetHighlightFontObject then made:SetHighlightFontObject(GameFontHighlight) end
+        local label = made.GetFontString and made:GetFontString()
+        if label then label:SetFontObject(GameFontHighlight) end
+    end
+    return made
+end
+
+local function CloseList() if more.list then more.list:Hide() end end
+
+local function OpenList()
+    if Look.InFight() then return end
+    local list = more.list
+    if not list then
+        list = CreateFrame("Frame", "EraUIClassicMoreList", GameMenuFrame, "BackdropTemplate")
+        list:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+        list:SetBackdropColor(.06, .05, .04, .95)
+        list:SetBackdropBorderColor(.45, .36, .2, 1)
+        list:SetFrameStrata("DIALOG")
+        list.buttons = {}
+        more.list = list
+    end
+    local y, shown = -8, 0
+    for i, pair in ipairs(MORE_NAMES) do
+        local target = _G[pair[1]]
+        local pick = list.buttons[i]
+        if target and Look.EraLeftOut(target) then
+            if not pick then
+                pick = RedButton(list, pair[2], 150)
+                pick:SetScript("OnClick", function()
+                    if Look.InFight() then return end
+                    local button = _G[pair[1]]
+                    CloseList()
+                    if GameMenuFrame and GameMenuFrame:IsShown() and HideUIPanel then HideUIPanel(GameMenuFrame) end
+                    -- The game greys its micro buttons while its menu is open,
+                    -- so the click waits for the menu to be gone.
+                    C_Timer.After(0, function()
+                        if not Look.InFight() and button and type(button.Click) == "function" then button:Click() end
+                    end)
+                end)
+                list.buttons[i] = pick
+            end
+            pick:SetEnabled(true)
+            local words = pick.GetFontString and pick:GetFontString()
+            if words and GameFontHighlight then words:SetFontObject(GameFontHighlight) end
+            Pin(pick, "TOP", list, "TOP", 0, y)
+            pick:Show()
+            y, shown = y - 24, shown + 1
+        elseif pick then
+            pick:Hide()
+        end
+    end
+    if shown == 0 then CloseList(); return end
+    list:SetSize(166, -y + 6)
+    Pin(list, "TOPLEFT", GameMenuFrame, "TOPRIGHT", 4, -24)
+    list:Show()
+end
+
+-- The More button in the gap under Shop (or under Options with no shop),
+-- each time the menu opens; hidden when nothing is left out.
+local function PlaceMore()
+    if Look.InFight() or not GameMenuFrame then return end
+    local above = MenuButtonCalled(BLIZZARD_STORE, "Shop") or MenuButtonCalled(GAMEMENU_OPTIONS, "Options")
+    local any = false
+    for _, pair in ipairs(MORE_NAMES) do
+        if _G[pair[1]] and Look.EraLeftOut(_G[pair[1]]) then any = true end
+    end
+    -- What the last placing found, for a /run check.
+    Look.moreState = { above = above and above:GetText() or "none", any = any, buttons = #MenuButtons() }
+    if not more.button then
+        more.button = RedButton(GameMenuFrame, "Legacy & More") -- Squirt's pick for its name
+        more.button:SetScript("OnClick", function()
+            if more.list and more.list:IsShown() then CloseList() else OpenList() end
+        end)
+    end
+    if not (above and any) then more.button:Hide(); CloseList(); return end
+    local wide, tall = Number(above:GetWidth()) or 144, Number(above:GetHeight()) or 21
+    -- The next button down: the gap is what lies between, and More sits in
+    -- its middle (with no button below, 2 under Shop).
+    local top, nextTop = Number(above:GetBottom()), nil
+    for _, button in ipairs(MenuButtons()) do
+        local itsTop = Number(button:GetTop())
+        if top and itsTop and itsTop < top - 1 and (not nextTop or itsTop > nextTop) then nextTop = itsTop end
+    end
+    local gap = (top and nextTop) and (top - nextTop) or nil
+    local height = gap and math.min(tall, gap - 4) or tall
+    more.button:SetSize(wide, height)
+    more.button:SetFrameLevel((Number(above:GetFrameLevel()) or 1) + 1)
+    Pin(more.button, "TOP", above, "BOTTOM", 0, gap and -math.floor((gap - height) / 2 + .5) or -2)
+    -- White words like the menu's own buttons (Look/GameMenu.lua dresses them so).
+    if more.button.SetNormalFontObject and GameFontHighlight then more.button:SetNormalFontObject(GameFontHighlight) end
+    if more.button.SetHighlightFontObject and GameFontHighlight then more.button:SetHighlightFontObject(GameFontHighlight) end
+    local label = more.button.GetFontString and more.button:GetFontString()
+    if label and GameFontHighlight then label:SetFontObject(GameFontHighlight) end
+    more.button:Show()
+    CloseList()
+end
+
+function Look.WatchGameMenuMore()
+    if not GameMenuFrame then return end
+    Look.HookScript(GameMenuFrame, "OnShow", function() C_Timer.After(0, PlaceMore) end, "eraMore")
+    Look.HookScript(GameMenuFrame, "OnHide", CloseList, "eraMore")
+end
+
+-- The shown buttons (the shop never counts, nor one Era Micro Menu leaves out).
 function Look.MicroCount()
     local shown = 0
     for _, entry in ipairs(Look.MicroList()) do
-        if entry ~= StoreMicroButton and entry:IsShown() then shown = shown + 1 end
+        if entry ~= StoreMicroButton and entry:IsShown() and not LeftOut(entry) then shown = shown + 1 end
     end
     return shown
 end
@@ -120,19 +326,36 @@ local function TraySlice(face, piece, from, to, x, width, mirrored)
     face:Show()
 end
 
+-- The tray off the band: its floor in runs of the band's own micro stone
+-- (piece 3, columns 36 to 256, as the band's micro region shows it), one run
+-- after another so the stone carries on as on the band, never spilling into
+-- piece 4; then the thin 8-wide stone posts (piece 4, columns 82 to 90), the
+-- left one mirrored. No gryphons: those are the band's alone.
+local TRAY_RUN = 220
 local function ShowTray(width)
-    tray = tray or { group:CreateTexture(nil, "BACKGROUND"), group:CreateTexture(nil, "BACKGROUND"),
-        group:CreateTexture(nil, "BORDER"), group:CreateTexture(nil, "BORDER") }
-    local stone = math.min(width, 220)
-    TraySlice(tray[1], 3, 36, 36 + stone, 0, stone)
-    if width > stone then TraySlice(tray[2], 4, 0, width - stone, stone, width - stone) else tray[2]:Hide() end
+    tray = tray or { floor = {}, posts = { group:CreateTexture(nil, "BORDER"), group:CreateTexture(nil, "BORDER") } }
+    local x, run = 0, 0
+    while x < width do
+        run = run + 1
+        local face = tray.floor[run]
+        if not face then
+            face = group:CreateTexture(nil, "BACKGROUND")
+            tray.floor[run] = face
+        end
+        local piece = math.min(TRAY_RUN, width - x)
+        TraySlice(face, 3, 36, 36 + piece, x, piece)
+        x = x + piece
+    end
+    for i = run + 1, #tray.floor do tray.floor[i]:Hide() end
     local post = Shape.POST_COLUMNS
-    TraySlice(tray[3], 4, post[1], post[2], 0, Shape.POST, true)
-    TraySlice(tray[4], 4, post[1], post[2], width - Shape.POST, Shape.POST)
+    TraySlice(tray.posts[1], 4, post[1], post[2], 0, Shape.POST, true)
+    TraySlice(tray.posts[2], 4, post[1], post[2], width - Shape.POST, Shape.POST)
 end
 
 local function HideTray()
-    for _, face in ipairs(tray or {}) do face:Hide() end
+    if not tray then return end
+    for _, face in ipairs(tray.floor) do face:Hide() end
+    for _, face in ipairs(tray.posts) do face:Hide() end
 end
 
 -- The micro buttons' frame level: over the band and Action Bar 1.
@@ -156,13 +379,18 @@ function Look.LayMicroButtons(shape)
     if not shape or not group then return false end
     local entries = Look.MicroList()
     if Look.InFight() and AnyProtected(entries) then return false end
-    local sized = Number(Saved().microScale) or 1
+    -- Each button is the micro group's child, at Classic Era's 29 x 37, 26
+    -- apart, 2 up. The group carries the menu's own size off the band (its
+    -- scale, Look.LayMicro), so a button's scale is only its fit against the
+    -- group (shrunk when more buttons than room), and its offsets are in its
+    -- own units: the group's divided by that fit. The first one sits
+    -- MICRO_LEAD in, where the group starts that far before the shape's microX.
     local docked = shape.microOn
     local against = docked and shape.fit or shape.fitAtOne -- a button's scale against the group
-    local ownScale = docked and shape.fit or (shape.fitAtOne * sized / band.scale)
-    local lift = docked and 38 * (shape.fitAtOne - shape.fit) / 2 or 0
+    local lift = docked and Shape.MICRO_H * (shape.fitAtOne - shape.fit) / 2 or 0
     local level = Look.ButtonLevel()
     local slot = 0
+    local pitch = Shape.MicroPitch()
     for _, entry in ipairs(entries) do
         if entry == StoreMicroButton then
             -- Never on the band: unseen, and parked off the screen rather than
@@ -171,13 +399,21 @@ function Look.LayMicroButtons(shape)
             -- button (the last one left in it) has none.
             Pin(entry, "TOPRIGHT", UIParent, "BOTTOMLEFT", -64, -64)
             Look.Fade(entry)
+        elseif LeftOut(entry) and (entry:IsShown() or eraParked[entry]) then
+            -- Era Micro Menu: parked off the screen and faded like the shop;
+            -- the game menu's More list (above) clicks it. (One the game
+            -- keeps hidden is left to the code below, as before.)
+            Pin(entry, "TOPRIGHT", UIParent, "BOTTOMLEFT", -64, -64)
+            Look.Fade(entry)
+            eraParked[entry] = true
+            Look.microOnBand[entry] = nil
         elseif entry:IsShown() then
             Look.Remember(entry)
-            if entry:GetParent() ~= band.frame then entry:SetParent(band.frame) end
-            entry:SetSize(28, 38)
-            entry:SetScale(ownScale)
+            if entry:GetParent() ~= group then entry:SetParent(group) end
+            entry:SetSize(Shape.MICRO_W, Shape.MICRO_H)
+            entry:SetScale(against)
             entry:SetFrameLevel(level)
-            Pin(entry, "BOTTOMLEFT", group, "BOTTOMLEFT", 7 / against + Shape.MICRO_PITCH * slot, (2.5 + lift) / against)
+            Pin(entry, "BOTTOMLEFT", group, "BOTTOMLEFT", Shape.MICRO_LEAD / against + pitch * slot, (Shape.MICRO_Y + lift) / against)
             Look.microOnBand[entry] = true
             ns.SkinMicroButton(entry)
             Look.PaintMenu(entry)
@@ -190,11 +426,87 @@ function Look.LayMicroButtons(shape)
             Look.parkedMicro[entry] = true
         end
     end
+    Look.LayLatency(shape)
     return true
+end
+
+-- Classic Era's latency bar (Blizzard_ActionBar/Classic/MainMenuBar.xml:
+-- MainMenuBarPerformanceBarFrame, 16 x 64, its BOTTOMRIGHT 235 from the bar's
+-- right and 10 below it with the key ring shown; the texture, atlas
+-- ui-mainmenubar-performancebar-fullbar, 20 x 66 at the frame's TOPRIGHT;
+-- red over 600 ms, yellow over 300, else green, each second here). EraUI's
+-- own texture on the band, only with 1.x's eight laid out (shape.era); the
+-- game's small one under the Game Menu button is faded meanwhile. Its words
+-- under the mouse: the latency in ms, in EraUI's own tip.
+local latencyBar
+local function LatencyColour()
+    if not (latencyBar and latencyBar:IsShown()) or type(GetNetStats) ~= "function" then return end
+    local _, _, home, world = GetNetStats()
+    home, world = Number(home) or 0, Number(world) or 0
+    local ms = math.max(home, world)
+    -- 1.x's colours: green #00FF00, yellow over 300 ms, red over 600, with
+    -- darker lines between the blocks, as the 2019 screenshot has it.
+    local r, g, b = 0, 1, 0
+    if ms > 600 then r, g, b = 1, 0, 0 elseif ms > 300 then r, g, b = 1, 1, 0 end
+    for _, seg in ipairs(latencyBar.segs) do seg:SetVertexColor(r, g, b) end
+    latencyBar.back:SetVertexColor(r * 0.4, g * 0.4, b * 0.4)
+    latencyBar.ms = ms
+end
+
+function Look.LayLatency(shape)
+    local gameBar = MainMenuMicroButton and MainMenuMicroButton.MainMenuBarPerformanceBar
+    local on = shape and shape.era and true or false
+    if not latencyBar and on then
+        latencyBar = CreateFrame("Frame", "EraUIClassicLatencyBar", band.frame)
+        latencyBar:SetSize(16, 64)
+        -- Three solid blocks stacked in its well, as the 2019 screenshot has
+        -- it (EraUI's copy of the 1.x file is only a small corner sheet, and
+        -- Forever has no Classic Era atlas for it: checked in game 27 Dec 2026).
+        latencyBar.back = latencyBar:CreateTexture(nil, "BACKGROUND")
+        latencyBar.back:SetColorTexture(1, 1, 1, 1)
+        latencyBar.back:SetAllPoints(latencyBar)
+        latencyBar.segs = {}
+        for i = 1, 3 do
+            local seg = latencyBar:CreateTexture(nil, "ARTWORK")
+            seg:SetColorTexture(1, 1, 1, 1) -- tinted green, yellow or red (LatencyColour)
+            latencyBar.segs[i] = seg
+        end
+        latencyBar:EnableMouse(true)
+        latencyBar:SetScript("OnEnter", function(self)
+            LatencyColour()
+            Look.ShowTip(self, "RIGHT", { { (MAINMENUBAR_LATENCY_LABEL or "Latency:") .. " " .. (self.ms or 0) .. " ms", 1, 1, 1 } })
+        end)
+        latencyBar:SetScript("OnLeave", Look.HideTip)
+        Look.Every(1, LatencyColour)
+    end
+    if latencyBar then
+        Shown(latencyBar, on)
+        if on then
+            -- In the band's body, in front of the stone, between Help and the
+            -- key ring (Classic Era's column: its frame ending 1 before the
+            -- ring), 2 to 39 up like the buttons. Behind the stone at Era's
+            -- 64 tall it only poked through the rail above (27 Dec 2026), so
+            -- it stays off the rail.
+            if latencyBar:GetParent() ~= band.frame then latencyBar:SetParent(band.frame) end
+            latencyBar:SetScale(1)
+            latencyBar:SetFrameLevel(Look.ButtonLevel())
+            latencyBar:SetSize(8, Shape.MICRO_H - 4)
+            Pin(latencyBar, "BOTTOMRIGHT", band.frame, "BOTTOMLEFT", shape.bagsX - 10.5, Shape.MICRO_Y + 2) -- in its framed slot's well (Look/BandBags.lua)
+            local gap = 1
+            local each = (Shape.MICRO_H - 4 - 2 * gap) / 3
+            for i, seg in ipairs(latencyBar.segs) do
+                seg:SetSize(8, each)
+                Pin(seg, "BOTTOMLEFT", latencyBar, "BOTTOMLEFT", 0, (i - 1) * (each + gap))
+            end
+            LatencyColour()
+        end
+    end
+    if gameBar then Look.Alpha(gameBar, on and 0 or 1) end
 end
 
 function Look.LayMicro(shape)
     if band.microMoving or Look.InFight() then return end
+    Look.WatchGameMenuMore()
     local holder = Group()
     if MicroMenu then
         Look.Fade(MicroMenu.BorderArt)
@@ -203,8 +515,8 @@ function Look.LayMicro(shape)
     holder:ClearAllPoints()
     if shape.microOn then
         holder:SetScale(1)
-        holder:SetPoint("BOTTOMLEFT", band.frame, "BOTTOMLEFT", shape.microX - 7, 0)
-        holder:SetSize(math.max(1, shape.microEnd - (shape.microX - 7)), Shape.BODY)
+        holder:SetPoint("BOTTOMLEFT", band.frame, "BOTTOMLEFT", shape.microX - Shape.MICRO_LEAD, 0)
+        holder:SetSize(math.max(1, shape.microEnd - (shape.microX - Shape.MICRO_LEAD)), Shape.BODY)
         HideTray()
     else
         holder:SetScale((Number(Saved().microScale) or 1) / band.scale)
@@ -786,3 +1098,7 @@ padWatch:SetScript("OnEvent", function(_, event)
     end
 end)
 Look.Every(0.2, KeepPads)
+
+-- The game menu's Legacy & More watch, from the start (the band's pass sets
+-- it too; the hook is made once either way).
+Look.WatchGameMenuMore()

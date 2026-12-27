@@ -35,7 +35,7 @@ local first = anchors[1]
 Equal(first.name .. " " .. G(first.system) .. " " .. G(first.systemIndex), "MainActionBar 0 1", "name, system and index")
 local a = first.anchorInfo
 Equal(a.point .. " " .. a.relativeTo .. " " .. a.relativePoint .. " " .. G(a.offsetX) .. " " .. G(a.offsetY),
-    "BOTTOMLEFT UIParent BOTTOM -503 4", "bottom-left to UIParent's BOTTOM where the band has it")
+    "BOTTOMLEFT UIParent BOTTOM -504 4", "bottom-left to UIParent's BOTTOM where the band has it")
 -- The shaman's totem bar's spot (2026-10-17 audit A5): bottom-left at the
 -- small row's start (30), just above it (104 + 30, 4 clear, 9 more for the
 -- two-strip lift), so never on a row. Hidden or not: it shows from level
@@ -69,7 +69,7 @@ Equal(kept[1] .. " " .. kept[2] .. " " .. G(kept[3]) .. " " .. G(kept[4]), "BOTT
 Equal(game.layoutSaves, 1, "the layouts saved once")
 Equal(ns.db.pinShape, true, "pins are shaped from now on")
 local pin = ns.db.barPins.EraUI.MultiBarBottomLeft
-Equal(pin[1] .. " " .. pin[2] .. " " .. G(pin[3]) .. " " .. G(pin[4]), "BOTTOMLEFT BOTTOM -503 55", "the pin kept for this layout")
+Equal(pin[1] .. " " .. pin[2] .. " " .. G(pin[3]) .. " " .. G(pin[4]), "BOTTOMLEFT BOTTOM -504 55", "the pin kept for this layout")
 local xp = env.MainStatusTrackingBarContainer
 Equal(xp.points[1][1] .. " " .. xp.points[1][2].name .. " " .. xp.points[1][3], "BOTTOMLEFT UIParent BOTTOM",
     "a frame anchored elsewhere re-anchored to UIParent's BOTTOM first")
@@ -145,7 +145,7 @@ Equal(totem.default, false, "the band adopts its bars, not the totem bar: its pi
 ns.db.classicBar = false
 game.Pass()
 for _, frame in ipairs({ env.MultiBarBottomLeft, env.MultiBarLeft, env.BagsBar }) do frame.default = false end
-env.MultiBarBottomLeft.systemInfo.anchorInfo = { point = "BOTTOMLEFT", relativeTo = "UIParent", relativePoint = "BOTTOM", offsetX = -503, offsetY = 55 }
+env.MultiBarBottomLeft.systemInfo.anchorInfo = { point = "BOTTOMLEFT", relativeTo = "UIParent", relativePoint = "BOTTOM", offsetX = -504, offsetY = 55 }
 env.MultiBarLeft.systemInfo.anchorInfo = { point = "LEFT", relativeTo = "UIParent", relativePoint = "LEFT", offsetX = 20, offsetY = 0 }
 env.BagsBar.systemInfo.anchorInfo = { point = "TOPLEFT", relativeTo = "UIParent", relativePoint = "TOPLEFT", offsetX = 20, offsetY = -20 }
 game.classicLayout = false

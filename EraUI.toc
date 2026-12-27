@@ -2,7 +2,7 @@
 ## Title: EraUI
 ## Notes: Classic interface for WoW Forever, with EraUI quality-of-life options.
 ## Author: Squirt
-## Version: 1.10.1
+## Version: 1.11.0
 ## SavedVariables: EraUIDB, EraUIClassicDB
 ## SavedVariablesPerCharacter: EraUIClassicCharDB
 ## IconTexture: Interface\AddOns\EraUI\Media\EraUIIcon.tga
@@ -186,6 +186,7 @@ Modules\Convenience.lua
 Modules\QuestTools.lua
 Modules\QuestieCompatibility.lua
 Modules\QuestTrackerChoice.lua
+Modules\ZoneQuests.lua
 Modules\ClassAccents.lua
 Modules\AdvancedCastBar.lua
 Modules\AbilityTrail.lua
@@ -217,6 +218,7 @@ Modules\BankButtons.lua
 Modules\BankViewer.lua
 Modules\QuestItemTips.lua
 Modules\AuctionPrices.lua
+Modules\GoldTracker.lua
 Modules\CommandPalette.lua
 Modules\MacroListData.lua
 Modules\MacroList.lua
@@ -224,6 +226,13 @@ Modules\CharacterItemLevels.lua
 Modules\HealerMana.lua
 Modules\DispelSquares.lua
 Modules\JumpCounter.lua
+Modules\LibraryBookData.lua
+Modules\LibraryBooks.lua
+Modules\CompassStrip.lua
+Modules\FarmRouteData.lua
+Modules\FarmMode.lua
+Modules\HealerAlerts.lua
+Modules\LootReminder.lua
 Modules\PvPMarks.lua
 Modules\StatTracker.lua
 Modules\RingSnippet.lua
@@ -245,9 +254,12 @@ Modules\TrinketKeys.lua
 Modules\TrinketAlerts.lua
 Modules\Flyouts.lua
 Modules\ActionFlyouts.lua
+Modules\FoodDrink.lua
 Modules\InspectItems.lua
 Modules\MinimapTools.lua
 Modules\MinimapZoom.lua
+Modules\MinimapLookView.lua
+Modules\MinimapLook.lua
 Modules\QuestSparkles.lua
 Modules\MovableMap.lua
 Modules\MapRevealData.lua

@@ -219,6 +219,19 @@ end
 -- Jump Counter's buttons and tick (Modules/JumpCounter.lua), shown while it's on.
 for _, key in ipairs({"jumpCounterUnlock", "jumpCounterAll", "jumpCounterPlace"}) do SHOWN_WITH[key] = "jumpCounter" end
 SHOWN_WITH.actionFlyoutDirection = "actionFlyouts"
+-- Food & Drink options (Modules/FoodDrink.lua), shown while it is on.
+for _, key in ipairs({"foodDrinkStyle", "foodDrinkOpen", "foodDrinkAnim", "foodDrinkWhere", "foodDrinkPotions", "foodDrinkLow", "foodDrinkMacro"}) do SHOWN_WITH[key] = "foodDrink" end
+-- Healer Alerts and Loot Reminder options, shown while each is on.
+for _, key in ipairs({"healerAlertsUnlock", "healerAlertsLowMana", "healerAlertsChat", "healerAlertsSound", "healerAlertsPlace"}) do SHOWN_WITH[key] = "healerAlerts" end
+SHOWN_WITH.lootReminderSound = "lootReminder"
+SHOWN_WITH.libraryBooksOpen = "libraryBooks"
+SHOWN_WITH.zoneQuestsKeepCompleted = "zoneQuests"
+SHOWN_WITH.minimapLookKey = "minimapLook"
+for _, key in ipairs({"compassStripWidth", "compassStripUnlock", "compassStripPlace"}) do SHOWN_WITH[key] = "compassStrip" end
+-- Farm Mode options (Modules/FarmMode.lua), shown while it is on.
+for _, key in ipairs({"farmModeStart", "farmModeSize", "farmModeGatherOnly", "farmModeAutoRoute"}) do SHOWN_WITH[key] = "farmMode" end
+-- Gold Tracker options (Modules/GoldTracker.lua), shown while it is on.
+for _, key in ipairs({"goldTrackerOpen", "goldTrackerUnlock", "goldTrackerCompact", "goldTrackerSummary", "goldTrackerPlace"}) do SHOWN_WITH[key] = "goldTracker" end
 SHOWN_WITH.actionFlyoutArrowColour = "actionFlyouts"
 local function GroupParent(key)
     if Nav.WIDE[key] then return FOLDS[key] or GROUPS[key] end
@@ -398,6 +411,8 @@ local settingHelp = {
     popups = "Classic borders and buttons for the game's confirmation prompts.",
     coordinates = "Your map position under the minimap. Off by default so it doesn't double up with another addon's coordinates.",
     rememberMinimapZoom = "Keeps your minimap zoom, indoors and outdoors, between logins. Each character has its own.",
+    minimapLook = "Hold Alt (or your Key) over the minimap, then drag to look around or scroll down to zoom out to the whole zone and its continent. It goes back when you move, after 6 seconds, on right-click or Escape, and never shows in a fight.",
+    minimapLookKey = "The key you hold over the minimap: Alt, Ctrl or Shift.",
     questSparkles = "The game's own sparkle on lootable quest items. The game's outlines are off while this is on.",
     gatherSparkles = "The nearest herb or ore sparkles as you get close, with the game's icon above it. English clients only for now.",
     showAllSpellRanks = "Every rank of each spell in the spellbook. It's the game's own setting. Can't change in combat.",
@@ -567,6 +582,41 @@ local settingHelp = {
     actionFlyouts = "Hover an action button and click the + on its edge to add a slot. Drag a spell, item or macro onto it. The arrow opens it, in a fight too.",
     actionFlyoutDirection = "Which way your flyouts open from their button. A change in a fight waits for it to end.",
     actionFlyoutArrowColour = "The colour of the small arrow on a button with a flyout. Click to pick one.",
+    foodDrink = "A pop-up list of the food and drink in your bags that you can use, strongest first, with what each gives. Click one to eat or drink it. Set its key in Key Bindings > AddOns > EraUI.",
+    foodDrinkStyle = "How the list looks: Blizzlike, Neutral or Modern.",
+    foodDrinkOpen = "Hold: the list stays open while you hold the key. Press once: one press opens it, the next closes it.",
+    foodDrinkAnim = "The list fades and grows in as it opens. Off, it just appears.",
+    foodDrinkWhere = "Opens the list at your mouse cursor or in the middle of the screen.",
+    foodDrinkPotions = "Adds a Potions tab to the list for bandages, potions, healthstones and mana gems. Like the rest, it opens out of a fight only.",
+    foodDrinkLow = "A line in your chat when the food you can use, or the drink if you use mana, drops under this many.",
+    foodDrinkMacro = "Makes a macro called EraUI Food and puts it on your cursor. Drop it on an action bar: clicking it opens and closes the list.",
+    healerAlerts = "Made for healers. Lines in the middle of the screen when you're out of line of sight, out of mana, stunned or silenced, or have aggro in a group. A small Low mana line shows below the percent you pick.",
+    healerAlertsUnlock = "Unlock to drag the alerts anywhere. Lock, or right-click them, when you're done.",
+    healerAlertsLowMana = "Low mana shows on screen below this much mana. It never goes to chat.",
+    healerAlertsChat = "Short lines to party or raid chat too, like OOM, Out of line of sight or Stunned. Once in 10 seconds for each kind, never when you're not in a group.",
+    healerAlertsSound = "A sound with each alert.",
+    healerAlertsPlace = "Puts the alerts back where they first showed, above the middle of the screen.",
+    lootReminder = "Remembers a boss you kill for 10 minutes. Start a Hearthstone or a teleport before looting it and a big warning shows. Leaving the instance says so in your chat.",
+    lootReminderSound = "A sound with the warning.",
+    zoneQuests = "The quest tracker shows only the quests for the zone you're in, the quest you're following on top. Your own list comes back when you turn it off.",
+    zoneQuestsKeepCompleted = "Finished quests for this zone stay in the tracker.",
+    libraryBooks = "A window listing every library book your librarian takes: Done, In bags or Still needed, with where each one is. Click a book to look for it.",
+    libraryBooksOpen = "Shows the book list. Escape or its x closes it.",
+    compassStrip = "A thin compass across the top of the screen. A gold mark shows your waypoint, the quest you track or the book you picked, with yards.",
+    compassStripWidth = "How wide the strip is: Narrow, Medium or Wide.",
+    compassStripUnlock = "Unlock to drag the strip anywhere. Lock, or right-click it, when you're done.",
+    compassStripPlace = "Puts the strip back at the top of the screen.",
+    farmMode = "For herbing and mining: /era farm, its key in Key Bindings or Start below makes the minimap big and hides everything but your main action bar, your player and target frames, the cast bar and loot. Drag the bar above the minimap to move it. Tooltips are hidden too. The x, Escape or /era farm again turns it off.",
+    farmModeStart = "Turns Farm Mode on or off, the same as /era farm. In a fight it waits for the fight to end.",
+    farmModeSize = "How much of the screen's height the minimap takes: Small, Medium or Large.",
+    farmModeGatherOnly = "The route skips spots that need more Herbalism or Mining than you have. The bar's tick does the same.",
+    farmModeAutoRoute = "The herb or ore route that starts when you turn Farm Mode on. The bar's Herbs and Ore buttons change it any time.",
+    goldTracker = "A window counting the gold and loot you make this session: coins, quest gold, what your loot is worth, gold per hour and XP.",
+    goldTrackerOpen = "Shows the tracker window. Escape or its x closes it.",
+    goldTrackerUnlock = "Unlock to drag the window anywhere. Lock, or right-click it, when you're done.",
+    goldTrackerCompact = "Folds the window down to gold per hour, total and time. The - button on the window does the same.",
+    goldTrackerSummary = "When you log out, a short summary of the session is kept and printed in your chat the next time you log in.",
+    goldTrackerPlace = "Puts the window back where it first showed.",
     jumpCounter = "A small box counting your jumps, kept for each character. Only jumps from the ground count.",
     jumpCounterUnlock = "Unlock to drag the counter anywhere. Lock, or right-click it, when you're done.",
     jumpCounterAll = "A second line under your count adding up the jumps of every character you've played with it on.",
@@ -658,6 +708,20 @@ local function DefaultText(key)
     if key == "trinketBarTimeStyle" then return "Default: Short." end
     if key == "actionFlyoutDirection" then return "Default: Up." end
     if key == "actionFlyoutArrowColour" then return "Default: Gold." end
+    if key == "foodDrinkMacro" then return nil end
+    if key == "goldTrackerOpen" or key == "goldTrackerUnlock" or key == "goldTrackerPlace" then return nil end
+    if key == "healerAlertsUnlock" or key == "healerAlertsPlace" then return nil end
+    if key == "healerAlertsLowMana" then return "Default: 30%." end
+    if key == "libraryBooksOpen" or key == "compassStripUnlock" or key == "compassStripPlace" then return nil end
+    if key == "compassStripWidth" then return "Default: Medium." end
+    if key == "farmModeStart" then return nil end
+    if key == "farmModeSize" then return "Default: Medium." end
+    if key == "farmModeAutoRoute" then return "Default: Off." end
+    if key == "minimapLookKey" then return "Default: Alt." end
+    if key == "foodDrinkStyle" then return "Default: Blizzlike." end
+    if key == "foodDrinkOpen" then return "Default: Hold." end
+    if key == "foodDrinkWhere" then return "Default: Cursor." end
+    if key == "foodDrinkLow" then return "Default: Off." end
     if key == "healerManaWidth" then return "Default: 130 px." end
     if key == "healerManaLow" then return "Default: 30%." end
     if key == "abilityTrailDirection" or key == "abilityTrailPartyDirection" then return "Default: Right." end
@@ -916,6 +980,12 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
         end
         -- Remember Minimap Zoom: listens, or stops, at once; switched on, it
         -- starts from the zoom you have now (Modules/MinimapZoom.lua).
+        if key=="minimapLook" then
+            if parent.RefreshFolds then parent:RefreshFolds() end
+            if EraUI.modules.MinimapLook then EraUI.modules.MinimapLook:Refresh() end
+            EraUI:Status("Look-around Minimap "..(value and "enabled. Hold Alt (or your Key) over the minimap, then drag or scroll down." or "disabled."))
+            return
+        end
         if key=="rememberMinimapZoom" then
             if EraUI.modules.MinimapZoom then EraUI.modules.MinimapZoom:Refresh() end
             EraUI:Status("Remember Minimap Zoom "..(value and "enabled. The zoom you leave your minimap at comes back when you log in." or "disabled."))
@@ -1033,6 +1103,70 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
                 EraUI:Status("Jump Counter "..(value and "enabled. Unlock under it to move it." or "disabled."))
             else
                 EraUI:Status("Jump Counter: "..label..(value and " on." or " off."))
+            end
+            return
+        end
+        -- Food & Drink (Modules/FoodDrink.lua): its switch opens or closes its
+        -- rows and starts or stops it at once.
+        if key=="foodDrink" or key=="foodDrinkAnim" or key=="foodDrinkPotions" then
+            if key=="foodDrink" and parent.RefreshFolds then parent:RefreshFolds() end
+            if EraUI.modules.FoodDrink then EraUI.modules.FoodDrink:Refresh() end
+            if key=="foodDrink" then
+                EraUI:Status("Food & Drink "..(value and "enabled. Set its key in Key Bindings > AddOns > EraUI, or make an action bar button below." or "disabled."))
+            else
+                EraUI:Status("Food & Drink: "..label..(value and " on." or " off."))
+            end
+            return
+        end
+        -- Healer Alerts and Loot Reminder: each switch opens or closes its
+        -- rows and starts or stops it at once.
+        if key=="healerAlerts" or key=="healerAlertsChat" or key=="healerAlertsSound" then
+            if key=="healerAlerts" and parent.RefreshFolds then parent:RefreshFolds() end
+            if EraUI.modules.HealerAlerts then EraUI.modules.HealerAlerts:Refresh() end
+            EraUI:Status(key=="healerAlerts" and ("Healer Alerts "..(value and "enabled." or "disabled.")) or ("Healer Alerts: "..label..(value and " on." or " off.")))
+            return
+        end
+        if key=="zoneQuests" or key=="zoneQuestsKeepCompleted" then
+            if key=="zoneQuests" and parent.RefreshFolds then parent:RefreshFolds() end
+            local m = EraUI.modules.ZoneQuests
+            if m then m:Refresh() end
+            EraUI:Status(label..(value and " on." or " off."))
+            return
+        end
+        if key=="libraryBooks" or key=="compassStrip" then
+            if parent.RefreshFolds then parent:RefreshFolds() end
+            local m = EraUI.modules[key=="libraryBooks" and "LibraryBooks" or "CompassStrip"]
+            if m then m:Refresh() end
+            EraUI:Status((key=="libraryBooks" and "Library Books " or "Compass Strip ")..(value and (key=="libraryBooks" and "enabled. Click Open under it for the list." or "enabled. Unlock under it to move it.") or "disabled."))
+            return
+        end
+        -- Farm Mode (Modules/FarmMode.lua): its switch opens or closes its
+        -- rows (off, Farm Mode stops); its tick sorts the route again.
+        if key=="farmMode" or key=="farmModeGatherOnly" then
+            if key=="farmMode" and parent.RefreshFolds then parent:RefreshFolds() end
+            if EraUI.modules.FarmMode then EraUI.modules.FarmMode:Refresh() end
+            if key=="farmMode" then
+                EraUI:Status("Farm Mode "..(value and "enabled. Type /era farm, or click Start under it." or "disabled."))
+            else
+                EraUI:Status("Farm Mode: "..label..(value and " on." or " off."))
+            end
+            return
+        end
+        if key=="lootReminder" or key=="lootReminderSound" then
+            if key=="lootReminder" and parent.RefreshFolds then parent:RefreshFolds() end
+            if EraUI.modules.LootReminder then EraUI.modules.LootReminder:Refresh() end
+            EraUI:Status(key=="lootReminder" and ("Loot Reminder "..(value and "enabled." or "disabled.")) or ("Loot Reminder: "..label..(value and " on." or " off.")))
+            return
+        end
+        -- Gold Tracker (Modules/GoldTracker.lua): its switch opens or closes
+        -- its rows and starts or stops it at once.
+        if key=="goldTracker" or key=="goldTrackerCompact" or key=="goldTrackerSummary" then
+            if key=="goldTracker" and parent.RefreshFolds then parent:RefreshFolds() end
+            if EraUI.modules.GoldTracker then EraUI.modules.GoldTracker:Refresh() end
+            if key=="goldTracker" then
+                EraUI:Status("Gold Tracker "..(value and "enabled. Click Open under it to show the window." or "disabled."))
+            else
+                EraUI:Status("Gold Tracker: "..label..(value and " on." or " off."))
             end
             return
         end
@@ -1590,6 +1724,8 @@ local function BuildToggleRows(frame)
     MakeCheck(frame, "Coordinates", "coordinates", nil, "Your map position beneath the minimap.", false)
     local zoom = MakeCheck(frame, "Remember Minimap Zoom", "rememberMinimapZoom", nil, "Your minimap zoom, indoors and outdoors, kept between logins.", false)
     zoom.searchText = zoom.searchText .. " zoom zoomed in out keep save remember login log in relog reload indoors outdoors inside outside"
+    -- Look-around Minimap (Modules/MinimapLook.lua), with its Key choice.
+    if EraUI.modules.MinimapLook then EraUI.modules.MinimapLook:BuildRows(frame, MakeCheck) end
     MakeCheck(frame, "Map Quest Objectives", "mapQuestObjectives", nil, "Blizzard's quest objectives on the world map.", false)
     MakeCheck(frame, "Movable World Map", "movableMap", nil, "Drag the header to move; resize from the corners and edges.", false)
     MakeCheck(frame, "Reveal World Map", "revealMap", nil, "Show unexplored areas in grey. No exploration credit.", false)
@@ -3483,8 +3619,22 @@ function SettingsModule:Initialize()
     BuildStatRows(frame)
     BuildCursorRows(frame)
     BuildScreenRows(frame)
+    -- Bags & Vendors > Gold Tracker (Modules/GoldTracker.lua).
+    if EraUI.modules.GoldTracker then EraUI.modules.GoldTracker:BuildRows(frame, MakeCheck) end
+    -- Action Bars > Food & Drink (Modules/FoodDrink.lua).
+    if EraUI.modules.FoodDrink then EraUI.modules.FoodDrink:BuildRows(frame, MakeCheck) end
     -- Screen & Cursor > Screen > Jump counter (Modules/JumpCounter.lua).
     if EraUI.modules.JumpCounter then EraUI.modules.JumpCounter:BuildRows(frame, MakeCheck) end
+    -- Group & Invites > Healer alerts, Bags & Vendors > Loot reminder.
+    if EraUI.modules.HealerAlerts then EraUI.modules.HealerAlerts:BuildRows(frame, MakeCheck) end
+    if EraUI.modules.LootReminder then EraUI.modules.LootReminder:BuildRows(frame, MakeCheck) end
+    -- Quests > Zone quests. (Biome line held back, 28 Dec 2026: C:\AddonDev\_Parked\EraUI-BiomeLine.)
+    if EraUI.modules.ZoneQuests then EraUI.modules.ZoneQuests:BuildRows(frame, MakeCheck) end
+    -- Map & Minimap > Library books, Compass strip.
+    if EraUI.modules.LibraryBooks then EraUI.modules.LibraryBooks:BuildRows(frame, MakeCheck) end
+    if EraUI.modules.CompassStrip then EraUI.modules.CompassStrip:BuildRows(frame, MakeCheck) end
+    -- Map & Minimap > Farm mode (Modules/FarmMode.lua).
+    if EraUI.modules.FarmMode then EraUI.modules.FarmMode:BuildRows(frame, MakeCheck) end
     BuildMiniGameRows(frame)
     for _, info in ipairs(MORE) do MoreRow(frame, info) end
     BuildClassRows(frame, className, classToken)

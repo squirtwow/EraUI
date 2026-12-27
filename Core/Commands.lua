@@ -360,6 +360,11 @@ SlashCmdList.ERAUI = function(msg)
     elseif msg == "afk" then
         local m = EraUI.modules.AFKScreen; if m then m:Preview() end
         return
+    elseif msg == "farm" then
+        -- Farm Mode (Modules/FarmMode.lua): on, or off again.
+        local m = EraUI.modules.FarmMode
+        if m then m:Toggle() else EraUI:Print("Farm Mode is not available.") end
+        return
     elseif msg == "whack" or msg == "blast" then
         -- The mini-games (Modules/MiniGames.lua): opens that game, or closes it.
         local games = EraUI.MiniGames
@@ -377,6 +382,7 @@ SlashCmdList.ERAUI = function(msg)
             .. ((afk and not afk.comingSoon) and "; /era afk previews the AFK screen." or "."))
         EraUI:Print("/era reload reloads the UI; /era reset asks first, then restores default settings and reloads (outside combat).")
         EraUI:Print("/era whack and /era blast open the mini-games.")
+        EraUI:Print("/era farm turns Farm Mode on or off.")
         return
     elseif msg == "version" then
         EraUI:Print("Version " .. EraUI.version)

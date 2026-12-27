@@ -221,7 +221,7 @@ local function Point()
     if not point then return arrow:Hide() end
     local yards, turn = Bearing(point)
     if yards and yards <= ARRIVED then
-        EraUI:Print("You're there" .. (point.note ~= "" and ": " .. point.note or "") .. ".")
+        if not point.tag then EraUI:Print("You're there" .. (point.note ~= "" and ": " .. point.note or "") .. ".") end
         return Remove(point)
     end
     arrow.far:SetText(yards and ("%d yards"):format(math.floor(yards + .5)) or turn)
@@ -297,9 +297,25 @@ function Remove(point)
     Show()
 end
 
-function Module.Command(text)
+-- tag (another EraUI part's own spot, Farm Mode's next stop): set quietly,
+-- in place of the spot it set before.
+function Module.Command(text, tag)
+    if type(tag) ~= "string" then tag = nil end -- (/way hands its chat box here)
     text = tostring(text or ""):match("^%s*(.-)%s*$")
-    if not Active() then return EraUI:Print("Waypoints is off. Turn it on in /era > Map & Minimap.") end
+    if not Active() then
+        if tag then return end
+        return EraUI:Print("Waypoints is off. Turn it on in /era > Map & Minimap.")
+    end
+    if tag then
+        local map, x, y, note = Module.Parse(text)
+        if not map then return end
+        local list = List()
+        for i = #list, 1, -1 do if list[i].tag == tag then table.remove(list, i) end end
+        if #list >= MOST then table.remove(list, 1) end
+        local info = Ask(C_Map and C_Map.GetMapInfo, map)
+        list[#list + 1] = {map = map, x = x, y = y, note = note, zone = type(info) == "table" and info.name or nil, tag = tag}
+        return Show()
+    end
     local word = text:lower()
     if word == "clear" or word == "reset" or word == "reset all" then
         EraUIClassicCharDB.waypoints = {}
@@ -315,6 +331,14 @@ function Module.Command(text)
     if #list >= MOST then table.remove(list, 1) end
     list[#list + 1] = {map = map, x = x, y = y, note = note, zone = zone}
     EraUI:Print(("Waypoint: %.1f, %.1f%s%s"):format(x * 100, y * 100, zone and " in " .. zone or "", note ~= "" and " (" .. note .. ")" or ""))
+    Show()
+end
+
+-- The spot set with this tag taken off, quietly.
+function Module.Drop(tag)
+    if not tag then return end
+    local list = List()
+    for i = #list, 1, -1 do if list[i].tag == tag then table.remove(list, i) end end
     Show()
 end
 

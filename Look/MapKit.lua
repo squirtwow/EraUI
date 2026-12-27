@@ -122,7 +122,12 @@ end
 -- the anchored corner stays where Edit Mode put it, any snap included, as
 -- Edit Mode's own SetScale would leave it. Never in a fight: EraUI's pass
 -- after it is booked instead.
+--
+-- While Farm Mode is on (Modules/FarmMode.lua) it holds the cluster at its
+-- own scale, Map.farmScale: every pass then asks for that one, so EraUI's
+-- minimap look never fights it.
 function Map.SetClusterScale(cluster, wanted)
+    if Map.farmScale then wanted = Map.farmScale end
     local before = Look.Number(cluster:GetScale())
     if before and math.abs(before - wanted) <= 0.001 then return end
     if Look.InFight() then
@@ -144,6 +149,20 @@ function Map.SetClusterScale(cluster, wanted)
     for _, anchor in ipairs(anchors) do
         Look.AddPoint(cluster, anchor[1], anchor[2], anchor[3], (anchor[4] or 0) * keep, (anchor[5] or 0) * keep)
     end
+end
+
+-- Farm Mode's one move of the cluster: its anchors cleared and set again
+-- through the plain ClearAllPointsBase and SetPointBase (Look.ClearPoints,
+-- Look.AddPoint), so no snap record is written. anchors: a list of
+-- { point, relative, relativePoint, x, y }, as GetPoint gives them. Never in
+-- a fight; true when moved.
+function Map.MoveCluster(cluster, anchors)
+    if not cluster or type(anchors) ~= "table" or #anchors == 0 or Look.InFight() then return false end
+    Look.ClearPoints(cluster)
+    for _, anchor in ipairs(anchors) do
+        Look.AddPoint(cluster, anchor[1], anchor[2], anchor[3], anchor[4] or 0, anchor[5] or 0)
+    end
+    return true
 end
 
 ---------------------------------------------------------------------------

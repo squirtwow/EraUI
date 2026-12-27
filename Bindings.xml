@@ -46,4 +46,7 @@
 	<Binding name="CLICK EraUIFlyoutToggle8:LeftButton" category="ADDONS"/>
 	<Binding name="CLICK EraUIFlyoutToggle9:LeftButton" category="ADDONS"/>
 	<Binding name="CLICK EraUIFlyoutToggle10:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK EraUIFoodDrinkKey:LeftButton" category="ADDONS"/>
+	<!-- Farm Mode: turns it on or off by clicking its plain button (Modules/FarmMode.lua). -->
+	<Binding name="CLICK EraUIFarmModeToggle:LeftButton" category="ADDONS"/>
 </Bindings>

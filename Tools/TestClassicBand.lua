@@ -66,7 +66,15 @@ do
     Equal(all.bagsX, 842, "the bags after the micro region")
     Equal(Slices(all), "1@0+256[0-256] 2@256+256[0-256] 3@512+256[0-256] 4@768+74[0-74] 4@842+182[74-256] 4@1016+8[82-90]",
         "the 1.x pieces, the bag area and the post")
-    Equal(Shape.Compute({ microOn = true, bagsOn = true, icons = 12, microCount = 11 }).width, 1022, "eleven buttons: 1022")
+    Equal(Shape.Compute({ microOn = true, bagsOn = true, icons = 12, microCount = 11 }).width, 1024, "eleven buttons at Classic Era's 26: the 330 cap, 1024")
+    -- 1.x's eight (Era Micro Menu): Classic Era's own layout with the key
+    -- ring (Blizzard's classic_era UI: first micro button 40 past the middle,
+    -- key ring at 790, bags to 6 from the right, the key ring sheet's upper
+    -- piece at 778).
+    local era = Shape.Compute({ microOn = true, bagsOn = true, icons = 12, microCount = 8 })
+    Equal(tostring(era.era) .. " " .. era.microX .. " " .. era.bagsX .. " " .. era.width, "true 552 790 1024", "Classic Era's micro start, key ring and width")
+    Equal(Slices(era), "1@0+256[0-256] 2@256+256[0-256] 3@512+256[0-256] 3@768+220[36-256] 3@988+36[36-72] 4@1016+8[82-90]",
+        "the micro stone, plain stone under the key ring and the bags (no 1.x bag slots), the post")
     local first = Shape.Compute({ microOn = true, bagsOn = true, bagsFirst = true, icons = 12, microCount = 12 })
     Equal(first.nookX .. " " .. first.bagsX .. " " .. first.microX .. " " .. first.width, "512 548 738 1023",
         "bags first: nook, bags, then the menu")
@@ -87,10 +95,10 @@ do
     Equal(Shape.Compute({ microOn = true, bagsOn = true, icons = 99, microCount = 12 }).width, 1024, "odd icon counts count as 12")
     local region, fit = Shape.MicroFit(12, 1)
     Equal(region, 330, "twelve buttons fill the 330 cap")
-    Near(fit, 280 / 303, "and shrink to fit")
+    Near(fit, 280 / 315, "and shrink to fit")
     local small = { Shape.MicroFit(12, 0.5) }
     Equal(small[1], 190, "half size: a smaller region (45 + 140 + 5)")
-    Near(small[2], 0.5 * 280 / 303, "half size: the fit times the size")
+    Near(small[2], 0.5 * 280 / 315, "half size: the fit times the size")
     Equal(Shape.MicroFit(0, 1), 53, "no buttons: the region's own ends")
 end
 
@@ -159,11 +167,11 @@ do
     local band = env.EraUIClassicBar
     Equal(band ~= nil and Look.band.active, true, "the band is built and active")
     Equal(#game.overrides, 0, "no Edit Mode override used by EraUI (" .. table.concat(game.overrides, ", ") .. ")")
-    Equal(band.width .. "x" .. band.height .. " " .. band.scale, "1022x53 1", "eleven menu buttons: 1022 wide, 53 tall")
-    Equal(Point(band), "BOTTOMLEFT UIParent BOTTOM -511.0 0.0", "centred on the screen's bottom")
+    Equal(band.width .. "x" .. band.height .. " " .. band.scale, "1024x53 1", "eleven menu buttons, 1.x's eight kept (Era Micro Menu): 1024 wide, Era's width, 53 tall")
+    Equal(Point(band), "BOTTOMLEFT UIParent BOTTOM -512.0 0.0", "centred on the screen's bottom")
     Equal(band.strata .. " " .. band.level, "MEDIUM 1", "on its own layer")
     local main = env.MainActionBar
-    Equal(Point(main) .. " " .. main.scale, "BOTTOMLEFT UIParent BOTTOM -503.0 4.0 1", "Action Bar 1 at band (8, 4), scale 1")
+    Equal(Point(main) .. " " .. main.scale, "BOTTOMLEFT UIParent BOTTOM -504.0 4.0 1", "Action Bar 1 at band (8, 4), scale 1")
     Equal(main.BorderArt.alpha, 0, "its own art faded")
     local first, last = main.actionButtons[1].container, main.actionButtons[12].container
     Near(first.scale, 0.8, "36 / 45: classic 36-unit buttons")
@@ -171,14 +179,14 @@ do
     Near(last.points[1][4], 11 * 42 * 45 / 36, "a 42-unit pitch, in the holder's own units")
     local l, _, r = last:Rect()
     Near(r - l, 36, "a button 36 wide on screen")
-    Near(l, 1 + 8 + 11 * 42, "the twelfth at its slot")
-    Equal(Point(env.MultiBarBottomLeft), "BOTTOMLEFT UIParent BOTTOM -503.0 55.0", "bar 2 above bar 1")
-    Equal(Point(env.MultiBarBottomRight), "BOTTOMLEFT UIParent BOTTOM 9.0 55.0", "bar 3 over the right half")
+    Near(l, 0 + 8 + 11 * 42, "the twelfth at its slot")
+    Equal(Point(env.MultiBarBottomLeft), "BOTTOMLEFT UIParent BOTTOM -504.0 55.0", "bar 2 above bar 1")
+    Equal(Point(env.MultiBarBottomRight), "BOTTOMLEFT UIParent BOTTOM 8.0 55.0", "bar 3 over the right half")
     Equal(Point(env.MultiBarRight), "TOPRIGHT UIParent BOTTOMRIGHT -2.0 602.0", "bar 4 in its column")
     Equal(Point(env.MultiBarLeft), "TOPRIGHT UIParent BOTTOMRIGHT -44.0 602.0", "bar 5 beside it")
-    Equal(Point(env.StanceBar), "BOTTOMLEFT UIParent BOTTOM -481.0 104.0", "the stance bar starts the small row")
+    Equal(Point(env.StanceBar), "BOTTOMLEFT UIParent BOTTOM -482.0 104.0", "the stance bar starts the small row")
     Near(env.StanceBar.actionButtons[1].container.scale, 30 / 45, "small 30-unit buttons")
-    Equal(Point(env.PetActionBar), "BOTTOMLEFT UIParent BOTTOM -143.0 104.0", "the pet bar after the stance bar's 10 slots")
+    Equal(Point(env.PetActionBar), "BOTTOMLEFT UIParent BOTTOM -144.0 104.0", "the pet bar after the stance bar's 10 slots")
     Near(env.PetActionBar.actionButtons[10].container.scale, 30 / 45, "all ten pet buttons laid (no Num Icons setting)")
     Equal(env.MultiBar5.alpha .. " " .. tostring(env.MultiBar5Button1.mouse), "0 false", "bars 6 to 8 hidden, no clicks")
     local selection = env.MultiBarBottomLeft.Selection
@@ -194,12 +202,12 @@ do
     Equal(caps.left:IsShown() and caps.right:IsShown(), true, "both shown")
     Equal(table.concat(caps.right.coords, ","), "1,0,0,1", "the right one mirrored")
     Equal(Point(env.LeftEndCap), "BOTTOM EraUIClassicBar BOTTOMLEFT -32.0 0.0", "Edit Mode's cap over the left home slot")
-    Equal(Point(env.RightEndCap), "BOTTOM EraUIClassicBar BOTTOMLEFT 1054.0 0.0", "and the right")
+    Equal(Point(env.RightEndCap), "BOTTOM EraUIClassicBar BOTTOMLEFT 1056.0 0.0", "and the right")
     Equal(env.LeftEndCap.width .. " " .. env.LeftEndCap.Texture.alpha, "128 0", "128 square, the game's art faded")
     Equal(Point(caps.left), "BOTTOM LeftEndCap BOTTOM 0.0 0.0", "the gryphon rides its cap")
     Equal(caps.left.theme, "endCap", "Dark Mode's key")
     -- Art
-    Equal(#Look.band.slices >= 6, true, "the band's art slices")
+    Equal(#Look.band.slices >= 5, true, "the band's art slices (Classic Era's key ring layout: two dwarf pieces, three key ring ones)")
     Equal(Look.band.slices[1].file .. " " .. Look.band.slices[1].theme, "Interface\\MainMenuBar\\UI-MainMenuBar-Dwarf barBody",
         "the dwarf sheet, darkened as barBody")
     -- Page arrows
@@ -218,17 +226,43 @@ do
     local world = env.EraUIClassicWorldMapMicroButton
     local at
     for i, b in ipairs(list) do if b == world then at = i end end
-    Equal(list[at - 1], env.QuestLogMicroButton, "the World Map button after the quest button")
+    Equal(list[at - 1], env.GuildMicroButton, "the World Map button after the guild button (1.x's Social), as in 1.x's eight")
     local character = env.CharacterMicroButton
-    Equal(character.parent == band and character.width .. "x" .. character.height, "28x38", "on the band, 28 x 38")
+    Equal(character.parent == Look.MicroGroup() and character.width .. "x" .. character.height, "29x37", "the micro group's child, 29 x 37 (Classic Era's micro button)")
     Equal(character:GetNormalTexture().file, "Interface\\Buttons\\UI-MicroButtonCharacter-Up", "the portrait shell")
     Near(character:GetNormalTexture().coords[3], 22 / 64, "the sheet's lower 42 rows")
-    Equal(character.Portrait.width .. " " .. Point(character.Portrait), "18 TOP CharacterMicroButton TOP 0.0 -7.0", "the portrait inside")
+    Equal(character.Portrait.width .. " " .. Point(character.Portrait), "18 CENTER CharacterMicroButton CENTER 0.0 -1.0", "the portrait inside, centred and 1 down (Classic Era)")
     Equal(env.GuildMicroButton:GetNormalTexture().file, Look.MEDIA .. "UI-MicroButton-socials-up", "Socials from EraUI's copy")
+    -- 1.x's eight, in Squirt's table's order (27 Dec 2026), and the old art
+    -- from EraUI's copies where the client's own files are newer icons.
+    local onBand = {}
+    for _, b in ipairs(list) do if Look.microOnBand[b] then onBand[#onBand + 1] = b:GetName() end end
+    Equal(table.concat(onBand, " "), "CharacterMicroButton SpellbookMicroButton TalentMicroButton QuestLogMicroButton "
+        .. "GuildMicroButton EraUIClassicWorldMapMicroButton MainMenuMicroButton EraUIClassicHelpMicroButton",
+        "Character, Spellbook, Talents, Quest Log, Social, World Map, Game Menu, Help")
+    do -- the bag slots' frames: drawn, framed and in place
+        local slots = Look.bagSlots
+        local shownFaces, info = 0, {}
+        for i, face in ipairs(slots and slots.faces or {}) do
+            if face.shown then
+                shownFaces = shownFaces + 1
+                info[#info + 1] = i .. ":" .. tostring(face.file) .. "@" .. tostring(face.width) .. "x" .. tostring(face.height)
+            end
+        end
+        Equal(slots and slots.frame.shown and shownFaces, 21, "the bag slots drawn: 5 bags, the key ring and the latency bar, 3 pieces each")
+    end
+    local latency = env.EraUIClassicLatencyBar
+    Equal(latency and latency.shown and Point(latency), "BOTTOMRIGHT EraUIClassicBar BOTTOMLEFT 779.5 4.0",
+        "the latency bar in its framed slot's well between Help and the key ring, off the rail")
+    Equal(env.QuestLogMicroButton:GetNormalTexture().file, Look.MEDIA .. "UI-MicroButton-quest-up", "the Quest Log's gold chalice from EraUI's copy")
+    Equal(env.MainMenuMicroButton:GetNormalTexture().file, Look.MEDIA .. "UI-MicroButton-mainmenu-up", "the Game Menu's computer from EraUI's copy")
+    Equal(env.EraUIClassicHelpMicroButton:GetNormalTexture().file, Look.MEDIA .. "UI-MicroButton-help-up", "EraUI's Help in the red ?")
     Equal(world:GetNormalTexture().file, Look.MEDIA .. "UI-MicroButton-World-up", "the World sheet")
-    Equal(Point(character), "BOTTOMLEFT frame BOTTOMLEFT 7.0 2.5", "the first button 7 in, 2.5 up")
-    Equal(Point(Look.MicroGroup()), "BOTTOMLEFT EraUIClassicBar BOTTOMLEFT 548.0 0.0", "the menu's group from the nook")
-    Near(env.ProfessionMicroButton.points[1][4], 7 + 25, "25 apart")
+    Equal(Point(character), "BOTTOMLEFT parent BOTTOMLEFT 7.0 2.0", "the first button 7 in, 2.5 up")
+    Equal(Point(Look.MicroGroup()), "BOTTOMLEFT EraUIClassicBar BOTTOMLEFT 545.0 0.0", "the menu's group 7 before Classic Era's first button (552: 40 past the right half's start)")
+    Near(env.SpellbookMicroButton.points[1][4], 7 + 26, "26 apart, Classic Era's (29 wide, 3 overlapping; Professions left out: 1.x's eight)")
+    Equal(env.ProfessionMicroButton.alpha .. " " .. Point(env.ProfessionMicroButton), "0 TOPRIGHT UIParent BOTTOMLEFT -64.0 -64.0",
+        "Era Micro Menu: Professions parked off the screen and faded, for the game menu's More")
     Equal(env.StoreMicroButton.alpha .. " " .. Point(env.StoreMicroButton), "0 TOPRIGHT UIParent BOTTOMLEFT -64.0 -64.0",
         "the shop never shows: unseen, parked off the screen (never unplaced: the game's micro menu reads its centre)")
     Equal(env.HousingMicroButton.parent, env.MicroMenu, "a hidden button stays the game's")
@@ -238,29 +272,31 @@ do
     Equal(env.MicroMenu.BorderArt.alpha, 0, "the menu's own art faded")
     -- Bags
     local pack = env.MainMenuBarBackpackButton
-    Equal(pack.parent == band and pack.width, 30, "the backpack on the band, 30 square")
+    Equal(pack.parent == band and pack.width, 37, "the backpack on the band, 37 square (Classic Era)")
     Equal(Point(env.BagsBar) .. " " .. env.BagsBar.width .. "x" .. env.BagsBar.height,
-        "BOTTOMRIGHT UIParent BOTTOM 507.0 1.5 181x39", "the bag bar over the bag area")
-    Equal(Point(pack), "BOTTOMRIGHT BagsBar BOTTOMRIGHT 0.0 4.5", "the buttons hang from it")
+        "BOTTOMRIGHT UIParent BOTTOM 506.0 2.0 228x39", "the bag bar: its right 6 from the band's, 2 up (Classic Era), the row's size")
+    Equal(Point(pack), "BOTTOMRIGHT BagsBar BOTTOMRIGHT 0.0 0.0", "the buttons hang from it")
     local _, pb, pr = pack:Rect()
-    Near(pr, 1 + 840 + 178, "the backpack's right edge at band (bag start + 178)")
-    Near(pb, 6, "6 up")
+    Near(pr, 1024 - 6, "the backpack's right edge 6 from the band's (Classic Era)")
+    Near(pb, 2, "2 up")
+    local frame = pack:GetNormalTexture()
+    Equal(frame and frame.alpha .. " " .. frame.width .. "x" .. frame.height .. " " .. Point(frame), "1 64x64 CENTER MainMenuBarBackpackButton CENTER 0.0 -1.0", "the 1.x bevelled square frame on the bag, 64 over 37, 1 down")
     Equal(pack.icon.file .. " " .. pack.FreeSlots.fontObject .. " " .. pack.Count.alpha,
         "Interface\\Buttons\\Button-Backpack-Up NumberFontNormalSmall 0", "the 1.x backpack, its free slots small, the ammo count hidden")
-    Equal(Point(env.CharacterBag0Slot), "BOTTOMRIGHT MainMenuBarBackpackButton BOTTOMLEFT -2.0 0.0", "the bags 2 apart")
+    Equal(Point(env.CharacterBag0Slot), "BOTTOMRIGHT MainMenuBarBackpackButton BOTTOMLEFT -5.0 0.0", "the bags 5 apart (Classic Era)")
     Equal(env.CharacterBag1Slot.icon.file .. " " .. env.CharacterBag1Slot.icon.alpha .. " " .. tostring(env.CharacterBag1Slot.icon.desaturated),
         "Interface\\PaperDoll\\UI-PaperDoll-Slot-Bag 0.5 true", "an empty bag slot: the faded slot icon")
     local ring = env.KeyRingButton
     Equal(ring.width .. "x" .. ring.height .. " " .. Point(ring), "18x39 RIGHT CharacterBag3Slot LEFT -5.0 0.0", "the key ring, slim")
     Equal(ring:GetNormalTexture().file, "Interface\\Buttons\\UI-Button-KeyRing", "in its 1.x art")
     local reagent = env.CharacterReagentBag0Slot
-    Equal(reagent.width .. " " .. Point(reagent) .. " " .. reagent.IconBorder.file,
-        "17 CENTER CharacterBag3Slot LEFT -2.0 0.0 Interface\\Minimap\\MiniMap-TrackingBorder", "the reagent bag small and round")
+    Equal(reagent.alpha .. " " .. Point(reagent), "0 TOPRIGHT UIParent BOTTOMLEFT -64.0 -64.0",
+        "the reagent (supply) bag off the band, as in 1.x: parked off the screen and faded")
     Equal(env.BagBarExpandToggle.shown, false, "no expand toggle")
     Equal(Look.band.bagFloor == nil or not Look.band.bagFloor.shown, true, "no floating floor on the band")
     -- XP strips
     local xp = env.MainStatusTrackingBarContainer
-    Equal(Point(xp) .. " " .. xp.width .. "x" .. xp.height, "TOP EraUIClassicBar TOP 0.0 -1.0 1018x10", "the XP strip along the band's top")
+    Equal(Point(xp) .. " " .. xp.width .. "x" .. xp.height, "TOP EraUIClassicBar TOP 0.0 -1.0 1020x10", "the XP strip along the band's top")
     local gauge = xp.bars[1].StatusBar
     Equal(gauge.barFile, Look.MEDIA .. "UI-StatusBar-Flat.tga", "a flat fill (the bundled .tga)")
     Equal(table.concat(gauge.barColor, ","), "0.58,0,0.55", "purple")
@@ -285,7 +321,7 @@ do
     Equal(Point(env.MultiBarBottomRight), "BOTTOMLEFT UIParent BOTTOM -266.0 97.0", "bar 3 over bar 2")
     Equal(Point(env.StanceBar), "BOTTOMLEFT UIParent BOTTOM -244.0 146.0", "the small row 42 higher")
     Equal(Point(Look.MicroGroup()), "BOTTOMRIGHT UIParent BOTTOMRIGHT -6.0 0.0", "the menu in the corner")
-    Equal(Look.MicroGroup().width, 328 - 36, "in its own tray")
+    Equal(Look.MicroGroup().width, 330 - 36, "in its own tray (1.x's room: Era Micro Menu)")
     Equal(Point(env.BagsBar), "BOTTOMRIGHT UIParent BOTTOMRIGHT -10.0 49.0", "the bags on top of it")
     Equal(Look.band.bagFloor and Look.band.bagFloor.shown, true, "on their own floor")
     Equal(Point(Look.band.bagFloor), "BOTTOMRIGHT MainMenuBarBackpackButton BOTTOMRIGHT 4.0 -6.0", "under the backpack")
@@ -295,16 +331,16 @@ do
     local game, Look, env = Session(nil, function(g) g.ns.db.defaultBarSize = true end)
     Near(env.EraUIClassicBar.scale, 1.25, "Default Bar Size: the band 45/36 larger")
     Near(env.MainActionBar.actionButtons[1].container.scale, 1, "buttons at the game's 45")
-    Equal(Point(env.MainActionBar), "BOTTOMLEFT UIParent BOTTOM -628.8 5.0", "Action Bar 1 scaled with it")
+    Equal(Point(env.MainActionBar), "BOTTOMLEFT UIParent BOTTOM -630.0 5.0", "Action Bar 1 scaled with it")
 end
 do
     local _, _, env = Session(nil, function(g) g.env.MainActionBar.settings[2] = 10 end)
-    Equal(env.EraUIClassicBar.width, 1022 - 84, "10 icons: 84 shorter")
+    Equal(env.EraUIClassicBar.width, 1024 - 84, "10 icons: 84 shorter")
     Equal(env.MainActionBar.actionButtons[1].container.shown, true, "the shown buttons laid")
 end
 do
     local _, _, env = Session(nil, function(g) g.env.MainActionBar.settings[5] = 1 end)
-    Equal(env.EraUIClassicBar.width, 512 + 291 + 182, "no page arrows: the menu region 37 shorter")
+    Equal(env.EraUIClassicBar.width, 512 + 293 + 182, "no page arrows: the menu region 37 shorter")
     Equal(env.MainActionBar.ActionBarPageNumber.shown, false, "the page frame hidden")
 end
 do
@@ -316,8 +352,8 @@ end
 do
     local _, Look, env = Session(nil, function(g) g.ns.db.bagsFirst = true end)
     Equal(Look.band.shape.bagsX .. " " .. Look.band.shape.microX, "548 738", "bags first")
-    Equal(Look.band.shape.width, 1021, "bags first: the menu region last")
-    Equal(Point(env.BagsBar), "BOTTOMRIGHT UIParent BOTTOM 215.5 1.5", "the bag bar follows")
+    Equal(Look.band.shape.width, 1023, "bags first: the menu region last")
+    Equal(Point(env.BagsBar), "BOTTOMRIGHT UIParent BOTTOM 214.5 1.5", "the bag bar follows")
 end
 do
     -- Edit Mode not set up yet at the first pass (every setting reads 0, no
@@ -327,8 +363,8 @@ do
             g.env[name].uninitialized, g.env[name].systemInfo = true, nil
         end
     end)
-    Equal(Point(env.MultiBarBottomLeft), "BOTTOMLEFT UIParent BOTTOM -503.0 55.0", "a bar Edit Mode hasn't set up: on the band")
-    Equal(Look.band.shape.bagsOn and Look.band.shape.width, 1022, "the bags too, and the full band")
+    Equal(Point(env.MultiBarBottomLeft), "BOTTOMLEFT UIParent BOTTOM -504.0 55.0", "a bar Edit Mode hasn't set up: on the band")
+    Equal(Look.band.shape.bagsOn and Look.band.shape.width, 1024, "the bags too, and the full band")
     Near(env.MainActionBar.actionButtons[12].container.scale, 0.8, "all twelve of Action Bar 1's buttons laid")
 end
 do
@@ -346,12 +382,12 @@ do
     main.default = true -- Edit Mode's Reset To Default Position
     game.Tick(0.3)
     Equal(game.ns.db.barDragged, false, "Edit Mode has it at its default again: no longer dragged")
-    Equal(Point(band), "BOTTOMLEFT UIParent BOTTOM -511.0 0.0", "and the band home")
+    Equal(Point(band), "BOTTOMLEFT UIParent BOTTOM -512.0 0.0", "and the band home")
 end
 do
     local _, Look, env = Session({ reputation = true })
     Equal(Look.band.lift, 9, "both strips: the bars above lift 9")
-    Equal(Point(env.MultiBarBottomLeft), "BOTTOMLEFT UIParent BOTTOM -503.0 64.0", "bar 2 lifted")
+    Equal(Point(env.MultiBarBottomLeft), "BOTTOMLEFT UIParent BOTTOM -504.0 64.0", "bar 2 lifted")
     Equal(Point(env.SecondaryStatusTrackingBarContainer), "BOTTOM EraUIClassicBar TOP 0.0 2.0", "the reputation strip above the band")
     Equal(table.concat(env.SecondaryStatusTrackingBarContainer.bars[1].StatusBar.barColor, ","), "0,0.6,0.1", "reputation green")
 end
@@ -396,7 +432,7 @@ do
     game.mouseDown = false
     game.Tick(0.05)
     Equal(game.ns.db.barDragged, false, "let go within 40 of home: snapped home")
-    Equal(Point(band), "BOTTOMLEFT UIParent BOTTOM -511.0 0.0", "the band home again")
+    Equal(Point(band), "BOTTOMLEFT UIParent BOTTOM -512.0 0.0", "the band home again")
     -- A gryphon dropped far, then near.
     local cap = env.LeftEndCap
     game.mouseDown = true
@@ -453,8 +489,8 @@ do
     grip.scripts.OnDragStop(grip)
     Equal(game.ns.db.microPos, nil, "dropped near the band: back on it")
     game.Tick(0.1)
-    Equal(band.width, 1022, "the band takes the menu again")
-    Equal(Point(group), "BOTTOMLEFT EraUIClassicBar BOTTOMLEFT 548.0 0.0", "the menu in its region")
+    Equal(band.width, 1024, "the band takes the menu again")
+    Equal(Point(group), "BOTTOMLEFT EraUIClassicBar BOTTOMLEFT 545.0 0.0", "the menu in its region")
     Equal(game.ns.db.microScale, nil, "dropped on the band: its own size cleared too")
     grip.scripts.OnMouseWheel(grip, -1)
     Near(game.ns.db.microScale, 0.95, "a notch smaller")
@@ -511,13 +547,13 @@ do
     game.Tick(0.1)
     Drag(100, 400)
     Equal(tostring(game.ns.db.bagsHeld) .. " " .. G(game.ns.db.bagsSnapScale), "false 0", "dropped far: not held")
-    Equal(band.width, 512 + 328, "the band without the bags (eleven menu buttons: a 328 region)")
+    Equal(band.width, 512 + 330, "the band without the bags (1.x's eight kept: a 330 region)")
     Equal(Look.band.bagFloor and Look.band.bagFloor.shown, true, "the bags on their own floor")
     Equal(Point(env.MainMenuBarBackpackButton), "BOTTOMRIGHT BagsBar BOTTOMRIGHT 0.0 4.5", "the buttons ride the bag bar")
     Drag(900, 5)
     Equal(tostring(game.ns.db.bagsHeld) .. " " .. G(game.ns.db.bagsSnapScale), "true 1", "dropped near the band: held, its size kept")
     Equal(game.ns.db.bagsFirst, false, "right of the line: after the micro menu")
-    Equal(band.width, 1022, "the band takes the bags again")
+    Equal(band.width, 1024, "the band takes the bags again")
     Equal(Look.band.bagFloor.shown, false, "no floor on the band")
     Equal(#game.overrides, 0, "the bag drop made no use of Edit Mode's overrides")
 end
@@ -551,7 +587,7 @@ do
         bar2:SetPoint("BOTTOM", env.UIParent, "BOTTOM", 0, 200)
     end)
     game.Fire("PLAYER_TARGET_CHANGED")
-    Equal(Point(bar2), "BOTTOMLEFT UIParent BOTTOM -503.0 55.0", "a target change: the bar put back at once")
+    Equal(Point(bar2), "BOTTOMLEFT UIParent BOTTOM -504.0 55.0", "a target change: the bar put back at once")
     -- In a fight: the bar waits; unprotected bag buttons are put back.
     game.combat = true
     game.Fire("PLAYER_REGEN_DISABLED")
@@ -564,13 +600,13 @@ do
     game.Fire("PLAYER_FOCUS_CHANGED")
     game.Tick(0.3)
     Equal(Point(bar2), "BOTTOM UIParent BOTTOM 0.0 200.0", "in a fight the bar is left alone")
-    Equal(Point(env.MainMenuBarBackpackButton), "BOTTOMRIGHT BagsBar BOTTOMRIGHT 0.0 4.5", "the backpack put back")
+    Equal(Point(env.MainMenuBarBackpackButton), "BOTTOMRIGHT BagsBar BOTTOMRIGHT 0.0 0.0", "the backpack put back")
     Equal(#game.fightMoves, 0, "no Edit Mode frame moved in a fight (" .. table.concat(game.fightMoves, ", ") .. ")")
     Equal(env.MultiBarBottomLeft.Selection.mouse, false, "the band's selections take no mouse in a fight")
     game.combat = false
     game.Fire("PLAYER_REGEN_ENABLED")
     game.Tick(0.2)
-    Equal(Point(bar2), "BOTTOMLEFT UIParent BOTTOM -503.0 55.0", "after the fight: put back")
+    Equal(Point(bar2), "BOTTOMLEFT UIParent BOTTOM -504.0 55.0", "after the fight: put back")
     Equal(env.MultiBarBottomLeft.Selection.mouse, true, "selections take the mouse again")
     -- A bar the player moved in Edit Mode keeps its place, 36/42 sizing on.
     bar2.systemInfo.anchorInfo = { point = "CENTER", relativeTo = "UIParent", relativePoint = "CENTER", offsetX = 0, offsetY = 0 }

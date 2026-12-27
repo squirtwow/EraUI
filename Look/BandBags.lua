@@ -95,6 +95,67 @@ local function RowLocked(row, slim, round)
     return false
 end
 
+-- The slots under Classic's bags, the key ring and the latency bar, as the
+-- 2019 Classic screenshot has them, cut from the real 1.x stone. The stone
+-- sheets' own bag slots are 1.x's smaller ones (about 33 apart, checked by
+-- decoding them, 27 Dec 2026), so every slot is built from the key ring
+-- sheet's narrow slot (rows 21 to 64; its bevelled frame and black well,
+-- columns 45 to 71): its left 6 and right 6 columns as they are, its middle
+-- (columns 51 to 65) stretched, so the frame keeps its corners at any width.
+-- Under each bag a 42-wide slot on Classic's spacing (37 + 5), centred on
+-- the bag's spot; under the key ring and the latency bar the narrow slot as
+-- drawn. EraUI's own textures, in band units, on a frame just under the
+-- bags; hidden with any other bag layout (row nil).
+local SLOT_EDGE, SLOT_FROM, SLOT_TO = 6, 45, 71
+local slots
+local function SlotFace(i)
+    local face = slots.faces[i]
+    if not face then
+        face = slots.frame:CreateTexture(nil, "ARTWORK")
+        slots.faces[i] = face
+    end
+    return face
+end
+local function Piece(n, from, to, x, width)
+    n = n + 1
+    local face = SlotFace(n)
+    Look.Art(face, "bandKeyring")
+    Look.Crop(face, from / 256, to / 256, 21 / 128, 64 / 128)
+    face:SetSize(width, Shape.BODY)
+    Pin(face, "BOTTOMLEFT", band.frame, "BOTTOMLEFT", x, 0)
+    face:Show()
+    return n
+end
+-- One framed slot, width wide, its left at x: edges as drawn, middle stretched.
+local function Slot(n, x, width)
+    n = Piece(n, SLOT_FROM, SLOT_FROM + SLOT_EDGE, x, SLOT_EDGE)
+    n = Piece(n, SLOT_FROM + SLOT_EDGE, SLOT_TO - SLOT_EDGE, x + SLOT_EDGE, width - 2 * SLOT_EDGE)
+    return Piece(n, SLOT_TO - SLOT_EDGE, SLOT_TO, x + width - SLOT_EDGE, SLOT_EDGE)
+end
+function Look.BagSockets(row, size, scale, level)
+    local shape = band.shape
+    if not (row and shape and shape.era) then
+        if slots then slots.frame:Hide() end
+        return
+    end
+    if not slots then
+        slots = { frame = CreateFrame("Frame", nil, band.frame), faces = {} }
+        slots.frame:SetAllPoints(band.frame)
+    end
+    slots.frame:SetFrameLevel(math.max(0, level - 1))
+    slots.frame:Show()
+    local w, pitch = shape.width, Shape.ERA_BAG + Shape.ERA_BAG_GAP
+    local n = 0
+    for k = 0, 4 do -- the backpack first, then the four bags leftwards
+        local left = w - Shape.ERA_BAG_RIGHT - Shape.ERA_BAG - k * pitch
+        n = Slot(n, left + Shape.ERA_BAG / 2 - pitch / 2, pitch)
+    end
+    n = Slot(n, shape.bagsX - 4, SLOT_TO - SLOT_FROM) -- the key ring (bagsX to bagsX + 18) in its well
+    n = Slot(n, shape.bagsX - 30, SLOT_TO - SLOT_FROM) -- the latency bar in its well
+    for i = n + 1, #slots.faces do slots.faces[i]:Hide() end
+    Look.bagSlots = slots -- for the band test (Tools/TestClassicBand.lua)
+end
+
 -- Only the buttons (no bag bar move, no floor): at the end of every layout,
 -- and in a fight when none of them is protected.
 function Look.LayBagButtons(scale, hangFrom)
@@ -104,25 +165,53 @@ function Look.LayBagButtons(scale, hangFrom)
     scale = scale or band.bagScale or 1
     hangFrom = hangFrom or BagsBar or band.frame
     local level = Look.ButtonLevel()
-    Seat(pack, 30, 30, scale, level)
-    pack:SetPoint("BOTTOMRIGHT", hangFrom, "BOTTOMRIGHT", 0, 4.5)
-    ns.SkinBagButton(pack, 30, true)
+    -- On the band with 1.x's eight: Classic's own bags (37 square, 5 apart,
+    -- the bag bar already 2 up: Look/BandShape.lua's ERA_ numbers), each
+    -- wearing 1.x's bevelled square frame (Look/BarArt.lua) as on the 2019
+    -- screenshot; else EraUI's 30, 2 apart.
+    local era = band.bagMode == "band" and band.shape and band.shape.era
+    local inset = 0
+    local size = era and (Shape.ERA_BAG - 2 * inset) or 30
+    local gap = era and (Shape.ERA_BAG_GAP + 2 * inset) or 2
+    local lift = era and inset or 4.5
+    Seat(pack, size, size, scale, level)
+    pack:SetPoint("BOTTOMRIGHT", hangFrom, "BOTTOMRIGHT", -inset, lift)
+    ns.SkinBagButton(pack, size, true, nil, nil, era)
     local leftOf = pack
     for i = 2, #row do
         local slot = row[i]
         if slot then
-            Seat(slot, 30, 30, scale, level)
-            slot:SetPoint("BOTTOMRIGHT", leftOf, "BOTTOMLEFT", -2, 0)
-            ns.SkinBagButton(slot, 30, false)
+            Seat(slot, size, size, scale, level)
+            slot:SetPoint("BOTTOMRIGHT", leftOf, "BOTTOMLEFT", -gap, 0)
+            ns.SkinBagButton(slot, size, false, nil, nil, era)
             leftOf = slot
         end
     end
     if slim then
         Seat(slim, 18, 39, scale, level)
-        slim:SetPoint("RIGHT", leftOf, "LEFT", -5, 0)
+        slim:SetPoint("RIGHT", leftOf, "LEFT", -5 - inset, 0) -- on Classic's spot (790 to 808), in its slot's well
         ns.SkinKeyRing(slim)
+        -- The key silver, as on the 2019 screenshot (the 1.x art, the game's
+        -- and EraUI's copy alike, has a gold key: its colour taken out).
+        for _, state in ipairs({ "Normal", "Pushed", "Highlight" }) do
+            local read = slim["Get" .. state .. "Texture"]
+            local face = type(read) == "function" and read(slim)
+            if face and face.SetDesaturated then face:SetDesaturated(era and true or false) end
+        end
     end
-    if round then
+    Look.BagSockets(era and row or nil, size, scale, level)
+    if round and Look.EraMicro and Look.EraMicro() then
+        -- Era Micro Menu (Look/BandMicro.lua): no reagent bag on the band,
+        -- as in 1.x; parked off the screen and faded like the shop button,
+        -- back on the next pass once the option is off.
+        Pin(round, "TOPRIGHT", UIParent, "BOTTOMLEFT", -64, -64)
+        Look.Fade(round)
+        band.roundParked = round
+    elseif round then
+        if band.roundParked == round then
+            band.roundParked = nil
+            Look.Alpha(round, 1)
+        end
         Seat(round, 17, 17, scale, level + 2)
         round:SetPoint("CENTER", leftOf, "LEFT", -2, 0)
         ns.SkinBagButton(round, 17, false, false, true)
@@ -148,7 +237,16 @@ local function SeatBagBar(home, shape, scale)
     end
     local own, bandScale = BarSize(), band.scale
     local toOwn = scale * bandScale / own -- band units to the bag bar's own
-    if home == "band" then
+    if home == "band" and shape.era then
+        -- Classic Era's bags (Look/BandShape.lua's ERA_ numbers): the backpack
+        -- 6 from the band's right and 2 up; the bar holds the row (5 bags,
+        -- 4 gaps, a gap and the key ring).
+        local x, y = Look.BandPoint(shape.width - Shape.ERA_BAG_RIGHT, 2)
+        Look.Place(bar, "BOTTOMRIGHT", UIParent, "BOTTOM", x / own, y / own)
+        local rowW = 5 * Shape.ERA_BAG + 5 * Shape.ERA_BAG_GAP + 18
+        bar:SetSize(rowW * toOwn, ROW_H * toOwn)
+        return
+    elseif home == "band" then
         local x, y = Look.BandPoint(shape.bagsX + Shape.BAGS - 4, 6 - 4.5 * scale)
         Look.Place(bar, "BOTTOMRIGHT", UIParent, "BOTTOM", x / own, y / own)
     else
