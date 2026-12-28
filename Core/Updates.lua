@@ -6,6 +6,22 @@ local _, EraUI = ...
 
 local UPDATES = {
     {
+        version = "1.11.1",
+        sections = {
+            { "Added", {
+                "Macro List: you can now name a macro before you make it.",
+                "Classic Debuff Borders (Appearance > Style): your debuffs in the old 1.x border, a little thicker, with red for debuffs that have no type. Thanks to Trexy for the idea.",
+            } },
+            { "Changed", {
+                "Training Guide: shows Forever's real trainer prices instead of old Classic ones.",
+                "Dispel Squares: the debuff's icon now fills the square.",
+            } },
+            { "Fixed", {
+                "Target frame: the health number no longer sits outside the frame next to the portrait with Status Text on Both. Thanks to Trexy for the report.",
+            } },
+        },
+    },
+    {
         version = "1.11.0",
         sections = {
             { "Added", {

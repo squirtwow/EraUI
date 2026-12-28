@@ -54,7 +54,7 @@ local TABS = {
         about = "How EraUI looks: the style, Dark Mode and class colours.", subs = {
             {id = "style", name = "Style", sections = {S("Style", {"appearanceChoice", "presets"}),
                 S("Frame style", {"flatBars", "thickFrames", "thickFrameRings", "thickFrameParty", "thickFrameEdge", "thickAuraBorders",
-                    "roundedCastBars", "partyOutline"})}},
+                    "oldDebuffBorders", "roundedCastBars", "partyOutline"})}},
             {id = "dark", name = "Dark Mode", sections = {
                 S("Darkness", {"darkModeDarkness", "darkenClassColours"}),
                 S("Borders", {"darkAuraBorders", "darkAuraShadows", "darkDebuffLines"}),

@@ -203,11 +203,13 @@ local function SlotLook(tile)
         p.icon = icon
     end
 end
--- The debuff icon's size: a little over half the square.
+-- The debuff icon fills the square inside a thin band of the debuff's colour
+-- (Squirt, 29 Dec 2026: at a little over half the square it looked lost in
+-- it): 3 pixels in at the default 22, a little more on big squares.
 local function FitIcon(tile)
     local p = parts[tile]
     if not (p and p.icon) then return end
-    local inset = math.floor(Size() * .22 + .5)
+    local inset = math.max(3, math.floor(Size() * .12 + .5))
     p.icon:ClearAllPoints()
     p.icon:SetPoint("TOPLEFT", tile, "TOPLEFT", inset, -inset)
     p.icon:SetPoint("BOTTOMRIGHT", tile, "BOTTOMRIGHT", -inset, inset)

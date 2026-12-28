@@ -110,6 +110,7 @@ local defaults = {
     thickFrameEdge = "dark", -- Edge (under Thick Frames): "dark" (every edge near black, the default) or "class" (a fine line in class colours inside the plates, rings and level pill; elites gold, rares silver, other NPCs none); applies live
     thickFrameParty = false, -- Classic Party Frames (under Thick Frames): the same plates on EraUI's Classic-style party frames; off by default, applies live
     thickAuraBorders = false, -- Thick Aura Borders: thick dark borders round your own buff and debuff icons, Classic or Dark Mode; wins over Dark Aura Borders; off by default, applies live
+    oldDebuffBorders = false, -- Classic Debuff Borders: your own debuffs in the 1.x border art, a little thicker, in the 1.x type colours (red for none); needs Unit Frames; off by default, applies live
     roundedCastBars = false, -- Rounded Cast Bars: thick soft-cornered player, pet, target and focus cast bars with the spell icon in its own tile; needs Cast Bars; off by default, applies live
     partyOutline = false, -- Raid-style Party Outline: a flat fill and one thick dark outline round the game's raid-style party frames (the outline while Edit Mode's Display Border is on); steps aside while Forever Enhanced Raid Frames draws the party; off by default, applies live (a change in a fight waits for its end)
     floatingComboPoints = false,

@@ -10,6 +10,15 @@ local function Key(name,rank)return name.."\031"..(rank or "")end
 -- Whether the running client has this spell at all. The list can be a build
 -- ahead of it (a rank it hasn't got), so such a row stays out, and a rank naming
 -- one as the rank before it doesn't wait for it.
+-- Rows whose bundled price is still Classic's (TrainingData classicPrice); the rest are Forever's.
+local classicPrice
+local function ClassicPrice(id)
+ if not classicPrice then
+  classicPrice={}
+  for _,v in ipairs(E.TrainingData and E.TrainingData.classicPrice or{})do classicPrice[v]=true end
+ end
+ return classicPrice[id]==true
+end
 local function ClientHas(id)
  local has=C_Spell and C_Spell.DoesSpellExist
  if not has then return true end
@@ -111,7 +120,7 @@ function M:Catalog()
     if type(text)=="string"and text~=""then rank=text end
    end
    local row={spellID=data[1],level=data[2],previous=ClientHas(data[3])and data[3]or 0,cost=data[5],name=name or data[6],rank=rank,
-    icon=icon,trainer=true,reference=true}
+    icon=icon,trainer=true,reference=true,classic=ClassicPrice(data[1])or nil}
    entries[Key(row.name,row.rank)]=row
   end
  end
@@ -337,7 +346,7 @@ local function Build(owner)
  window.search:SetScript("OnEnterPressed",function(self)self:ClearFocus()end)
  window.now=T.Text(window,"",10);window.now:SetPoint("BOTTOMLEFT",8,34)
  window.total=T.Text(window,"",10);window.total:SetPoint("BOTTOMLEFT",8,20)
- window.note=T.Text(window,"Reference prices; ? = unverified. Hover for details.",9)
+ window.note=T.Text(window,"Trainer prices before discounts; ? = not known. Hover for details.",9)
  window.note:SetPoint("BOTTOMLEFT",8,6);window.note:SetTextColor(.65,.65,.65)
  local scroll=CreateFrame("ScrollFrame",nil,window,"UIPanelScrollFrameTemplate")
  scroll:SetPoint("TOPLEFT",5,-36);scroll:SetPoint("BOTTOMRIGHT",-25,55)
@@ -389,8 +398,9 @@ function M:Refresh()
      local start=QuestStart(quest)
      if start then GameTooltip:AddLine(start,.85,.85,.85,true)end
     else
-     GameTooltip:AddLine(Number(data.cost)and((data.reference and "Classic base-price reference: "or "Recorded trainer quote: ")..Money(data.cost))or "Price not verified for this Forever spell.",.8,.8,.8,true)
-     if data.reference then GameTooltip:AddLine("Reference prices may differ on Forever and exclude discounts.",.65,.65,.65,true)end
+     local label=not data.reference and "Recorded trainer quote: "or data.classic and "Classic base-price reference: "or "Trainer price: "
+     GameTooltip:AddLine(Number(data.cost)and label..Money(data.cost)or "Price not known for this Forever spell.",.8,.8,.8,true)
+     if data.reference then GameTooltip:AddLine(data.classic and "Classic prices may differ on Forever and exclude discounts."or "Before any reputation discount.",.65,.65,.65,true)end
     end
     -- Only while the rank before it isn't known, with that rank's number.
     if self.needsPrevious then

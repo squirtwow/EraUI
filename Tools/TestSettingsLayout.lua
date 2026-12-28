@@ -22,7 +22,7 @@ local EXPECTED = {
  {group = "LOOK", tabs = {
   {"appearance", "Appearance", "How EraUI looks: the style, Dark Mode and class colours.", {
    {"style", "Style", {{"STYLE", {"appearanceChoice", "presets"}}, {"FRAME STYLE", {"flatBars", "thickFrames", "thickFrameRings", "thickFrameParty",
-    "thickFrameEdge", "thickAuraBorders", "roundedCastBars", "partyOutline"}}}},
+    "thickFrameEdge", "thickAuraBorders", "oldDebuffBorders", "roundedCastBars", "partyOutline"}}}},
    {"dark", "Dark Mode", {{"DARKNESS", {"darkModeDarkness", "darkenClassColours"}},
     {"BORDERS", {"darkAuraBorders", "darkAuraShadows", "darkDebuffLines"}},
     {"BARS AND WINDOWS", {"darkMenuBar", "darkBagButtons", "darkBagAddonSlots", "darkWindows", "blackPages"}}}},
@@ -1738,8 +1738,8 @@ do
  end
  -- The Presets row heads Appearance > Style: the active preset, never a warning.
  Open(f, "appearance", "style")
- equal(Keys(f), "appearanceChoice,presets,flatBars,thickFrames,thickFrameRings,thickFrameParty,thickFrameEdge,thickAuraBorders,roundedCastBars,partyOutline",
-  "Style holds the Look choice and Presets, then Frame Style's Flat Bars, Thick Frames with its two ticks and Frame Edge, Thick Aura Borders, Rounded Cast Bars and the Raid-style Party Outline")
+ equal(Keys(f), "appearanceChoice,presets,flatBars,thickFrames,thickFrameRings,thickFrameParty,thickFrameEdge,thickAuraBorders,oldDebuffBorders,roundedCastBars,partyOutline",
+  "Style holds the Look choice and Presets, then Frame Style's Flat Bars, Thick Frames with its two ticks and Frame Edge, Thick Aura Borders, Classic Debuff Borders, Rounded Cast Bars and the Raid-style Party Outline")
  -- Flat Bars: a tick under the choice, in its own Frame Style section,
  -- applying at once (Look/BaseNames.lua and the Advanced Cast Bar) with the
  -- usual chat line.
@@ -1836,7 +1836,7 @@ do
  equal(f.rowHome.roundedCastBars.tab == f.rowHome.flatBars.tab and f.rowHome.roundedCastBars.sub == f.rowHome.flatBars.sub, true,
   "Rounded Cast Bars on Flat Bars' page")
  local keysThere = Keys(f)
- equal(keysThere:find("thickAuraBorders,roundedCastBars", 1, true) ~= nil, true, "Rounded Cast Bars right after Thick Aura Borders")
+ equal(keysThere:find("thickAuraBorders,oldDebuffBorders,roundedCastBars", 1, true) ~= nil, true, "Rounded Cast Bars right after Thick Aura Borders and Classic Debuff Borders")
  local _, roundedHelp, roundedExtras = M.Hover(f, rounded)
  equal(roundedHelp, "Rounded Cast Bars  Thick, soft-cornered cast bars for you, your pet, target and focus: the spell icon in its own tile, its name left, the time right. Needs Cast Bars.",
   "Rounded Cast Bars: its words")

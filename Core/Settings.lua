@@ -531,6 +531,7 @@ local settingHelp = {
     blackPages = "Near black spellbook and Professions pages instead of Dark Windows' brown-grey. Names keep their gold and text stays readable.",
     flatBars = "A plain, even fill instead of Classic's shaded one on unit-frame and cast bars. Their colours stay. Works with Classic or Dark Mode.",
     thickAuraBorders = "Thick dark borders round your own buffs and debuffs, debuffs lined in their colour. Works with Classic or Dark Mode. Wins over the other aura borders.",
+    oldDebuffBorders = "Your debuffs get the old 1.x border, a little thicker, in each debuff type's old shade. A debuff with no type is red.",
     roundedCastBars = "Thick, soft-cornered cast bars for you, your pet, target and focus: the spell icon in its own tile, its name left, the time right. Needs Cast Bars.",
     thickFrames = "Thick dark frames with round corners and taller bars for you, your pet, target, focus and target of target. Elites get a gold mark. Needs Unit Frames.",
     thickFrameRings = "A thick dark ring round each portrait on the thick frames; Edge below can line it in class colours. Off, the portraits sit on the frames without one.",
@@ -905,6 +906,12 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
         if key=="thickAuraBorders" then
             if EraUI.modules.AuraStyle then EraUI.modules.AuraStyle:RefreshBorders() end
             EraUI:Status("Thick Aura Borders "..(value and "enabled." or "disabled."))
+            return
+        end
+        -- Classic Debuff Borders: the debuff row restyled at once.
+        if key=="oldDebuffBorders" then
+            if EraUI.modules.AuraStyle then EraUI.modules.AuraStyle:RefreshDebuffArt() end
+            EraUI:Status("Classic Debuff Borders "..(value and "enabled." or "disabled."))
             return
         end
         -- Rounded Cast Bars: the Classic cast bars' new look at once
@@ -1581,6 +1588,8 @@ local function BuildLookRows(frame)
     party.searchText = party.searchText .. " party group classic party frames thick frames frame style"
     local thick = MakeCheck(frame, "Thick Aura Borders", "thickAuraBorders", nil, "Thick dark borders round your own buffs and debuffs. Works with Classic or Dark Mode.", false)
     thick.searchText = thick.searchText .. " thick border outline edge frame aura buff debuff icon frame style"
+    local oldDebuffs = MakeCheck(frame, "Classic Debuff Borders", "oldDebuffBorders", nil, "Your debuffs in the old 1.x border, a little thicker.", false)
+    oldDebuffs.searchText = oldDebuffs.searchText .. " old 1.x vanilla debuff border type red aura icon frame style"
     local rounded = MakeCheck(frame, "Rounded Cast Bars", "roundedCastBars", nil, "Thick soft-cornered cast bars with the spell icon in its own tile. Needs Cast Bars.", false)
     rounded.searchText = rounded.searchText .. " rounded round soft corners cast bar castbar spell icon tile name time thick frame style"
     local outline = MakeCheck(frame, "Raid-style Party Outline", "partyOutline", nil, "Flat bars and one thick outline round raid-style party frames.", false)

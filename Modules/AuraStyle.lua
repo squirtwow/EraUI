@@ -217,6 +217,20 @@ local function DebuffColour(dispel)
  if old then return old.r or .8,old.g or 0,old.b or 0 end
  return .8,0,0
 end
+-- Classic Debuff Borders: the 1.x debuff overlay art (the game's own file, cut
+-- as the 1.x buff frame cut it) in the type's colour, no type red. It
+-- reaches 2 units past the icon, 1 more than in 1.x, so it reads a bit thicker.
+local OLD_ART="Interface\\Buttons\\UI-Debuff-Overlays"
+local OLD_CROP={0.296875,0.5703125,0,0.515625}
+local OLD_REACH=2
+-- A typed debuff keeps the game's own colour for its type (Squirt, 29 Dec:
+-- disease is the game's orange, not 1.x brown); no type is the 1.x red
+-- instead of the game's dark brown.
+local function OldColour(dispel)
+ if type(dispel)=="string"and dispel~=""and dispel~="none"then return DebuffColour(dispel)end
+ return .8,0,0
+end
+M.OldColour=OldColour
 local function StyleButton(button)
  if not button or button.isAuraAnchor then return end
  owners[button]=true
@@ -228,15 +242,24 @@ local function StyleButton(button)
  local dispel=info and info.debuffType
  -- Keep the native border when its type is restricted; never infer a dispel.
  if not Public(dispel)then return end
- border:SetTexture("Interface\\Buttons\\UI-Debuff-Border")
- border:SetTexCoord(0,1,0,1)
- border:SetVertexColor(DebuffColour(dispel))
+ local old=E:GetSetting("oldDebuffBorders")
+ local reach=old and OLD_REACH or 3
+ if old then
+  local r,g,b=OldColour(dispel)
+  border:SetTexture(OLD_ART)
+  border:SetTexCoord(OLD_CROP[1],OLD_CROP[2],OLD_CROP[3],OLD_CROP[4])
+  border:SetVertexColor(r,g,b)
+ else
+  border:SetTexture("Interface\\Buttons\\UI-Debuff-Border")
+  border:SetTexCoord(0,1,0,1)
+  border:SetVertexColor(DebuffColour(dispel))
+ end
   if button.Icon then
    -- Native aura geometry can be secret. Let anchors follow the icon without
    -- reading or performing arithmetic on its width/height.
    border:ClearAllPoints()
-   border:SetPoint("TOPLEFT",button.Icon,"TOPLEFT",-3,3)
-   border:SetPoint("BOTTOMRIGHT",button.Icon,"BOTTOMRIGHT",3,-3)
+   border:SetPoint("TOPLEFT",button.Icon,"TOPLEFT",-reach,reach)
+   border:SetPoint("BOTTOMRIGHT",button.Icon,"BOTTOMRIGHT",reach,-reach)
   end
   -- The border reaches 3 units under the icon, over the top of the time
   -- below it (Squirt, 8 Dec 2026: Resurrection Sickness's "1 m" half
@@ -599,6 +622,12 @@ local function StyleFrame(frame)
   Ring(button,on,shade,dim,nil,thick);StyleButton(button)
   if debuffs then WatchDebuff(button);Debuff(button,on,thick)end
  end
+end
+-- Classic Debuff Borders switched: the debuff row's border art again, then the
+-- rings and lines over it.
+function M:RefreshDebuffArt()
+ for _,button in ipairs(DebuffFrame and DebuffFrame.auraFrames or{})do StyleButton(button)end
+ self:RefreshBorders()
 end
 function M:RefreshBorders()
  local on,shade,dim,thick=DarkBorders(),DarkShadows(),Dim(),ThickBorders();pending=false

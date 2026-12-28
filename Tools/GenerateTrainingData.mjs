@@ -119,6 +119,14 @@ const notTrainerSpells=new Set([12484,29077,12355,5421,407632,437169]);
 const awaitingCheck=new Set();
 const classes={WARRIOR:1,PALADIN:2,HUNTER:4,ROGUE:8,PRIEST:16,SHAMAN:64,MAGE:128,WARLOCK:256,DRUID:1024};
 const legacy=new Map(),references=new Map();
+// Forever's own trainer prices, by class and spell ID (Tools/ImportForeverTrainerPrices.mjs;
+// MIT notice in LICENSE-TrainerPrices.txt). Forever reworked every class's prices at launch,
+// so a Classic price is only the fallback, and classicPrice lists where it's still used.
+const foreverPrices=JSON.parse(await readFile(join(root,'Tools/ForeverTrainerPrices.json'),'utf8')).classes;
+const classicPriced=new Set();
+// Rank 1s a quest teaches on Forever (Devouring Plague, the Undead priest quest; see
+// Modules/ClassQuestData.lua): no trainer price, whatever the price list says.
+const questTaught=new Set([2944]);
 for(const c of Object.keys(classes)){
  const text=await download(`classic-${c}.html`,`https://www.wowhead.com/classic/spells/abilities/${c.toLowerCase()}`);
  // Extract factual IDs/prices only; never evaluate page JavaScript.
@@ -251,7 +259,8 @@ function chainTrainedRanks(className,rows){
 const q=s=>JSON.stringify(s).replace(/\\u([\da-f]{4})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)));
 let lua='-- Generated from independent Blizzard metadata. See Tools/TrainingDataSources.json.\n'+
  '-- notTaught: spells trainers no longer teach (server side) that the spellbook may still list as coming.\n'+
- 'local _,E=...\nE.TrainingData={build="'+build+'",notTaught={'+[...notTaught].sort((a,b)=>a-b).join(',')+'},classes={\n';
+ '-- Prices are Forever\'s trainer prices in copper, before reputation discounts; classicPrice lists the rows still on a Classic price.\n'+
+ 'local _,E=...\nE.TrainingData={build="'+build+'",notTaught={'+[...notTaught].sort((a,b)=>a-b).join(',')+'},classicPrice={@CLASSIC@},classes={\n';
 const summary={};
 for(const [className,rawRows]of Object.entries(output)){
  // Some aura damage helpers repeat the player spell's name and rank. Keep one
@@ -272,15 +281,17 @@ for(const [className,rawRows]of Object.entries(output)){
  }
  rows.sort((a,b)=>a.level-b.level||a.id-b.id);assert(rows.length>20,`${className}: incomplete catalog`);
  chainTalentRanks(className,rows);chainTrainedRanks(className,rows);
+ for(const r of rows){const p=questTaught.has(r.id)?undefined:foreverPrices[className]?.[r.id];if(p!==undefined)r.cost=p;else if(r.cost!==null)classicPriced.add(r.id);}
  lua+=' '+className+'={\n';
  for(const r of rows)lua+=`  {${r.id},${r.level},${r.prev},${r.race},${r.cost??'nil'},${q(r.name)},${q(r.rank)}},\n`;
- lua+=' },\n';summary[className]={spells:rows.length,basePrices:rows.filter(r=>r.cost!==null).length};
+ lua+=' },\n';summary[className]={spells:rows.length,basePrices:rows.filter(r=>r.cost!==null).length,foreverPrices:rows.filter(r=>!questTaught.has(r.id)&&foreverPrices[className]?.[r.id]!==undefined).length};
 }
 lua+='}}\n';
+lua=lua.replace('@CLASSIC@',[...classicPriced].sort((a,b)=>a-b).join(','));
 await writeFile(join(root,'Modules/TrainingData.lua'),lua);
 const trainerChanges={source:'Forever hotfix notes, 30 Oct 2026, and launch notes, 3 Nov 2026 (trainer lists are server-side, not in client data)',
  notTaught:[...notTaught],nowTaught:[...nowTaught].map(([id,className])=>({id,className}))};
 await writeFile(join(root,'Tools/TrainingDataSources.json'),JSON.stringify({build,sources,summary,excluded:exclusions,levelAudit,skillLevelAudit,trainerChanges,talentChains,rankChains,
  heldPrev:[...keepPrev].map(([id,reason])=>({id,reason})),
- note:'Levels require an explicit Forever BaseLevel, a non-seasonal Classic reference corroborating a non-default level or priced starter ability, class-specific SkillRaceClassInfo, or a by-ID level (source forever-level-by-id, with its evidence). Uncorroborated seasonal/default level-one records are not assumed trainable. A row with no ClassMask takes its class skill line\'s class. Tiger\'s Fury 5217 is trained by ID though its only row is AcquireMethod 3 (levelAudit trainedById). Talents (spells defined in the class trait trees; Forever trains many Classic talents, so the Classic Talent table is not used), Revoke 1325499, taught with Salvation, and a few non-trainer spells by ID (talent effects, a form\'s passive, seasonal rune spells) are excluded. trainerChanges lists the spells trainers stopped or started teaching by server hotfix, which client data cannot show. talentChains lists the trained ranks of a spell whose rank 1 is a tree talent, each given the rank before it by the client\'s rank number (the client\'s SupercedesSpell is 0 on them), so they wait for the talent. rankChains lists every other trained rank above 1 the client gives no earlier rank, each given the rank of the same class, skill line and name one lower (a row, or with starting the rank 1 every character of the class starts with). heldPrev lists the ranks kept at 0 by ID, with why. Prices are non-seasonal Classic base-price references, not verified Forever quotes.'},null,2)+'\n');
+ note:'Levels require an explicit Forever BaseLevel, a non-seasonal Classic reference corroborating a non-default level or priced starter ability, class-specific SkillRaceClassInfo, or a by-ID level (source forever-level-by-id, with its evidence). Uncorroborated seasonal/default level-one records are not assumed trainable. A row with no ClassMask takes its class skill line\'s class. Tiger\'s Fury 5217 is trained by ID though its only row is AcquireMethod 3 (levelAudit trainedById). Talents (spells defined in the class trait trees; Forever trains many Classic talents, so the Classic Talent table is not used), Revoke 1325499, taught with Salvation, and a few non-trainer spells by ID (talent effects, a form\'s passive, seasonal rune spells) are excluded. trainerChanges lists the spells trainers stopped or started teaching by server hotfix, which client data cannot show. talentChains lists the trained ranks of a spell whose rank 1 is a tree talent, each given the rank before it by the client\'s rank number (the client\'s SupercedesSpell is 0 on them), so they wait for the talent. rankChains lists every other trained rank above 1 the client gives no earlier rank, each given the rank of the same class, skill line and name one lower (a row, or with starting the rank 1 every character of the class starts with). heldPrev lists the ranks kept at 0 by ID, with why. Prices are Forever trainer prices (Tools/ForeverTrainerPrices.json, before reputation discounts) where known; classicPrice lists the rows still on a non-seasonal Classic base-price reference.'},null,2)+'\n');
 console.log(JSON.stringify(summary,null,2));

@@ -100,8 +100,8 @@ or off in the settings.
 - Class tools: hunter feeding, mage supplies, rogue poisons
 - Optional Training Guide tab inside the Classic spellbook: bundled Forever
   spell levels, unlearned ranks, availability groups and search work immediately.
-  Reference cost totals use Classic base prices, marking unverified prices with
-  ?. Spells taught by class quests name the quest and where it starts, for
+  Cost totals use Forever's trainer prices (before reputation discounts),
+  marking unknown prices with ?. Spells taught by class quests name the quest and where it starts, for
   your race and faction. Enabled by default for fresh settings and resets, as
   is tooltip styling.
   Existing saved choices are respected; change either option in `/era` and reload.
@@ -155,3 +155,5 @@ client's AddOns menu.
 
 All rights reserved. See [LICENSE.txt](LICENSE.txt). The bundled damage-text
 fonts keep their own licences; see [Media/Fonts/README.txt](Media/Fonts/README.txt).
+The Training Guide's trainer prices are used under the MIT licence in
+[LICENSE-TrainerPrices.txt](LICENSE-TrainerPrices.txt).

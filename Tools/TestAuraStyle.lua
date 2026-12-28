@@ -30,6 +30,8 @@ local function Frame(parent)
  function f:SetTexture(file)self.texture=file;self.atlas=nil end
  function f:SetAtlas(atlas)self.atlas=atlas;self.texture=nil end
  function f:SetTexCoord(...)self.coords={...}end
+ function f:CreateTexture(_,layer,_,sub)local t=Frame(self);t.layer,t.sublevel=layer,sub;return t end
+ function f:SetColorTexture(...)self.solid={...}end
  function f:SetVertexColor(...)self.colour={...}end
  function f:SetTextColor(...)self.colour={...}end
  function f:GetTextColor()return table.unpack(self.colour)end
@@ -152,6 +154,27 @@ DebuffTypeColor=nil
 Border("Magic",.8,0,0,"that, with no old table: plain red")
 AuraUtil=nil
 Border("Poison",.8,0,0,"neither: plain red")
+AuraUtil=GAME_AURAUTIL
+-- Classic Debuff Borders (off by default): the 1.x overlay art and crop,
+-- the game's colour for a type, red for none (not the game's brown), 2 units past the icon.
+AuraUtil={GetAuraBorderColor=function()return{r=.3,g=.2,b=.1}end}
+E.settings.oldDebuffBorders=true
+for _,case in ipairs({{"Magic",.3,.2,.1},{"Curse",.3,.2,.1},{"Disease",.3,.2,.1},{"Poison",.3,.2,.1},{nil,.8,0,0},{"",.8,0,0},{"none",.8,0,0}})do
+ debuff.buttonInfo={debuffType=case[1]}
+ E.modules.AuraStyle:RefreshDebuffArt()
+ local label="1.x borders, "..tostring(case[1])
+ equal(debuff.DebuffBorder.texture,"Interface\\Buttons\\UI-Debuff-Overlays",label..": the 1.x overlay art")
+ equal(table.concat(debuff.DebuffBorder.coords,","),"0.296875,0.5703125,0,0.515625",label..": cut as in 1.x")
+ local c=debuff.DebuffBorder.colour
+ equal(c[1]..","..c[2]..","..c[3],case[2]..","..case[3]..","..case[4],label..": a type keeps the game's colour, no type is red")
+ equal(debuff.DebuffBorder.anchors.TOPLEFT[4]..","..debuff.DebuffBorder.anchors.BOTTOMRIGHT[5],"-2,-2",label..": 2 units past the icon")
+end
+debuff.buttonInfo={debuffType=secret};DebuffFrame:UpdateAuraButtons()
+equal(debuff.DebuffBorder.atlas,"NativeTypeBorder","1.x borders: a restricted type keeps the game's border")
+E.settings.oldDebuffBorders=false
+debuff.buttonInfo={debuffType="Magic"}
+E.modules.AuraStyle:RefreshDebuffArt()
+equal(debuff.DebuffBorder.texture,"Interface\\Buttons\\UI-Debuff-Border","1.x borders off, live: the usual border again")
 AuraUtil=GAME_AURAUTIL
 local function Backdrop(tip)
  for _,f in ipairs(all)do if f.parent==tip and f.backdrop then return f end end

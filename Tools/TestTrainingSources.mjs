@@ -101,8 +101,16 @@ equal(manifest.trainerChanges.notTaught,[19977,19978,19979,25890,1038,25895,1325
 equal(manifest.trainerChanges.nowTaught,[{id:1310897,className:'PALADIN'}],'now taught, by ID');
 // The spellbook can still list them as coming, so the data hands the guide
 // the same list to leave out (Modules/TrainingGuide.lua).
-const shipped=(lua.match(/^E\.TrainingData=\{build="[^"]+",notTaught=\{([\d,]*)\},classes=\{$/m)||[])[1];
+const shipped=(lua.match(/^E\.TrainingData=\{build="[^"]+",notTaught=\{([\d,]*)\},classicPrice=\{[\d,]*\},classes=\{$/m)||[])[1];
 equal(shipped?.split(',').map(Number),[...manifest.trainerChanges.notTaught].sort((a,b)=>a-b),'TrainingData.lua carries the no-longer-taught list');
+// Forever's trainer prices: in for every class, one price per level apart from the
+// exceptions Blizzard names (priest race spells; mage teleports and portals), never on a quest-taught rank 1.
+const prices=JSON.parse(await readFile(new URL('./ForeverTrainerPrices.json',import.meta.url),'utf8')).classes;
+const classicPrice=new Set((lua.match(/classicPrice=\{([\d,]*)\}/)||[])[1].split(',').filter(Boolean).map(Number));
+const costs=new Map();{let c;for(const line of lua.split('\n')){const h=line.match(/^ ([A-Z]+)=\{/);if(h)c=h[1];const m=line.match(/^  \{(\d+),(\d+),[^,]*,(-?\d+),(nil|\d+),("(?:[^"\\]|\\.)*")/);if(m)costs.set(c+':'+m[1],{level:+m[2],race:+m[3],cost:m[4]==='nil'?null:+m[4],name:JSON.parse(m[5]),c});}}
+for(const [key,row]of costs){const p=prices[row.c]?.[key.split(':')[1]];if(p!==undefined&&key!=='PRIEST:2944')equal(row.cost,p,`${key} ${row.name}: Forever's trainer price`);if(row.cost!==null&&p===undefined)equal(classicPrice.has(+key.split(':')[1]),true,`${key} ${row.name}: a Classic price is listed as one`);}
+equal(costs.get('PRIEST:2944').cost,null,'Devouring Plague rank 1 is quest-taught, so no price');
+equal(costs.get('ROGUE:703').cost,1100,'Garrote rank 1: Forever charges 11s, not Classic\'s 12s');
 // The blessings and Salvation lost their level and name rows in 70753, yet stay
 // on the list for a client still on 70707, whose book can still list them.
 for(const [id,name]of [[19977,'Blessing of Light'],[19978,'Blessing of Light'],[19979,'Blessing of Light'],

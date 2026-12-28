@@ -516,6 +516,14 @@ do
         and EraUIMacroList.credit.text:find("CC BY 4.0", 1, true) ~= nil, true, "with the credit its licence asks for")
     EraUIMacroList.page.make:Click()
     equal(got .. tostring(made1[4]) .. made1[2], "7false134400", "Make Macro: shared when yours are full, on your cursor, with the spell's own icon")
+    equal(made1[1], List.ShortName(List.Macros("ROGUE")[1].name), "the name box starts with the macro's short name")
+    EraUIMacroList.page.title:SetText("  My Opener  ")
+    EraUIMacroList.page.make:Click()
+    equal(made1[1], "My Opener", "a typed name is used, trimmed")
+    EraUIMacroList.page.title:SetText("")
+    EraUIMacroList.page.make:Click()
+    equal(made1[1], List.ShortName(List.Macros("ROGUE")[1].name), "an empty name falls back to the short one")
+    equal(List.NameFor({name = "x"}, "abcdefghijklmnopqrstu"), "abcdefghijklmnop", "never over 16 letters")
     combat = true
     equal((List.Make(List.Macros("ROGUE")[1])), nil, "never in a fight")
     combat = false

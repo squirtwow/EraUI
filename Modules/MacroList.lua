@@ -51,8 +51,15 @@ function Module.ShortName(name)
     return short:sub(1, 16)
 end
 
+-- The name typed in the box, else the macro's own cut to fit.
+function Module.NameFor(macro, typed)
+    typed = (typed or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    if typed ~= "" then return typed:sub(1, 16) end
+    return Module.ShortName(macro.name)
+end
+
 -- Adds it to this character's macros, else the shared ones; its number, or why not.
-function Module.Make(macro)
+function Module.Make(macro, typed)
     if InCombatLockdown() then return nil, "Macros can't be made in a fight." end
     local shared, own = GetNumMacros()
     local most = Constants and Constants.MacroConsts or {}
@@ -61,7 +68,7 @@ function Module.Make(macro)
     if not mine and (Number(shared) or 0) >= maxShared then return nil, "Your macros are full. Delete one in the Macros window first." end
     local icon = QUESTION
     if not macro.code:find("^#show") and GetFileIDFromPath then icon = Number(GetFileIDFromPath(macro.icon)) or QUESTION end
-    local fine, index = pcall(CreateMacro, Module.ShortName(macro.name), icon, macro.code, mine)
+    local fine, index = pcall(CreateMacro, Module.NameFor(macro, typed), icon, macro.code, mine)
     if not fine or not Number(index) then return nil, "The game didn't take that macro." end
     return index, mine and "Made for this character." or "Made in your shared macros: this character's are full."
 end
@@ -89,6 +96,8 @@ local function Show(macro)
     page.needs:SetText(macro.needs ~= "" and "Needs " .. macro.needs or "")
     page.code:SetText(macro.code)
     page.code:ClearFocus()
+    page.title:SetText(Module.ShortName(macro.name))
+    page.title:ClearFocus()
     page.said:SetText("")
 end
 
@@ -149,7 +158,7 @@ local function BuildPage()
     local box = CreateFrame("Frame", nil, page, "BackdropTemplate")
     Kit.Skin(box, .8, false)
     box:SetPoint("TOPLEFT", page.needs, "BOTTOMLEFT", 0, -10)
-    box:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 52)
+    box:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 82)
     page.code = CreateFrame("EditBox", nil, box)
     page.code:SetMultiLine(true)
     page.code:SetAutoFocus(false)
@@ -161,8 +170,21 @@ local function BuildPage()
     page.code:SetScript("OnTextChanged", function(self, typed)
         if typed and chosen and self:GetText() ~= chosen.code then self:SetText(chosen.code) end
     end)
+    -- What the macro is called in your Macros window: 16 letters, like the game's own.
+    page.titleLabel = Kit.Text(page, nil, Kit.GOLD)
+    page.titleLabel:SetPoint("BOTTOMLEFT", 2, 59)
+    page.titleLabel:SetText("Name")
+    page.title = Kit.Field(page, 16)
+    page.title:SetSize(170, 24)
+    page.title:SetPoint("LEFT", page.titleLabel, "RIGHT", 8, 0)
+    page.title:SetScript("OnEscapePressed", page.title.ClearFocus)
+    page.title:SetScript("OnEnterPressed", function(self)
+        self:ClearFocus()
+        page.make:Click()
+    end)
     page.make = Kit.Button(page, "Make Macro", 110, function()
-        local index, said = Module.Make(chosen)
+        if not chosen then return end
+        local index, said = Module.Make(chosen, page.title:GetText())
         if index then
             PickupMacro(index)
             said = said .. " Drop it on a bar."

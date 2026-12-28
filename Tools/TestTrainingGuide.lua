@@ -446,7 +446,7 @@ do
  As(undead,all)
  equal(s.nowCount,2,"Now: the two rank 1s only");equal(s.now,0,"no gold for the ranks above them");equal(s.nowUnknown,1,"only Devouring Plague 1's price is unknown: Touch of Weakness is a quest's, free (24 Dec 2026)")
  all[2652]=true;As(undead,all)
- equal(s.nowCount,3,"Touch of Weakness 1 known: ranks 2 and 3 with Devouring Plague 1");equal(s.now,650,"their prices");equal(s.nowUnknown,1,"Devouring Plague 1's is unknown")
+ equal(s.nowCount,3,"Touch of Weakness 1 known: ranks 2 and 3 with Devouring Plague 1");equal(s.now,8000,"their Forever prices (20s and 60s)");equal(s.nowUnknown,1,"Devouring Plague 1's is unknown")
  -- Dark Sacrifice (Squirt, 24 Dec 2026: it showed a trainer price): an Undead
  -- priest's comes from its quest, from Aelthalyste in Undercity.
  As({class="PRIEST",race="Scourge",id=5,level=20})
