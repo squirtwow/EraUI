@@ -496,6 +496,14 @@ GameMovesNumber()
 Fire("PLAYER_TARGET_CHANGED")
 equal(Number(), NUMBER_HOME, "in a fight too")
 combat = false
+-- A pass that can't read the number's spot (seen in play, Status Text on
+-- Both): the keeper still puts it back at EraUI's spot.
+S[number].secretPoints = true
+modules.unitFrames.apply()
+S[number].secretPoints = nil
+GameMovesNumber()
+Tick()
+equal(Number(), NUMBER_HOME, "a pass that couldn't read the number's spot: still put back (was: stuck past the portrait until a reload)")
 local row = TargetFrame:GetAuraContainer()
 local function Row() return Rel(row, TargetFrame) end
 local ROW_HOME = Row()

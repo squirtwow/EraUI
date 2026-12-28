@@ -117,10 +117,19 @@ local function NoteNumber(main, record)
     record.number = { point, relative, relativePoint, Look.Number(x) or 0, Look.Number(y) or 0 }
 end
 
-local function KeepNumber(main, record)
+-- Without Thick Frames the number always goes back to EraUI's own spot on the
+-- health bar: a spot noted at a pass could already be the game's (seen in
+-- play with Status Text on Both), and keeping it left the number stuck past
+-- the portrait until a reload.
+local function KeepNumber(frame, main, record)
+    local text = Look.Path(main, "HealthBarsContainer", "RightText")
+    if not text then return end
+    if not UF.ThickWorn(frame) then
+        if record.health then UF.KeepAt(text, "RIGHT", record.health, "RIGHT", -7, 0) end
+        return
+    end
     local spot = record.number
-    local text = spot and Look.Path(main, "HealthBarsContainer", "RightText")
-    if text then UF.KeepAt(text, spot[1], spot[2], spot[3], spot[4], spot[5]) end
+    if spot then UF.KeepAt(text, spot[1], spot[2], spot[3], spot[4], spot[5]) end
 end
 
 -- kind: "target" or "focus" (the frame's own unit field wins when set).
@@ -255,6 +264,8 @@ function UF.KeepTarget(frame)
     local record = UF.Peek(frame)
     if not container or not record then return end
     local unit = UF.UnitOf(frame, kind)
+    -- The health number first, so no later step can keep it from coming back.
+    KeepNumber(frame, main, record)
     -- PvP: the banner, the modern pieces faded again.
     Look.Fade(contextual.PrestigePortrait)
     Look.Fade(contextual.PrestigeBadge)
@@ -266,7 +277,6 @@ function UF.KeepTarget(frame)
     local classification = Classification(unit, record)
     KindArt(frame, container, main, contextual, record, classification)
     UF.KeepPin(Look.Path(main, "HealthBarsContainer", "HealthBar"), record.health)
-    KeepNumber(main, record)
     RepairName(main.Name, unit)
     local thick = UF.ThickWorn(frame)
     if thick then UF.ThickCall("KeepTarget", frame, unit, classification) end
