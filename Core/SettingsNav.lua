@@ -62,6 +62,14 @@ local TABS = {
             {id = "classcol", name = "Class Colours", sections = {
                 S("Class colours", {"classColors", "tooltipClassColours", "classColourFriends", "classColourFriendsLevel", "classColourBorders",
                     "castBarClassBorder", "plainNameStrip"})}},
+            {id = "rouge", name = "RougeUI Inspired", sections = {S("Unit frames", {"rougeFrames", "rougeFramesBars", "rougeFramesDarkness", "rougeFramesName",
+                "rougeFramesHealth", "rougeFramesNumbers", "rougeFramesText", "rougeFramesRing", "rougeFramesShield", "rougeFramesElite",
+                "rougeExtras", "rougeFramesClassNames", "rougeFramesOutline", "rougeFramesPlate", "rougeFramesYou", "rougeFramesHealthSize", "rougeFramesPowerSize", "rougeFramesFont", "rougeFramesShieldFade", "rougeFramesPowerCustom", "rougeFramesPowerColour", "rougeFramesCombat", "rougeFramesTicker", "rougeFramesPartyText"}),
+                -- RougeUI's other options, one tick a group that folds its options out (Squirt, 29 Dec 2026).
+                S("Tweaks", {"rougeHide", "rougeHideHitText", "rougeHideGroupText", "rougeHidePetText", "rougeHideStance", "rougeHideToTDebuffs", "rougeHideRoleIcons",
+                    "rougeButtons", "rougeBar", "rougeMenuDarkness", "rougeMenuGrey", "rougeButtonTheme", "rougeButtonBrightness", "rougeRangeColour", "rougeKeyPress", "rougeKeyDown",
+                    "rougeAuras", "rougeAuraTimeGap", "rougeAuraNoFade", "rougeAuraHideTimers", "rougeTargetAuraSize", "rougeDispellable",
+                    "rougeMisc", "rougeScoreboard", "rougeAutoReady", "rougeSpellQueue", "rougeArenaNumbers"})}},
         }},
     -- Action Rings on a sub-tab of its own (a new tab would renumber the
     -- saved new-player hints): its switch and options, then Your Rings with
@@ -248,6 +256,19 @@ Nav.WIDE = {appearanceChoice = true, presets = true, darkModeDarkness = true, cl
     castBarColour = true, statTrackerShow = true, statTrackerScale = true, statTrackerPerLine = true, statTrackerNameColour = true,
     miniGameFlight = true, abilityTrail = true, abilityTrailParty = true, thankBuffsMessage = true, abilityTrailBorder = true,
     actionRingEditor = true, nameInChatName = true}
+-- RougeUI Inspired: one column, each block the whole width with its
+-- indents, so each group's options open straight under its arrow (Squirt,
+-- 29 Dec 2026).
+Nav.ONE_COLUMN = {}
+for _, tab in pairs(TABS) do
+    for _, sub in ipairs(tab.subs or {}) do
+        if sub.id == "rouge" then
+            for _, section in ipairs(sub.sections) do
+                for _, key in ipairs(section.rows) do Nav.ONE_COLUMN[key] = true end
+            end
+        end
+    end
+end
 -- The release each option came in (only options added since the grouped
 -- layout, 1.6.0). It drives the quiet "just added" after a name
 -- (Nav.JustAdded) and What's New's Show me walkthrough, one step per new
@@ -670,7 +691,7 @@ local function Blocks(frame, keys, skip, extra, out)
             current.has[key] = depth
             if current.pending then current.pending = nil; out[#out + 1] = current end
         else
-            current = {rows = {row}, depth = {[row] = 0}, has = {[key] = 0}}
+            current = {rows = {row}, depth = {[row] = 0}, has = {[key] = 0}, full = Nav.ONE_COLUMN[key] or nil}
             out[#out + 1] = current
         end
     end

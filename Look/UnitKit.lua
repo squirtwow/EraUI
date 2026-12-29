@@ -62,13 +62,30 @@ function UF.FrameOn(key)
     return not (type(saved) == "table" and saved[key] == false)
 end
 
+-- RougeUI Inspired Frames (Look/UnitRing.lua, loaded after this file) takes
+-- Thick Frames' place while it's on: the Classic files ask UF.Thick() and
+-- get whichever of the two dresses is in use.
+function UF.RingOn()
+    return type(UF.Ring) == "table" and UF.Setting("rougeFrames") == true
+end
+
 -- Thick Frames (a file of its own, loaded before this one; absent in some tests).
 function UF.Thick()
+    if UF.RingOn() then return UF.Ring end
     local thick = ns.Thick
     return type(thick) == "table" and thick or nil
 end
 
+-- Only one dress is on a frame: as one dresses it (or takes itself off), the
+-- other takes its pieces off first.
+local DRESSING = { Player = true, Target = true, Pet = true, Party = true, Tot = true, Off = true }
 function UF.ThickCall(name, ...)
+    local frame = ...
+    if DRESSING[name] and frame then
+        local other = UF.RingOn() and ns.Thick or UF.Ring
+        local off = type(other) == "table" and other.Off
+        if type(off) == "function" then off(frame) end
+    end
     local thick = UF.Thick()
     local fn = thick and thick[name]
     if type(fn) == "function" then return fn(...) end

@@ -27,7 +27,16 @@ local EXPECTED = {
     {"BORDERS", {"darkAuraBorders", "darkAuraShadows", "darkDebuffLines"}},
     {"BARS AND WINDOWS", {"darkMenuBar", "darkBagButtons", "darkBagAddonSlots", "darkWindows", "blackPages"}}}},
    {"classcol", "Class Colours", {{"CLASS COLOURS", {"classColors", "tooltipClassColours", "classColourFriends", "classColourFriendsLevel",
-    "classColourBorders", "castBarClassBorder", "plainNameStrip"}}}}}},
+    "classColourBorders", "castBarClassBorder", "plainNameStrip"}}}},
+   {"rouge", "RougeUI Inspired", {{"UNIT FRAMES", {"rougeFrames", "rougeFramesBars", "rougeFramesDarkness", "rougeFramesName", "rougeFramesHealth",
+    "rougeFramesNumbers", "rougeFramesText", "rougeFramesRing", "rougeFramesShield", "rougeFramesElite",
+    "rougeExtras", "rougeFramesClassNames", "rougeFramesOutline", "rougeFramesPlate", "rougeFramesYou",
+    "rougeFramesHealthSize", "rougeFramesPowerSize", "rougeFramesFont", "rougeFramesShieldFade", "rougeFramesPowerCustom", "rougeFramesPowerColour",
+    "rougeFramesCombat", "rougeFramesTicker", "rougeFramesPartyText"}},
+    {"TWEAKS", {"rougeHide", "rougeHideHitText", "rougeHideGroupText", "rougeHidePetText", "rougeHideStance", "rougeHideToTDebuffs", "rougeHideRoleIcons",
+    "rougeButtons", "rougeBar", "rougeMenuDarkness", "rougeMenuGrey", "rougeButtonTheme", "rougeButtonBrightness", "rougeRangeColour", "rougeKeyPress", "rougeKeyDown",
+    "rougeAuras", "rougeAuraTimeGap", "rougeAuraNoFade", "rougeAuraHideTimers", "rougeTargetAuraSize", "rougeDispellable",
+    "rougeMisc", "rougeScoreboard", "rougeAutoReady", "rougeSpellQueue", "rougeArenaNumbers"}}}}}},
   -- Action Rings on a sub-tab of its own (2026-11-07): its switch and
   -- options, then Your Rings (the editor's box opens under it: Tools/TestRings.lua).
   {"actionBars", "Action Bars", "The stone dock, the Classic action buttons, action rings and your trinkets.", {
@@ -2382,6 +2391,9 @@ do
  E.settings.actionFlyouts = true
  -- Debuff Sizes on Nameplates on: its tick, sizes, preview and lists show.
  E.settings.plateDebuffGroups = true
+ -- RougeUI Inspired: every group's tick on, so all its folded options show.
+ E.settings.rougeFrames, E.settings.rougeExtras, E.settings.rougeFramesPowerCustom = true, true, true
+ E.settings.rougeHide, E.settings.rougeButtons, E.settings.rougeAuras, E.settings.rougeMisc = true, true, true, true
  -- Also Ammo Restock's two folded rows: on its page's list, hidden while it's off.
 local ONE_OF = {abilityTrailSeconds = true, abilityTrailBorderColour = true, ammoRestockTarget = true, ammoRestockAuto = true}
  equal(#f.groupHeadings, 4, "four groups")
@@ -2445,7 +2457,8 @@ local ONE_OF = {abilityTrailSeconds = true, abilityTrailBorderColour = true, amm
      -- in the left column beside its sizes and preview (Squirt, 7 Dec 2026).
      -- Group & Invites too, with Healer Mana's and Dispel Squares' rows both
      -- open (22 Dec 2026).
-     local long = id == "character" or (id == "casting" and sub[1] == "trail") or id == "chat" or id == "group"
+     -- RougeUI Inspired too, every group folded open (closed it fits: one tick a group).
+     local long = id == "character" or (id == "casting" and sub[1] == "trail") or id == "chat" or id == "group" or (id == "appearance" and sub[1] == "rouge")
      equal(f.settingsContent:GetHeight() <= f.settingsScroll:GetHeight() + .01 and not f.settingsScrollHint:IsShown(), not long,
       id .. " > " .. sub[1] .. (long and " scrolls, its long options open" or " fits without scrolling"))
     end
@@ -2589,8 +2602,8 @@ local ONE_OF = {abilityTrailSeconds = true, abilityTrailBorderColour = true, amm
  -- Chat & Names too: Thank for Buffs is still on from its own block, and
  -- since Arrow Keys in Chat its open rows go one row past the window.
  -- Group & Invites too, with Healer Mana and Dispel Squares both open (22 Dec 2026).
- equal(table.concat(scrolls, ","), "casting>trail,character>main,chat>main,group>main",
-  "only Casting's Ability Trail page, Character & Spells, Chat & Names (Thank for Buffs open) and Group & Invites scroll at the default size, every fold open: the Stat Tracker's rows (the class tab's boxes are checked per class)")
+ equal(table.concat(scrolls, ","), "appearance>rouge,casting>trail,character>main,chat>main,group>main",
+  "only RougeUI Inspired (every group open), Casting's Ability Trail page, Character & Spells, Chat & Names (Thank for Buffs open) and Group & Invites scroll at the default size, every fold open: the Stat Tracker's rows (the class tab's boxes are checked per class)")
  E.settings.cursorRing, E.settings.cursorCastRing, E.settings.cursorTrail, E.settings.afkScreen = nil, nil, nil, nil
  E.settings.cleanMinimap, E.settings.cleanMinimapStyle, E.settings.castBarColour = nil, nil, nil
  E.settings.statTracker, E.settings.statTrackerNameColour = nil, nil
@@ -2767,18 +2780,18 @@ end
 do
  local E, f = Session("DRUID")
  local function Results(q) local keys, crumbs = M.Results(f, q); return table.concat(keys, ","), crumbs end
- local colours = "thickFrameEdge,darkenClassColours,classColors,tooltipClassColours,classColourFriends,classColourFriendsLevel,classColourBorders,castBarClassBorder,plainNameStrip,"
+ local colours = "thickFrameEdge,darkenClassColours,classColors,tooltipClassColours,classColourFriends,classColourFriendsLevel,classColourBorders,castBarClassBorder,plainNameStrip,rougeFramesHealth,rougeFramesClassNames,rougeFramesOutline,rougeFramesPlate,rougeScoreboard,"
   .. "advancedCastClassFill,castBarColour,abilityTrailBorder,statTrackerNameColour,cursorRingClassColour,cursorCastClassColour,cursorTrailClassColour"
  Open(f, "map")
  equal(Results("class colour"), colours, "class colour finds every class-colour option, in tab then page order (Stat Name Colour folded)")
  equal(Results("class color"), colours, "and so does class color")
  equal(Results("Class Colored"), colours, "and class colored")
- equal(f.sectionTitle:GetText() .. " / " .. f.sectionAbout:GetText(), "Search / 16 options found. Click one to go to it.", "search says how many and what a click does")
+ equal(f.sectionTitle:GetText() .. " / " .. f.sectionAbout:GetText(), "Search / 21 options found. Click one to go to it.", "search says how many and what a click does")
  equal(f.subTabStrip:IsShown(), false, "no sub-tabs in search")
  for _, tab in ipairs(f.tabs) do equal(tab.underline:IsShown(), false, tab.id .. " not highlighted in search") end
  local _, crumbs = Results("class colour")
- equal(crumbs[1] .. "|" .. crumbs[2] .. "|" .. crumbs[3] .. "|" .. crumbs[10] .. "|" .. crumbs[12] .. "|" .. crumbs[14],
-  "Appearance > Style|Appearance > Dark Mode|Appearance > Class Colours|Casting > Cast Bars|Casting > Ability Trail|Screen & Cursor > Cursor",
+ equal(crumbs[1] .. "|" .. crumbs[2] .. "|" .. crumbs[3] .. "|" .. crumbs[10] .. "|" .. crumbs[15] .. "|" .. crumbs[17] .. "|" .. crumbs[19],
+  "Appearance > Style|Appearance > Dark Mode|Appearance > Class Colours|Appearance > RougeUI Inspired|Casting > Cast Bars|Casting > Ability Trail|Screen & Cursor > Cursor",
   "each result says where it lives")
  for i, result in ipairs(f.visibleRows) do
   equal(result.isResult and result:GetHeight() == 40 and result.text:GetText() == result.target.labelText, true, "result " .. i .. " a row with the option's name")
@@ -3648,6 +3661,7 @@ do
  E.settings.actionFlyouts = true
  E.settings.ammoRestock = true
  E.settings.plateDebuffGroups = true
+ E.settings.rougeFrames, E.settings.rougeExtras, E.settings.rougeButtons, E.settings.rougeAuras = true, true, true, true
  local sliders = 0
  for key, row in pairs(f.checks) do
   if row.rowKind == "slider" then
@@ -3666,7 +3680,7 @@ do
    sliders = sliders + 1
   end
  end
- equal(sliders, 28, "every slider row measured (Darkness, damage text size, seven cursor sliders, the drawer's icons per row, the Stat Tracker's Panel Size"
+ equal(sliders, 35, "every slider row measured (RougeUI Inspired's Darkness, Menu Darkness, Health and Power Number Size, Shield Opacity, Border Brightness and Target Aura Size, Darkness, damage text size, seven cursor sliders, the drawer's icons per row, the Stat Tracker's Panel Size"
   .. " and Stats per Line, Square Minimap's Square Size, Ability Trail's Speed, Travel Distance and Show For, Action Rings' Ring Size, Healer Mana's"
   .. " Bar Width, Size and Low Mana Colour, Dispel Squares' Square Size and Squares per Row, the Trinket Bar's Icon Size and Icons per Row, Ammo Restock's Ammo to Carry, Debuff Sizes on Nameplates'"
   .. " Large, Medium and Small Size; its lines' sliders in their own block)")

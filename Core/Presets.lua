@@ -23,7 +23,7 @@ P.LOOK = {
 -- do nothing while it's off. So is Square Minimap's Square Size, and Dark
 -- Bag Buttons' Bag Addon Windows tick.
 P.LOOK_EXTRAS = { "damageMeterSkin", "classColourBorders", "darkMode", "flatBars", "thickAuraBorders", "roundedCastBars", "thickFrames",
-    "partyOutline", "squareMinimap", "darkBagButtons" }
+    "rougeFrames", "partyOutline", "squareMinimap", "darkBagButtons" }
 
 P.NAMES = { classic = "Classic look", qol = "Quality of Life only", custom = "Custom" }
 

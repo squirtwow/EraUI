@@ -10,6 +10,9 @@ local _,E=...
 -- with it. Any page may scroll, with the hint under it while there's more.
 local ROW_GAP,COLUMN,WIDE,WIDTH,INDENT=4,366,718,352,22
 local HEADING,HEADING_GAP=18,8
+-- Room over the first heading: the scroll area clips, and a heading flush
+-- with its top lost the tops of its capitals (Squirt, 29 Dec 2026).
+local TOP_PAD=3
 
 function E:CreateSettingsViewport(frame)
  local scroll=CreateFrame("ScrollFrame",nil,frame)
@@ -69,7 +72,7 @@ function E:CreateSettingsViewport(frame)
  function frame:LayoutSettings(reset)
   if self.layoutBusy then return end
   self.layoutBusy=true
-  local y,column,line,first,used=0,0,0,true,false
+  local y,column,line,first,used=TOP_PAD,0,0,true,false
   local order={}
   local function Finish()
    if column>0 or line>0 then y=y+line+ROW_GAP;used=true end
@@ -81,7 +84,7 @@ function E:CreateSettingsViewport(frame)
     if not first then y=y+HEADING_GAP end
     item.fs:ClearAllPoints();item.fs:SetPoint("TOPLEFT",content,"TOPLEFT",2,-y)
     y=y+HEADING;first=false
-   elseif item.wide then
+   elseif item.wide or item.full then
     Finish()
     line=PlaceBlock(item,0,y,WIDE,order);first=false
     Finish()

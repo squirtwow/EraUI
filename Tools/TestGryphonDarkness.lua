@@ -77,8 +77,8 @@ do
     -- Out of range clamps first, then halves.
     E.settings.darkModeDarkness = 120
     ns.RefreshDarkness()
-    Grey(band.colour, .10, "past 90: the band held at 90")
-    Grey(gryphon.colour, .55, "past 90: the gryphons held at half of 90")
+    Grey(band.colour, 0, "past 100: the band held at 100 (black)")
+    Grey(gryphon.colour, .50, "past 100: the gryphons held at half of 100")
     E.settings.darkModeDarkness = nil
     ns.RefreshDarkness()
     Grey(band.colour, .42, "no saved Darkness: the default 58")

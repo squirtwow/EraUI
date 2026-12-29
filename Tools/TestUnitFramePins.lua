@@ -198,7 +198,7 @@ IsResting = function() return false end
 local settings = { enabled = true }
 local E = { GetSetting = function(_, key) return settings[key] end }
 -- The unit frames' files, in the .toc's order, on the shared base.
-local UNIT_FILES = { "Look/Base.lua", "Look/UnitKit.lua", "Look/UnitPlayer.lua", "Look/UnitTarget.lua", "Look/UnitToT.lua",
+local UNIT_FILES = { "Look/Base.lua", "Look/UnitKit.lua", "Look/UnitRing.lua", "Look/UnitPlayer.lua", "Look/UnitTarget.lua", "Look/UnitToT.lua",
     "Look/UnitSmall.lua", "Look/UnitModule.lua", "Look/UnitExtras.lua" }
 -- An error inside a keeper or a pass goes to the game's error handler (and
 -- never stops the rest): here it is collected and must stay empty.
@@ -229,7 +229,9 @@ local function Session()
     -- Player (Camelot PlayerFrame: 232x100; its health bar 124x20 at 87,-46).
     PlayerFrame = G("Button", "PlayerFrame", UIParent, 232, 100)
     Fixed(PlayerFrame, 100, -100)
-    Put(PlayerFrame, "PlayerFrameContainer", G("Frame", "PlayerFrameContainer", PlayerFrame))
+    local pc = Put(PlayerFrame, "PlayerFrameContainer", G("Frame", "PlayerFrameContainer", PlayerFrame))
+    Put(pc, "PlayerPortrait", G("Texture", "PlayerPortrait", pc, 60, 60))
+    Put(pc, "FrameTexture", G("Texture", "PlayerFrameTexture", pc, 232, 100))
     local content = Put(PlayerFrame, "PlayerFrameContent", G("Frame", "PlayerFrameContent", PlayerFrame))
     local main = Put(content, "PlayerFrameContentMain", G("Frame", "PlayerFrameContentMain", content))
     Put(content, "PlayerFrameContentContextual", G("Frame", "PlayerFrameContentContextual", content))
@@ -246,7 +248,8 @@ local function Session()
         local frame = G("Button", name, UIParent, 232, 100)
         Fixed(frame, l, t)
         Put(frame, "unit", unit)
-        Put(frame, "TargetFrameContainer", G("Frame", name .. "Container", frame))
+        local tc = Put(frame, "TargetFrameContainer", G("Frame", name .. "Container", frame))
+        Put(tc, "Portrait", G("Texture", name .. "Portrait", tc, 60, 60))
         local c = Put(frame, "TargetFrameContent", G("Frame", name .. "Content", frame))
         local m = Put(c, "TargetFrameContentMain", G("Frame", name .. "ContentMain", c))
         Put(c, "TargetFrameContentContextual", G("Frame", name .. "ContentContextual", c))
@@ -527,6 +530,63 @@ equal(table.concat(writes, ","), "", "no key written on the game's frames")
 modules.unitFrames.restore()
 TargetFrame:AnchorAuraContainer()
 equal(Row(), "25,-95,145,-115", "unit frames off: the game's own place")
+equal(table.concat(reported, " | "), "", "no error reported along the way")
+
+-- 4. RougeUI Inspired Frames (Look/UnitRing.lua) in Thick Frames' place ------------------
+Session()
+local pPortrait = PlayerFrame.PlayerFrameContainer.PlayerPortrait
+local tPortrait = TargetFrame.TargetFrameContainer.Portrait
+local tArt = TargetFrame.TargetFrameContainer.FrameTexture
+local pArt = PlayerFrame.PlayerFrameContainer.FrameTexture
+local tNumber = TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.RightText
+local function File(texture) return tostring(S[texture].file) end
+equal(Rel(tPortrait, TargetFrame), "146,-16,210,-80", "off by default: the Classic portrait")
+local CLASSIC_BAR = Rel(BlizzBar(TargetFrame), TargetFrame)
+local CLASSIC_ART = File(tArt)
+settings.rougeFrames = true
+modules.unitFrames.apply()
+equal(Rel(tPortrait, TargetFrame), "146,-16,210,-80", "on: the portrait keeps the Classic spot (the art is the 1.x shape)")
+equal(Rel(BlizzBar(PlayerFrame), PlayerFrame), "87,-27,206,-53", "your health bar in Thick's tall slot, 119 by 26 (the game's bar still under EraUI's)")
+equal(Rel(BlizzBar(TargetFrame), TargetFrame), "27,-27,146,-53", "the target's")
+equal(File(tArt):match("RougeUI\\(.+)$"), "Thick-TargetingFrame", "the target in RougeUI's Thick art")
+equal(File(pArt):match("RougeUI\\(.+)$"), "Thick-TargetingFrame", "and you")
+equal(tNumber:GetAlpha(), 0, "short numbers: the game's own number hidden")
+Fire("PLAYER_TARGET_CHANGED")
+Tick()
+equal(Rel(BlizzBar(TargetFrame), TargetFrame), "27,-27,146,-53", "the keepers keep it there")
+equal(File(tArt):match("RougeUI\\(.+)$"), "Thick-TargetingFrame", "and the art (the Classic keeper puts the 1.x art back first)")
+-- In a fight the game refuses to move EraUI's bars (inside its unit frame): the keepers leave them.
+local ourBar = OurBar(TargetFrame)
+local moved = 0
+local setPoint, setSize = ourBar.SetPoint, ourBar.SetSize
+ourBar.SetPoint = function(self, ...) moved = moved + 1; return setPoint(self, ...) end
+ourBar.SetSize = function(self, ...) moved = moved + 1; return setSize(self, ...) end
+combat = true
+Fire("PLAYER_TARGET_CHANGED")
+Tick()
+equal(moved, 0, "in a fight: EraUI's bars not moved or sized (the game blocks it)")
+combat = false
+ourBar.SetPoint, ourBar.SetSize = nil, nil
+settings.rougeFramesYou = "elite"
+modules.unitFrames.apply()
+equal(File(pArt):match("RougeUI\\(.+)$"), "Thick-Elite", "Your Frame: Elite puts the dragon art on your own frame")
+equal(File(tArt):match("RougeUI\\(.+)$"), "Thick-TargetingFrame", "and only on yours")
+settings.rougeFramesYou, settings.rougeExtras = nil, nil
+settings.rougeFramesRing = false
+modules.unitFrames.apply()
+equal(File(tArt):match("RougeUI\\(.+)$"), "NoLevel-Thick-TargetingFrame", "Level Circle off: the art with no circle")
+settings.rougeFramesRing, settings.rougeFramesBars = nil, "asuri"
+modules.unitFrames.apply()
+equal(Rel(BlizzBar(TargetFrame), TargetFrame), "27,-39,146,-55", "Asuri: a 16-high bar in its slot")
+equal(File(tArt):match("RougeUI\\(.+)$"), "Asuriframe", "in Asuri's art")
+settings.rougeFramesBars, settings.rougeFramesNumbers = nil, "game"
+modules.unitFrames.apply()
+equal(tNumber:GetAlpha(), 1, "the game's own numbers: shown again")
+settings.rougeFrames = false
+modules.unitFrames.apply()
+equal(Rel(BlizzBar(TargetFrame), TargetFrame), CLASSIC_BAR, "off again: the Classic bars")
+equal(File(tArt), CLASSIC_ART, "and the 1.x art")
+equal(table.concat(writes, ","), "", "no key written on the game's frames")
 equal(table.concat(reported, " | "), "", "no error reported along the way")
 
 print("Unit frame pin checks passed: " .. checks .. " assertions.")

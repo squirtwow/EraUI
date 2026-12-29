@@ -48,6 +48,7 @@ Look\EmptySlots.lua
 Look\Popups.lua
 Classic\ThickFrames.lua
 Look\UnitKit.lua
+Look\UnitRing.lua
 Look\UnitPlayer.lua
 Look\UnitTarget.lua
 Look\UnitToT.lua
@@ -175,6 +176,7 @@ Modules\MerchantSearch.lua
 Modules\EasyFishing.lua
 Modules\PlainAddonList.lua
 Modules\RestInCities.lua
+Modules\RougeTweaks.lua
 Modules\ClassFriends.lua
 Modules\ThankBuffs.lua
 Modules\NameInChat.lua
