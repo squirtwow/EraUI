@@ -17,10 +17,14 @@ for _, event in ipairs(Look.Words("UNIT_SPELLCAST_STOP UNIT_SPELLCAST_CHANNEL_ST
     ENDINGS[event] = true
 end
 
+-- The swipe over the whole icon (the game's sits a few units inside it on
+-- the Classic bar's smaller buttons), placed out of fights only; solid black,
+-- or see-through with Lighter Cooldowns.
 local function Calm(actionButton)
     Look.Alpha(actionButton.SpellCastAnimFrame, 0)
-    local swipe = actionButton.cooldown
-    if swipe and swipe.SetSwipeColor then swipe:SetSwipeColor(0, 0, 0, 1) end
+    local swipe, icon = actionButton.cooldown, actionButton.icon or actionButton.Icon
+    if swipe and icon and icon.GetObjectType and not Look.InFight() then Look.Fill(swipe, icon) end
+    if swipe and swipe.SetSwipeColor then swipe:SetSwipeColor(0, 0, 0, (type(EraUIDB) == "table" and EraUIDB.rougeLighterCooldowns == true) and 0.6 or 1) end
 end
 
 local function CalmEvery()
@@ -28,6 +32,7 @@ local function CalmEvery()
     hidSome = true
     ns.ForEachActionButton(Calm)
 end
+ns.CalmCooldowns = CalmEvery -- /era's Lighter Cooldowns, at once
 
 local listener = CreateFrame("Frame")
 for _, event in ipairs(Look.Words([[UNIT_SPELLCAST_START UNIT_SPELLCAST_STOP UNIT_SPELLCAST_CHANNEL_START

@@ -6,6 +6,26 @@ local _, EraUI = ...
 
 local UPDATES = {
     {
+        version = "1.12.0",
+        sections = {
+            { "Added", {
+                "Added RougeUI Inspired: RougeUI's dark Thick, Asuri and Classic frames for you, your target and focus, with lots of extras.",
+                "Added RougeUI Inspired Bar and action button themes.",
+                "Added Class-coloured Health.",
+                "Added NPC Reaction Colours.",
+                "Added Transparent Name Strip.",
+                "Added Lighter Cooldowns.",
+            } },
+            { "Changed", {
+                "Dark Mode now darkens the action bar's page arrows.",
+                "Health Size and Power Size also resize the game's own health and mana text.",
+            } },
+            { "Fixed", {
+                "Fixed the action bar cooldown swipe not covering the whole icon.",
+            } },
+        },
+    },
+    {
         version = "1.11.1",
         sections = {
             { "Added", {

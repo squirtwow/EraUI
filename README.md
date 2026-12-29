@@ -157,3 +157,5 @@ All rights reserved. See [LICENSE.txt](LICENSE.txt). The bundled damage-text
 fonts keep their own licences; see [Media/Fonts/README.txt](Media/Fonts/README.txt).
 The Training Guide's trainer prices are used under the MIT licence in
 [LICENSE-TrainerPrices.txt](LICENSE-TrainerPrices.txt).
+The RougeUI Inspired frames use RougeUI's own frame art (Media/RougeUI), with
+thanks to its author, xyzkang, who kindly gave permission.

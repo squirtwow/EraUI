@@ -266,6 +266,12 @@ local function StyleButton(button)
   -- covered): the time draws over the border, so it always reads in full.
   local duration=button.Duration
   if duration and duration.SetDrawLayer then duration:SetDrawLayer("OVERLAY",7)end
+  -- Its box as tall as its text: the game's was a little short, so the
+  -- letters' feet were clipped (Squirt, 29 Dec 2026).
+  if duration and duration.SetHeight then duration:SetHeight(18)end
+  if duration and duration.SetJustifyV then duration:SetJustifyV("MIDDLE")end
+  -- Just under the icon, the text centred in its taller box.
+  if duration and duration.SetPoint and button.Icon then duration:ClearAllPoints();duration:SetPoint("TOP",button.Icon,"BOTTOM",0,0)end
 end
 -- Dark Aura Borders (on by default): a thin dark ring round each of the
 -- player's own aura icons while Dark Mode is active. EraUI's own textures,

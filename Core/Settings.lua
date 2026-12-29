@@ -19,7 +19,7 @@ local DEPENDS = {
     advancedCastBatch = "advancedCastBar",
     trainingGuide = "spellbook", spellbookCombatDrag = "spellbook",
     portraitDebuffs = "unitFrames", matchFocusSize = "unitFrames", disableAggroHighlight = "unitFrames",
-    classColourBorders = {"darkMode", "unitFrames"}, plainNameStrip = "unitFrames", gryphons = "actionBars",
+    classColourBorders = {"darkMode", "unitFrames"}, classColourHealth = "unitFrames", plainNameStrip = "unitFrames", darkNameStrip = "unitFrames", gryphons = "actionBars",
     afkCameraNormal="afkScreen", afkTurnRight="afkScreen", afkZoom="afkScreen", afk24Hour="afkScreen",
     afkShowGuild="afkScreen", afkShowZone="afkScreen", afkShowDate="afkScreen", afkShowQuote="afkScreen",
     -- Dark Bag Buttons isn't here: it shows with or without Dark Mode. Its
@@ -34,6 +34,8 @@ local DEPENDS = {
     -- Thick Frames the same with Unit Frames (Frames & Nameplates); its two
     -- ticks and its Edge choice sit under it.
     thickFrames="unitFrames", thickFrameRings="thickFrames", thickFrameParty="thickFrames", thickFrameEdge="thickFrames",
+    -- RougeUI Inspired Frames the same (its options fold under it: FOLDS).
+    rougeFrames="unitFrames",
     -- Cast Bar Colour is a whole line of its own on Casting: greyed by Cast
     -- Bars, never indented under it (GroupParent).
     castBarColour="castBars", castBarCustomColour="castBars",
@@ -58,7 +60,7 @@ local DEPEND_NAMES = {
     advancedCastBar = "Advanced Cast Bar", spellbook = "Spellbook",
     unitFrames = "Unit Frames", actionBars = "Action Bars",
     afkScreen = "AFK Screen", darkMode = "Dark Mode", darkAuraBorders = "Dark Aura Borders",
-    darkBagButtons = "Dark Bag Buttons", darkWindows = "Dark Windows", castBars = "Cast Bars", thickFrames = "Thick Frames", minimap = "Minimap",
+    darkBagButtons = "Dark Bag Buttons", darkWindows = "Dark Windows", castBars = "Cast Bars", thickFrames = "Thick Frames", rougeFrames = "RougeUI Inspired Frames", rougeFramesPowerCustom = "Custom Power Colour", minimap = "Minimap",
     squareMinimap = "Square Minimap", hideSecondaryNames = "Hide Surnames", abilityTrailTooltip = "Tooltip",
     enemyNameplates = "Enemy Nameplates", plateDebuffGroups = "Debuff Sizes on Nameplates",
 }
@@ -114,10 +116,17 @@ local FOLDS = {
     castBarCustomColour="castBarColour", statTrackerNameCustomColour="statTrackerNameColour",
     abilityTrailBorderColour="abilityTrailBorder",
     -- Show Their Level, under Class-coloured Friends.
-    classColourFriendsLevel="classColourFriends",
+    classColourFriendsLevel="classColourFriends", classColourHealthReaction="classColourHealth",
     -- Arrow Colour by Armour and Big Bag Numbers, under Bag Item Levels.
     bagArrowArmourColour="bagItemLevels",
     bagBigCounts="bagItemLevels",
+    -- RougeUI Inspired: each group's options under its own tick (Squirt, 29 Dec 2026).
+    rougeFramesBars="rougeFrames", rougeFramesDarkness="rougeFrames", rougeFramesName="rougeFrames", rougeFramesHealth="rougeFrames", rougeFramesNumbers="rougeFrames", rougeFramesText="rougeFrames", rougeFramesRing="rougeFrames", rougeFramesShield="rougeFrames", rougeFramesElite="rougeFrames",
+    rougeFramesClassNames="rougeExtras", rougeFramesOutline="rougeExtras", rougeFramesPlate="rougeExtras", rougeFramesPlateDark="rougeExtras", rougeFramesYou="rougeExtras", rougeFramesHealthSize="rougeExtras", rougeFramesPowerSize="rougeExtras", rougeFramesFont="rougeExtras", rougeFramesShieldFade="rougeExtras", rougeFramesPowerCustom="rougeExtras", rougeFramesCombat="rougeExtras", rougeFramesTicker="rougeExtras", rougeFramesPartyText="rougeExtras", rougeFramesPowerColour="rougeFramesPowerCustom",
+    rougeHideHitText="rougeHide", rougeHideGroupText="rougeHide", rougeHidePetText="rougeHide", rougeHideStance="rougeHide", rougeHideToTDebuffs="rougeHide", rougeHideRoleIcons="rougeHide",
+    rougeBar="rougeButtons", rougeLighterCooldowns="rougeButtons", rougeMenuDarkness="rougeButtons", rougeMenuGrey="rougeButtons", rougeButtonTheme="rougeButtons", rougeButtonBrightness="rougeButtons", rougeRangeColour="rougeButtons", rougeKeyPress="rougeButtons", rougeKeyDown="rougeButtons",
+    rougeAuraTimeGap="rougeAuras", rougeAuraNoFade="rougeAuras", rougeAuraHideTimers="rougeAuras", rougeTargetAuraSize="rougeAuras", rougeDispellable="rougeAuras",
+    rougeScoreboard="rougeMisc", rougeAutoReady="rougeMisc", rougeSpellQueue="rougeMisc", rougeArenaNumbers="rougeMisc",
 }
 local FOLD_PARENTS = {}
 for _, parentKey in pairs(FOLDS) do FOLD_PARENTS[parentKey] = true end
@@ -138,7 +147,9 @@ local FOLD_CHOICES = {minimapDrawerColumns = {"cleanMinimapStyle", "drawer"}, ca
 -- slider.
 local SHOWN_WITH = {statTrackerLayout = "statTracker", statTrackerShow = "statTracker", statTrackerGains = "statTracker",
     statTrackerTitle = "statTracker", statTrackerScale = "statTracker", statTrackerPerLine = "statTracker",
-    statTrackerNameColour = "statTracker", statTrackerNameCustomColour = "statTracker", squareMinimapScale = "squareMinimap"}
+    statTrackerNameColour = "statTracker", statTrackerNameCustomColour = "statTracker", squareMinimapScale = "squareMinimap",
+    -- Power Colour folds under Custom Power Colour, and both go with Frame Extras.
+    rougeFramesPowerColour = "rougeExtras"}
 -- Debuff Sizes on Nameplates' tick and sliders, shown while it's on (its
 -- lists box opens with it too: Core/SettingsPlateDebuffs.lua).
 for _, key in ipairs({"plateDebuffAnyone", "plateDebuffLarge", "plateDebuffMedium", "plateDebuffSmall"}) do
@@ -405,6 +416,8 @@ local settingHelp = {
     cursorCastRing = "A ring round your cursor that fills as you cast and drains as you channel. With Cursor Ring on, it sits just outside it.",
     portraitDebuffs = "Crowd control on player, target, focus and party portraits, with a countdown on all but your own. Covers the level badge.",
     classColourBorders = "Player, target and focus frame borders in each player's class colour. Needs Dark Mode and Unit Frames.",
+    classColourHealthReaction = "Mobs' health on your target and focus frames: red when hostile, yellow when neutral, green when friendly.",
+    classColourHealth = "Players' health bars on your frame, target, focus and party in their class colour. Pets and NPCs stay green. Needs Unit Frames.",
     darkMode = "Dark decorative artwork instead of Classic's stone and gold. Your character, party and raid frames keep their look.",
     trainer = "Classic trainer window and training controls, separate from the profession windows.",
     gameMenu = "Classic game menu borders and red buttons.",
@@ -531,6 +544,59 @@ local settingHelp = {
     blackPages = "Near black spellbook and Professions pages instead of Dark Windows' brown-grey. Names keep their gold and text stays readable.",
     flatBars = "A plain, even fill instead of Classic's shaded one on unit-frame and cast bars. Their colours stay. Works with Classic or Dark Mode.",
     thickAuraBorders = "Thick dark borders round your own buffs and debuffs, debuffs lined in their colour. Works with Classic or Dark Mode. Wins over the other aura borders.",
+    rougeFrames = "RougeUI's dark frames, with xyzkang's blessing, for you, your target and focus. Wins over Thick Frames. Needs Unit Frames.",
+    rougeFramesBars = "Thick edges and a tall health bar, Asuri's metal ring and slim bars, or the classic frame darkened.",
+    rougeFramesName = "The name above the bars, or on a dark plate of its own.",
+    rougeFramesHealth = "Class: players in their class colour, NPCs red, yellow or green. Or reaction or green for everyone.",
+    rougeFramesNumbers = "Short numbers like 19.8K, or the game's own Status Text.",
+    rougeFramesText = "How big the name and level are.",
+    rougeFramesRing = "Your level and your target's: in its circle on Thick, on the ring on Asuri. Off: hidden.",
+    rougeFramesShield = "The Horde or Alliance shield beside the portrait while flagged for PvP.",
+    rougeFramesElite = "Your target's frame gets a dragon (Thick) or a chain (Asuri) when it's elite, rare or a boss. Normal mobs stay plain.",
+    rougeExtras = "Click to show or hide RougeUI's frame extras: names, rings, sizes, colours and more. They need RougeUI Inspired Frames.",
+    rougeHide = "Click to show or hide the options that hide parts of the game's frames and bars.",
+    rougeButtons = "Click to show or hide RougeUI's skins and the action button options.",
+    rougeAuras = "Click to show or hide RougeUI's tweaks for your buffs and your target's.",
+    rougeMisc = "Click to show or hide scoreboard colours, ready checks, the spell queue and arena numbers.",
+    rougeFramesDarkness = "How dark the frame art is. 100% is black. Elite frames keep their gold.",
+    rougeFramesClassNames = "Player names on your frame, your target's and focus's in their class colour.",
+    rougeFramesOutline = "A ring in the class colour round a player target's portrait.",
+    rougeFramesPlate = "The name's plate dark, or in the class colour (NPCs in their reaction colour). Shows with Name: On a plate.",
+    rougeFramesYou = "Your own frame plain, or wearing the elite, rare or rare elite art.",
+    rougeFramesHealthSize = "How big the health numbers are, on RougeUI's frames or the game's own text.",
+    rougeFramesPowerSize = "How big the power numbers are, on RougeUI's frames or the game's own text.",
+    rougeFramesFont = "The numbers in the game's font, or a narrow one.",
+    rougeFramesPlateDark = "How dark the Dark name plate is. Lower is more see-through.",
+    rougeFramesShieldFade = "How solid the faction shield is. 0 hides it.",
+    rougeFramesPowerCustom = "Every power bar on these frames in a colour of your own.",
+    rougeFramesPowerColour = "Click to pick the power bar colour.",
+    rougeFramesCombat = "Crossed swords beside your target and focus while they're in combat.",
+    rougeFramesTicker = "A spark runs along your power bar between energy or mana ticks.",
+    rougeFramesPartyText = "Short health and power numbers on EraUI's Classic party frames.",
+    rougeHideHitText = "Hides the damage and healing numbers on your and your pet's portrait.",
+    rougeHideGroupText = "Hides the group titles over the game's raid frames.",
+    rougeHidePetText = "Hides the numbers on your pet's health and power bars.",
+    rougeHideStance = "Hides the game's stance bar (forms, stealth, auras). A change in combat waits.",
+    rougeHideToTDebuffs = "Hides the small debuff icons beside target of target.",
+    rougeHideRoleIcons = "Hides the role icons on the game's raid frames.",
+    rougeLighterCooldowns = "The Classic bar's cooldowns and global cooldown in a see-through shade instead of solid black, so you can still see the icon.",
+    rougeBar = "EraUI's Classic action bar with no gryphons: one strip of buttons, menu and bags, as dark as Dark Mode's Darkness. A reload applies it.",
+    rougeMenuDarkness = "How dark the menu bar's buttons are. 0 leaves them as the game draws them.",
+    rougeMenuGrey = "The menu bar's buttons in grey instead of their colours, like Dark Bag Buttons.",
+    rougeButtonTheme = "RougeUI's skins on the game's action, pet and stance buttons, bag buttons, cast bar icons and your buffs. Off leaves them as they are.",
+    rougeButtonBrightness = "How light the skin's border is.",
+    rougeRangeColour = "Action button icons turn red out of range and blue out of mana.",
+    rougeKeyPress = "A spinning star flashes on an action button each time you press it.",
+    rougeKeyDown = "Spells cast as the key goes down, not when it comes up. The game's own setting, put back when off.",
+    rougeAuraTimeGap = "Your buff and debuff timers as 5m and 30s, with no space.",
+    rougeAuraNoFade = "Your buffs and debuffs stop blinking as they run out.",
+    rougeAuraHideTimers = "Hides the timers under your buffs and debuffs, for a cooldown count addon.",
+    rougeTargetAuraSize = "Your target's and focus's buffs and debuffs bigger or smaller. A change in combat waits.",
+    rougeDispellable = "Magic buffs you can purge get the bright border on an enemy target. Priests, shamans and warlocks, out of combat.",
+    rougeScoreboard = "Names on the battleground scoreboard in their class colour.",
+    rougeAutoReady = "Accepts ready checks for you. Don't use it while away from the keyboard.",
+    rougeSpellQueue = "Sets the spell queue window from your latency. The game's own setting, put back when off.",
+    rougeArenaNumbers = "In arenas, enemy name plates show arena1 to arena5 instead of their names.",
     oldDebuffBorders = "Your debuffs get the old 1.x border, a little thicker, in each debuff type's old shade. A debuff with no type is red.",
     roundedCastBars = "Thick, soft-cornered cast bars for you, your pet, target and focus: the spell icon in its own tile, its name left, the time right. Needs Cast Bars.",
     thickFrames = "Thick dark frames with round corners and taller bars for you, your pet, target, focus and target of target. Elites get a gold mark. Needs Unit Frames.",
@@ -542,6 +608,7 @@ local settingHelp = {
     advancedCastClassFill = "A muted class colour instead of gold. Priests get dark silver so the text stays readable.",
     advancedCastTicks = "Marks each tick on channelled spells whose description gives the ticks. Not every channel does.",
     castBarClassBorder = "Class-coloured outlines on player, target, focus and your nameplate cast bars. NPCs keep theirs.",
+    darkNameStrip = "The strip behind the target's and focus's names goes transparent for everyone, so only the health bar is coloured.",
     plainNameStrip = "The strip behind the target's and focus's names keeps the game's colour instead of a player's class colour.",
     castBarColour = "Your own and your pet's cast bar fill. Match look: yellow in Classic, light grey in Dark Mode. Interrupted casts stay red, uninterruptible ones grey.",
     castBarCustomColour = "Click to pick the colour of your own and your pet's cast bar.",
@@ -662,7 +729,7 @@ local settingHelp = {
 
 -- Descriptions for rows that never had a card of their own text.
 settingHelp.presets = "A ready-made set of options: Quality of Life only, or the full Classic look. You can change anything afterwards."
-settingHelp.darkModeDarkness = "From light grey (40) to near black (90). Everything Dark Mode touches follows it at once."
+settingHelp.darkModeDarkness = "From light grey (40) to black (100). Everything Dark Mode touches follows it at once."
 settingHelp.darkenClassColours = "Class-coloured unit borders darken with the slider too. Off, they keep their full class colour. Dark Mode only."
 settingHelp.cursorRingSize = "How wide the cursor ring is."
 settingHelp.cursorRingThickness = "How thick the ring's line is."
@@ -739,6 +806,10 @@ local function DefaultText(key)
     if key == "appearanceChoice" then return "Default: Classic." end
     if key == "cleanMinimapStyle" then return "Default: Hover." end
     if key == "thickFrameEdge" then return "Default: Dark." end
+    local rougeDefaults = {rougeFramesBars = "Thick", rougeFramesName = "Above the bars", rougeFramesHealth = "Class",
+        rougeFramesNumbers = "Short", rougeFramesText = "Medium", rougeFramesPlate = "Dark", rougeFramesYou = "Normal",
+        rougeFramesFont = "Game's", rougeButtonTheme = "Off", rougeFramesPowerColour = "blue"}
+    if rougeDefaults[key] then return "Default: " .. rougeDefaults[key] .. "." end
     if key == "castBarColour" then return "Default: Match look." end
     if key == "castBarCustomColour" then return "Default: light grey." end
     if key == "statTrackerLayout" then return "Default: List." end
@@ -906,6 +977,47 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
         if key=="thickAuraBorders" then
             if EraUI.modules.AuraStyle then EraUI.modules.AuraStyle:RefreshBorders() end
             EraUI:Status("Thick Aura Borders "..(value and "enabled." or "disabled."))
+            return
+        end
+        -- RougeUI Inspired Frames and its options: a pass dresses the unit
+        -- frames again at once (Look/UnitRing.lua); in a fight it waits.
+        if key:match("^rougeFrames") or key=="rougeExtras" then
+            if FOLD_PARENTS[key] and parent.RefreshFolds then parent:RefreshFolds() end
+            local look=EraUI.Look
+            if look and look.Queue then look.Queue() end
+            if key=="rougeFrames" then
+                EraUI:Status("RougeUI Inspired Frames "..(value and "enabled." or "disabled.")..(InCombatLockdown and InCombatLockdown() and " The frames change when combat ends." or ""))
+            end
+            return
+        end
+        -- RougeUI Inspired's tweaks (Modules/RougeTweaks.lua): at once, or after combat.
+        -- RougeUI Bar: Action Bars on and Gryphons off, your own two kept
+        -- for when it goes off (both apply at a reload).
+        if key=="rougeLighterCooldowns" then
+            if EraUI.Classic and EraUI.Classic.CalmCooldowns then EraUI.Classic.CalmCooldowns() end
+            return
+        end
+        if key=="rougeBar" then
+            EraUIDB=EraUIDB or {}
+            if value then
+                EraUIDB.rougeBarBefore=EraUIDB.rougeBarBefore or {actionBars=Saved("actionBars")==true, gryphons=Saved("gryphons")~=false}
+                EraUI:SetSetting("actionBars", true); EraUI:SetSetting("gryphons", false)
+            elseif EraUIDB.rougeBarBefore then
+                EraUI:SetSetting("actionBars", EraUIDB.rougeBarBefore.actionBars); EraUI:SetSetting("gryphons", EraUIDB.rougeBarBefore.gryphons)
+                EraUIDB.rougeBarBefore=nil
+            end
+            for _, other in ipairs({"actionBars", "gryphons"}) do
+                local row=parent.checks and parent.checks[other]
+                if row then row:SetChecked(Saved(other)) end
+            end
+            UpdateReloadHint(parent)
+            EraUI:Status("RougeUI Bar "..(value and "on" or "off")..". Type /reload to apply it.")
+            return
+        end
+        if key:match("^rouge")then
+            if FOLD_PARENTS[key] and parent.RefreshFolds then parent:RefreshFolds() end
+            local tweaks=EraUI.modules.RougeTweaks
+            if tweaks and tweaks.Refresh then tweaks:Refresh() end
             return
         end
         -- Classic Debuff Borders: the debuff row restyled at once.
@@ -1359,7 +1471,11 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
             if EraUI.modules.ClassAccents then EraUI.modules.ClassAccents:Refresh() end
             return
         end
-        if key=="plainNameStrip" then
+        if key=="classColourHealth" or key=="classColourHealthReaction" then
+            if EraUI.SyncClassicQoL then EraUI:SyncClassicQoL() end
+            return
+        end
+        if key=="plainNameStrip" or key=="darkNameStrip" then
             if EraUI.modules.ClassAccents then EraUI.modules.ClassAccents:RefreshFrames() end
             return
         end
@@ -1535,6 +1651,48 @@ end
 
 -- Appearance: the Classic / Dark Mode choice, Presets, the Darkness slider
 -- and the Dark Mode and class colour options.
+-- A RougeUI Inspired choice, slider or colour saved: the unit frames dressed
+-- again (Look/UnitRing.lua) or the tweaks refreshed (Modules/RougeTweaks.lua).
+-- Ticks go through MakeCheck's own handler instead.
+-- Darkness and Plate Darkness per Frame choice (Squirt, 30 Dec 2026): Thick,
+-- Asuri and Classic each keep their own, and picking one brings its values
+-- back. Kept beside the settings as rougeFramesDarkness_thick and so on; the
+-- sliders show the ones in use (rougeDarkRows).
+local rougeDarkRows = {}
+local PER_FRAME = { "rougeFramesDarkness", "rougeFramesPlateDark" }
+local function RougeStyle(value)
+    return (value == "asuri" or value == "classic") and value or "thick"
+end
+local function SwapDarkness(key, before)
+    if type(EraUIDB) ~= "table" then return end
+    if rougeDarkRows[key] then
+        EraUIDB[key .. "_" .. RougeStyle(EraUI:GetSavedSetting("rougeFramesBars"))] = EraUI:GetSavedSetting(key)
+    elseif key == "rougeFramesBars" then
+        local old, new = RougeStyle(before), RougeStyle(EraUI:GetSavedSetting("rougeFramesBars"))
+        if old == new then return end
+        for _, setting in ipairs(PER_FRAME) do
+            EraUIDB[setting .. "_" .. old] = EraUI:GetSavedSetting(setting)
+            local kept = tonumber(EraUIDB[setting .. "_" .. new])
+            if kept then
+                EraUI:SetSetting(setting, kept)
+                local row = rougeDarkRows[setting]
+                if type(row) == "table" and row.SetChecked then row:SetChecked() end
+            end
+        end
+    end
+end
+
+local function ApplyRouge(key, before)
+    SwapDarkness(key, before)
+    if key:match("^rougeFrames") or key == "rougeExtras" then
+        local look = EraUI.Look
+        if look and look.Queue then look.Queue() end
+    else
+        local tweaks = EraUI.modules.RougeTweaks
+        if tweaks and tweaks.Refresh then tweaks:Refresh() end
+    end
+end
+
 local function BuildLookRows(frame)
     local choice
     choice = Rows.Choice(frame, "appearanceChoice", "Look", {"Classic", "Dark Mode"}, function(index)
@@ -1590,6 +1748,37 @@ local function BuildLookRows(frame)
     thick.searchText = thick.searchText .. " thick border outline edge frame aura buff debuff icon frame style"
     local oldDebuffs = MakeCheck(frame, "Classic Debuff Borders", "oldDebuffBorders", nil, "Your debuffs in the old 1.x border, a little thicker.", false)
     oldDebuffs.searchText = oldDebuffs.searchText .. " old 1.x vanilla debuff border type red aura icon frame style"
+    -- RougeUI Inspired, a sub-tab of its own: the switch, its choices, its ticks.
+    local rouge = MakeCheck(frame, "RougeUI Inspired Frames", "rougeFrames", nil, "RougeUI's dark frames for you, your target and focus.", false)
+    rouge.searchText = rouge.searchText .. " rouge rougeui inspired unit frames portrait round ring badge minimal minimalist player target focus"
+    local function Pick(key, label, names, values, summary)
+        local row
+        row = Rows.Choice(frame, key, label, names, function(index)
+            local before = EraUI:GetSavedSetting(key)
+            EraUI:SetSetting(key, values[index])
+            row:SetChecked()
+            ApplyRouge(key, before)
+        end)
+        row.searchText = "rougeui inspired unit frames " .. string.lower(label) .. " " .. string.lower(table.concat(names, " "))
+        row.summary = summary
+        row.SetChecked = function()
+            local now = EraUI:GetSavedSetting(key)
+            local at = 1
+            for i, value in ipairs(values) do if value == now then at = i end end
+            Rows.SelectChoice(row, at)
+        end
+        row:HookScript("OnShow", function() row:SetChecked() end)
+        return row
+    end
+    Pick("rougeFramesBars", "Frame", {"Thick", "Asuri", "Classic"}, {"thick", "asuri", "classic"}, "Thick edges, Asuri's metal ring, or the classic frame.")
+    Pick("rougeFramesName", "Name", {"Above the bars", "On a plate"}, {"above", "plate"}, "Where the name sits.")
+    local healthColour = Pick("rougeFramesHealth", "Health Colour", {"Class", "Reaction", "Green"}, {"class", "reaction", "green"}, "Class, reaction or green health.")
+    healthColour.searchText = healthColour.searchText .. " class coloured health bar"
+    Pick("rougeFramesNumbers", "Numbers", {"Short", "Game's own"}, {"short", "game"}, "19.8K, or the game's Status Text.")
+    Pick("rougeFramesText", "Text", {"Small", "Medium", "Large"}, {"small", "medium", "large"}, "How big the name and level are.")
+    MakeCheck(frame, "Level", "rougeFramesRing", nil, "Your level and your target's.", false)
+    MakeCheck(frame, "Faction Shield", "rougeFramesShield", nil, "The faction shield beside the portrait while flagged.", false)
+    MakeCheck(frame, "Elite Targets", "rougeFramesElite", nil, "Dragon frames or chains for elite, rare and boss targets.", false)
     local rounded = MakeCheck(frame, "Rounded Cast Bars", "roundedCastBars", nil, "Thick soft-cornered cast bars with the spell icon in its own tile. Needs Cast Bars.", false)
     rounded.searchText = rounded.searchText .. " rounded round soft corners cast bar castbar spell icon tile name time thick frame style"
     local outline = MakeCheck(frame, "Raid-style Party Outline", "partyOutline", nil, "Flat bars and one thick outline round raid-style party frames.", false)
@@ -1627,9 +1816,15 @@ local function BuildLookRows(frame)
     local level = MakeCheck(frame, "Show Their Level", "classColourFriendsLevel", nil, "A Battle.net friend's level after their character's name.", false)
     level.searchText = level.searchText .. " class coloured friends level levels friend list social battle.net battlenet bnet character"
     MakeCheck(frame, "Class-coloured Unit Borders", "classColourBorders", nil, "Class-coloured unit frame borders. Needs Dark Mode and Unit Frames.", false)
+    local health = MakeCheck(frame, "Class-coloured Health", "classColourHealth", nil, "Players' health bars in their class colour. Needs Unit Frames.", false)
+    health.searchText = health.searchText .. " class coloured colored health bar bars hp unit frames"
+    local reaction = MakeCheck(frame, "NPC Reaction Colours", "classColourHealthReaction", nil, "Mobs' health red, yellow or green.", false)
+    reaction.searchText = reaction.searchText .. " npc mob hostile neutral friendly yellow red health bar class coloured colored"
     MakeCheck(frame, "Class-coloured Cast Border", "castBarClassBorder", nil, "Class-coloured outlines on players' cast bars. NPCs keep theirs.", false)
     local strip = MakeCheck(frame, "Plain Target Name Strip", "plainNameStrip", nil, "The target's and focus's name strip keeps the game's colour, not a class colour.", false)
     strip.searchText = strip.searchText .. " class coloured colored name background bar reputation reaction"
+    local dark = MakeCheck(frame, "Transparent Name Strip", "darkNameStrip", nil, "A transparent name strip for everyone.", false)
+    dark.searchText = dark.searchText .. " class coloured colored name background bar reputation reaction transparent black target focus"
 end
 
 -- Clean Minimap's two styles, and the drawer's icons per row: folded under
@@ -2497,6 +2692,129 @@ end
 local CAST_COLOURS = {"auto", "classic", "grey", "class", "custom"}
 local CAST_COLOUR_SAID = {auto = "matches the look", classic = "Classic yellow", grey = "light grey", class = "your class colour",
     custom = "your own colour"}
+-- RougeUI Inspired's extras and tweaks (Look/UnitRing.lua, Modules/RougeTweaks.lua):
+-- ticks, choices, sliders and the power colour's swatch.
+local function BuildRougeRows(frame)
+    local function Check(key, label, summary, words)
+        local row = MakeCheck(frame, label, key, nil, summary, false)
+        row.searchText = row.searchText .. " rougeui rouge inspired " .. (words or "")
+        return row
+    end
+    local function Pick(key, label, names, values, summary, fallback)
+        local row
+        row = Rows.Choice(frame, key, label, names, function(index)
+            local before = EraUI:GetSavedSetting(key)
+            EraUI:SetSetting(key, values[index])
+            row:SetChecked()
+            ApplyRouge(key, before)
+        end)
+        row.searchText = "rougeui rouge inspired " .. string.lower(label) .. " " .. string.lower(table.concat(names, " "))
+        row.summary = summary
+        row.SetChecked = function()
+            local now = EraUI:GetSavedSetting(key)
+            local at = fallback or 1
+            for i, value in ipairs(values) do if value == now then at = i end end
+            Rows.SelectChoice(row, at)
+        end
+        row:HookScript("OnShow", function() row:SetChecked() end)
+        return row
+    end
+    local function Slide(key, label, low, high, step, default, summary, percent)
+        local row = Rows.Slider(frame, key, label, {low = low, high = high, step = step,
+            format = percent and function(value) return value .. "%" end or nil,
+            read = function()
+                local value = tonumber(EraUI:GetSavedSetting(key))
+                if not value or value ~= value then return default end
+                return math.max(low, math.min(high, value))
+            end,
+            save = function(value) EraUI:SetSetting(key, value); ApplyRouge(key) end})
+        row.searchText = "rougeui rouge inspired " .. string.lower(label)
+        row.summary = summary
+        return row
+    end
+    rougeDarkRows.rougeFramesDarkness = Slide("rougeFramesDarkness", "Darkness", 0, 100, 5, 75, "How dark the frame art is. Thick, Asuri and Classic each keep their own.", true)
+    -- Each group's row opens and closes its options under it (FOLDS): an
+    -- arrow, not a tick, and it switches nothing (Squirt, 29 Dec 2026).
+    local function Group(key, label, summary, words)
+        local row = Check(key, label, summary, words)
+        row.tickBox:Hide(); row.tickFill:Hide(); row.tickMark:Hide()
+        local arrow = Rows.Text(row, ">", 15)
+        arrow:SetTextColor(Rows.ClassColour())
+        arrow:SetPoint("CENTER", row.tickBox, "CENTER", 0, 0)
+        local set = row.SetChecked
+        row.SetChecked = function(self, value)
+            set(self, value)
+            self.tickMark:Hide()
+            arrow:SetText(value and "v" or ">")
+        end
+        row:SetChecked(EraUI:GetSavedSetting(key) == true)
+        return row
+    end
+    Group("rougeExtras", "Frame Extras", "Open RougeUI's extras for the frames.", "extras")
+    Group("rougeHide", "Hide Elements", "Open the options that hide parts of the game.", "hide")
+    Group("rougeButtons", "Action Buttons", "Open the skins and action button options.", "action bar buttons skin")
+    Group("rougeAuras", "Aura Tweaks", "Open the tweaks for buffs and debuffs.", "auras buffs")
+    Group("rougeMisc", "Misc", "Open the scoreboard, ready check, spell queue and arena options.", "misc")
+    -- Frame extras (needs RougeUI Inspired Frames).
+    Check("rougeFramesClassNames", "Class-coloured Names", "Player names in their class colour.", "class colour name")
+    Check("rougeFramesOutline", "Class Ring", "A class-coloured ring round a player target's portrait.", "class outline portrait")
+    local plate = Pick("rougeFramesPlate", "Plate Colour", {"Dark", "Class"}, {"dark", "class"}, "The name plate dark or class-coloured.")
+    plate.searchText = plate.searchText .. " class coloured name plate"
+    Pick("rougeFramesYou", "Your Frame", {"Normal", "Elite", "Rare", "Rare Elite"}, {"normal", "elite", "rare", "rareelite"},
+        "Your own frame plain, elite or rare.")
+    Slide("rougeFramesHealthSize", "Health Size", 8, 16, 1, 12, "How big the health numbers are.")
+    Slide("rougeFramesPowerSize", "Power Size", 8, 16, 1, 12, "How big the power numbers are.")
+    Pick("rougeFramesFont", "Number Font", {"Game's", "Narrow"}, {"game", "narrow"}, "The numbers' font.")
+    rougeDarkRows.rougeFramesPlateDark = Slide("rougeFramesPlateDark", "Plate Darkness", 0, 100, 5, 50, "How dark the Dark name plate is. Thick, Asuri and Classic each keep their own.", true)
+    Slide("rougeFramesShieldFade", "Shield", 0, 100, 5, 100, "How solid the faction shield is.", true)
+    Check("rougeFramesPowerCustom", "Custom Power Colour", "Power bars in a colour of your own.", "mana bar colour recolour")
+    local function PowerRGB() return HexRGB(EraUI:GetSavedSetting("rougeFramesPowerColour"), "0066FF") end
+    local swatch
+    swatch = Rows.Colour(frame, "rougeFramesPowerColour", "Power Colour", PowerRGB)
+    swatch.searchText = "rougeui rouge inspired power colour mana bar picker"
+    swatch.summary = "Pick the power bar colour."
+    swatch:SetScript("OnClick", function()
+        if swatch.dependencyDisabled then return end
+        local old = EraUI:GetSavedSetting("rougeFramesPowerColour") or "0066FF"
+        local r, g, b = PowerRGB()
+        OpenPicker(r, g, b, function() EraUI:SetSetting("rougeFramesPowerColour", PickedHex()); swatch:SetChecked(); ApplyRouge("rougeFramesPowerColour") end,
+            function() EraUI:SetSetting("rougeFramesPowerColour", old); swatch:SetChecked(); ApplyRouge("rougeFramesPowerColour") end)
+    end)
+    Check("rougeFramesCombat", "Combat Swords", "Swords by your target and focus in combat.", "combat indicator")
+    Check("rougeFramesTicker", "Energy Ticks", "A spark between energy or mana ticks.", "energy ticker mana tick spark")
+    Check("rougeFramesPartyText", "Party Numbers", "Numbers on the Classic party frames.", "party health mana text")
+    -- Hide elements.
+    Check("rougeHideHitText", "Portrait Combat Text", "Hide the numbers on your and your pet's portrait.", "hide hit indicator")
+    Check("rougeHideGroupText", "Raid Group Titles", "Hide the group titles over raid frames.", "hide group raid title")
+    Check("rougeHidePetText", "Pet Bar Numbers", "Hide your pet's bar numbers.", "hide pet health mana text")
+    Check("rougeHideStance", "Stance Bar", "Hide the game's stance bar.", "hide stance bar forms stealth")
+    Check("rougeHideToTDebuffs", "Target of Target Debuffs", "Hide target of target's debuffs.", "hide tot debuffs")
+    Check("rougeHideRoleIcons", "Raid Role Icons", "Hide role icons on raid frames.", "hide role icon raid")
+    -- Action bars.
+    Check("rougeBar", "RougeUI Bar", "The Classic bar, no gryphons, in one dark strip.", "action bar classic stone strip menu bags gryphons")
+    Check("rougeLighterCooldowns", "Lighter Cooldowns", "See-through cooldowns, not solid black.", "cooldown gcd global swipe black dark shade")
+    Slide("rougeMenuDarkness", "Menu Darkness", 0, 100, 5, 0, "How dark the menu bar's buttons are.", true)
+    Check("rougeMenuGrey", "Grey Menu Icons", "The menu buttons in grey.", "menu micro buttons grey white desaturate")
+    local skin = Pick("rougeButtonTheme", "Skin", {"Off", "RougeUI", "ModUI", "Minimalist", "Lorti"}, {"none", "roug", "mod", "modern", "lorti"},
+        "RougeUI's skins on buttons, bags, cast icons and buffs.")
+    skin.searchText = skin.searchText .. " theme button border action bar skin"
+    Slide("rougeButtonBrightness", "Brightness", 0, 100, 5, 100, "How light the skin's border is.", true)
+    Check("rougeRangeColour", "Range Colours", "Icons red out of range, blue out of mana.", "range indicator out of range mana")
+    Check("rougeKeyPress", "Key Press Star", "A spinning star on each press.", "animated keypress snowfall")
+    Check("rougeKeyDown", "Cast on Key Down", "Cast as the key goes down.", "key down keypress spells")
+    -- Auras.
+    Check("rougeAuraTimeGap", "Short Timers", "Buff timers as 30s, no space.", "buff timer space")
+    Check("rougeAuraNoFade", "No Blinking", "Buffs stop blinking as they run out.", "buff fade pulse blink")
+    Check("rougeAuraHideTimers", "Hide Timers", "No timers under your buffs.", "buff timer omnicc")
+    Slide("rougeTargetAuraSize", "Aura Size", 60, 160, 5, 100, "Your target's buffs bigger or smaller.", true)
+    Check("rougeDispellable", "Dispellable Buffs", "Purgeable magic marked on an enemy.", "dispel purge magic highlight")
+    -- Misc.
+    Check("rougeScoreboard", "Class-coloured Scoreboard", "Battleground names in class colour.", "pvp scoreboard")
+    Check("rougeAutoReady", "Auto Ready Check", "Accepts ready checks for you.", "ready check raid accept")
+    Check("rougeSpellQueue", "Auto Spell Queue", "Spell queue window from your latency.", "spell queue window latency")
+    Check("rougeArenaNumbers", "Arena Numbers", "arena1 to arena5 over enemy names in arenas.", "arena nameplate number")
+end
+
 local function BuildCastColourRows(frame)
     local choice, swatch
     local function Index()
@@ -3612,6 +3930,7 @@ function SettingsModule:Initialize()
     BuildLookRows(frame)
     BuildToggleRows(frame)
     BuildCastColourRows(frame)
+    BuildRougeRows(frame)
     BuildTrailRows(frame)
     BuildThankRows(frame)
     BuildNameRows(frame)

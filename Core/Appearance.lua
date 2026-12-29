@@ -5,20 +5,21 @@ for key in ("questLogTopLeft questLogTopRight questLogBotLeft questLogBotRight q
     -- Added with the Darkness slider: the minimap's ring, zoom buttons and
     -- clock, the reputation bar's frame and the latency bar. Frame art only;
     -- icons (bags, micro menu) keep their colours.
-    .." compassRing zoomInUp zoomInDown zoomInDisabled zoomOutUp zoomOutDown zoomOutDisabled clockBackground repBar performanceBar"
+    .." pageArrow compassRing zoomInUp zoomInDown zoomInDisabled zoomOutUp zoomOutDown zoomOutDisabled clockBackground repBar performanceBar"
     -- And the gold ring of Forever's day/night button (its moon and sun keep their colours).
     .." dielBorder"):gmatch("%S+") do decorative[key]=true end
 
--- Darkness: 40 (light grey) to 90 (near black); 58 is the original Dark Mode
--- grey (.42, .44, .48). The slight blue of that grey is kept at every step.
-ns.DARKNESS_MIN, ns.DARKNESS_MAX, ns.DARKNESS_DEFAULT = 40, 90, 58
+-- Darkness: 40 (light grey) to 100 (black; 90, near black, was the most until
+-- Squirt asked for darker, 29 Dec 2026); 58 is the original Dark Mode grey
+-- (.42, .44, .48). The slight blue of that grey is kept at every step.
+ns.DARKNESS_MIN, ns.DARKNESS_MAX, ns.DARKNESS_DEFAULT = 40, 100, 58
 
 -- Art that takes only part of the Darkness (1, all of it, for every other
 -- key). The action bar gryphons take half, so their detail still shows: about
 -- half bright at 90 (.55) while the stone band under them is near black (.10).
 -- The scroll bars' knob takes half too: at full darkness it vanished into
 -- the dark column it slides along.
-local SHARE = { endCap = .5, scrollKnob = .5 }
+local SHARE = { endCap = .5, scrollKnob = .5, pageArrow = .5 } -- (the page arrows: half, so they still show, Squirt 30 Dec 2026)
 
 -- Dark Mode's grey for a share of the Darkness.
 local function GreyFor(share)
@@ -41,7 +42,8 @@ local classTinted = setmetatable({}, { __mode = "k" })
 -- down to about a quarter at 90. Class colours are multiplied by it.
 local function ClassShade()
     if not EraUI:GetSetting("darkenClassColours") then return 1 end
-    return math.min(1, (ns.DarkGrey()) / .42)
+    -- Never under its shade at 90, so class colours stay readable past it.
+    return math.max(.1 / .42, math.min(1, (ns.DarkGrey()) / .42))
 end
 
 local function PaintClass(texture, r, g, b)

@@ -455,7 +455,8 @@ do
     for _, way in ipairs({ "Up", "Down" }) do
         for _, look in ipairs(pageStates) do
             local file = "UI-MainMenu-Scroll" .. way .. "Button-" .. look
-            define("page" .. way .. look, BAR .. file, file)
+            -- (The arrows take Dark Mode's grey like the rest of the bar, Squirt 30 Dec 2026; the glow keeps its colour.)
+            define("page" .. way .. look, BAR .. file, file, look ~= "Highlight" and "pageArrow" or nil)
         end
     end
     -- Micro button sheets: the game's name for each, and the bundled copy's.
@@ -600,6 +601,12 @@ function Look.HealthColor(unit)
             local colour = not Look.Secret(class) and type(class) == "string" and RAID_CLASS_COLORS
                 and RAID_CLASS_COLORS[class]
             if colour then return colour.r, colour.g, colour.b end
+        elseif not Look.Secret(person) and Look.Saved().reactionColorHealth == true then
+            -- NPC Reaction Colours: hostile red, neutral yellow, friendly green.
+            local reaction = UnitReaction and UnitReaction(unit, "player")
+            if not Look.Secret(reaction) and type(reaction) == "number" then
+                if reaction <= 3 then return 1, 0, 0 elseif reaction == 4 then return 1, 1, 0 end
+            end
         end
     end
     return 0, 1, 0
