@@ -27,14 +27,14 @@ local EXPECTED = {
     {"BORDERS", {"darkAuraBorders", "darkAuraShadows", "darkDebuffLines"}},
     {"BARS AND WINDOWS", {"darkMenuBar", "darkBagButtons", "darkBagAddonSlots", "darkWindows", "blackPages"}}}},
    {"classcol", "Class Colours", {{"CLASS COLOURS", {"classColors", "tooltipClassColours", "classColourFriends", "classColourFriendsLevel",
-    "classColourBorders", "castBarClassBorder", "plainNameStrip"}}}},
+    "classColourBorders", "classColourHealth", "classColourHealthReaction", "castBarClassBorder", "plainNameStrip", "darkNameStrip"}}}},
    {"rouge", "RougeUI Inspired", {{"UNIT FRAMES", {"rougeFrames", "rougeFramesBars", "rougeFramesDarkness", "rougeFramesName", "rougeFramesHealth",
     "rougeFramesNumbers", "rougeFramesText", "rougeFramesRing", "rougeFramesShield", "rougeFramesElite",
-    "rougeExtras", "rougeFramesClassNames", "rougeFramesOutline", "rougeFramesPlate", "rougeFramesYou",
+    "rougeExtras", "rougeFramesClassNames", "rougeFramesOutline", "rougeFramesPlate", "rougeFramesPlateDark", "rougeFramesYou",
     "rougeFramesHealthSize", "rougeFramesPowerSize", "rougeFramesFont", "rougeFramesShieldFade", "rougeFramesPowerCustom", "rougeFramesPowerColour",
     "rougeFramesCombat", "rougeFramesTicker", "rougeFramesPartyText"}},
     {"TWEAKS", {"rougeHide", "rougeHideHitText", "rougeHideGroupText", "rougeHidePetText", "rougeHideStance", "rougeHideToTDebuffs", "rougeHideRoleIcons",
-    "rougeButtons", "rougeBar", "rougeMenuDarkness", "rougeMenuGrey", "rougeButtonTheme", "rougeButtonBrightness", "rougeRangeColour", "rougeKeyPress", "rougeKeyDown",
+    "rougeButtons", "rougeBar", "rougeLighterCooldowns", "rougeMenuDarkness", "rougeMenuGrey", "rougeButtonTheme", "rougeButtonBrightness", "rougeRangeColour", "rougeKeyPress", "rougeKeyDown",
     "rougeAuras", "rougeAuraTimeGap", "rougeAuraNoFade", "rougeAuraHideTimers", "rougeTargetAuraSize", "rougeDispellable",
     "rougeMisc", "rougeScoreboard", "rougeAutoReady", "rougeSpellQueue", "rougeArenaNumbers"}}}}}},
   -- Action Rings on a sub-tab of its own (2026-11-07): its switch and
@@ -2394,6 +2394,7 @@ do
  -- RougeUI Inspired: every group's tick on, so all its folded options show.
  E.settings.rougeFrames, E.settings.rougeExtras, E.settings.rougeFramesPowerCustom = true, true, true
  E.settings.rougeHide, E.settings.rougeButtons, E.settings.rougeAuras, E.settings.rougeMisc = true, true, true, true
+ E.settings.classColourHealth = true -- NPC Reaction Colours folds under it
  -- Also Ammo Restock's two folded rows: on its page's list, hidden while it's off.
 local ONE_OF = {abilityTrailSeconds = true, abilityTrailBorderColour = true, ammoRestockTarget = true, ammoRestockAuto = true}
  equal(#f.groupHeadings, 4, "four groups")
@@ -2780,17 +2781,17 @@ end
 do
  local E, f = Session("DRUID")
  local function Results(q) local keys, crumbs = M.Results(f, q); return table.concat(keys, ","), crumbs end
- local colours = "thickFrameEdge,darkenClassColours,classColors,tooltipClassColours,classColourFriends,classColourFriendsLevel,classColourBorders,castBarClassBorder,plainNameStrip,rougeFramesHealth,rougeFramesClassNames,rougeFramesOutline,rougeFramesPlate,rougeScoreboard,"
+ local colours = "thickFrameEdge,darkenClassColours,classColors,tooltipClassColours,classColourFriends,classColourFriendsLevel,classColourBorders,classColourHealth,classColourHealthReaction,castBarClassBorder,plainNameStrip,darkNameStrip,rougeFramesHealth,rougeFramesClassNames,rougeFramesOutline,rougeFramesPlate,rougeScoreboard,"
   .. "advancedCastClassFill,castBarColour,abilityTrailBorder,statTrackerNameColour,cursorRingClassColour,cursorCastClassColour,cursorTrailClassColour"
  Open(f, "map")
  equal(Results("class colour"), colours, "class colour finds every class-colour option, in tab then page order (Stat Name Colour folded)")
  equal(Results("class color"), colours, "and so does class color")
  equal(Results("Class Colored"), colours, "and class colored")
- equal(f.sectionTitle:GetText() .. " / " .. f.sectionAbout:GetText(), "Search / 21 options found. Click one to go to it.", "search says how many and what a click does")
+ equal(f.sectionTitle:GetText() .. " / " .. f.sectionAbout:GetText(), "Search / 24 options found. Click one to go to it.", "search says how many and what a click does")
  equal(f.subTabStrip:IsShown(), false, "no sub-tabs in search")
  for _, tab in ipairs(f.tabs) do equal(tab.underline:IsShown(), false, tab.id .. " not highlighted in search") end
  local _, crumbs = Results("class colour")
- equal(crumbs[1] .. "|" .. crumbs[2] .. "|" .. crumbs[3] .. "|" .. crumbs[10] .. "|" .. crumbs[15] .. "|" .. crumbs[17] .. "|" .. crumbs[19],
+ equal(crumbs[1] .. "|" .. crumbs[2] .. "|" .. crumbs[3] .. "|" .. crumbs[13] .. "|" .. crumbs[18] .. "|" .. crumbs[20] .. "|" .. crumbs[22],
   "Appearance > Style|Appearance > Dark Mode|Appearance > Class Colours|Appearance > RougeUI Inspired|Casting > Cast Bars|Casting > Ability Trail|Screen & Cursor > Cursor",
   "each result says where it lives")
  for i, result in ipairs(f.visibleRows) do
@@ -3680,7 +3681,7 @@ do
    sliders = sliders + 1
   end
  end
- equal(sliders, 35, "every slider row measured (RougeUI Inspired's Darkness, Menu Darkness, Health and Power Number Size, Shield Opacity, Border Brightness and Target Aura Size, Darkness, damage text size, seven cursor sliders, the drawer's icons per row, the Stat Tracker's Panel Size"
+ equal(sliders, 36, "every slider row measured (RougeUI Inspired's Darkness, Plate Darkness, Menu Darkness, Health and Power Number Size, Shield Opacity, Border Brightness and Target Aura Size, Darkness, damage text size, seven cursor sliders, the drawer's icons per row, the Stat Tracker's Panel Size"
   .. " and Stats per Line, Square Minimap's Square Size, Ability Trail's Speed, Travel Distance and Show For, Action Rings' Ring Size, Healer Mana's"
   .. " Bar Width, Size and Low Mana Colour, Dispel Squares' Square Size and Squares per Row, the Trinket Bar's Icon Size and Icons per Row, Ammo Restock's Ammo to Carry, Debuff Sizes on Nameplates'"
   .. " Large, Medium and Small Size; its lines' sliders in their own block)")

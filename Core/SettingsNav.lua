@@ -60,14 +60,14 @@ local TABS = {
                 S("Borders", {"darkAuraBorders", "darkAuraShadows", "darkDebuffLines"}),
                 S("Bars and windows", {"darkMenuBar", "darkBagButtons", "darkBagAddonSlots", "darkWindows", "blackPages"})}},
             {id = "classcol", name = "Class Colours", sections = {
-                S("Class colours", {"classColors", "tooltipClassColours", "classColourFriends", "classColourFriendsLevel", "classColourBorders",
-                    "castBarClassBorder", "plainNameStrip"})}},
+                S("Class colours", {"classColors", "tooltipClassColours", "classColourFriends", "classColourFriendsLevel", "classColourBorders", "classColourHealth", "classColourHealthReaction",
+                    "castBarClassBorder", "plainNameStrip", "darkNameStrip"})}},
             {id = "rouge", name = "RougeUI Inspired", sections = {S("Unit frames", {"rougeFrames", "rougeFramesBars", "rougeFramesDarkness", "rougeFramesName",
                 "rougeFramesHealth", "rougeFramesNumbers", "rougeFramesText", "rougeFramesRing", "rougeFramesShield", "rougeFramesElite",
-                "rougeExtras", "rougeFramesClassNames", "rougeFramesOutline", "rougeFramesPlate", "rougeFramesYou", "rougeFramesHealthSize", "rougeFramesPowerSize", "rougeFramesFont", "rougeFramesShieldFade", "rougeFramesPowerCustom", "rougeFramesPowerColour", "rougeFramesCombat", "rougeFramesTicker", "rougeFramesPartyText"}),
+                "rougeExtras", "rougeFramesClassNames", "rougeFramesOutline", "rougeFramesPlate", "rougeFramesPlateDark", "rougeFramesYou", "rougeFramesHealthSize", "rougeFramesPowerSize", "rougeFramesFont", "rougeFramesShieldFade", "rougeFramesPowerCustom", "rougeFramesPowerColour", "rougeFramesCombat", "rougeFramesTicker", "rougeFramesPartyText"}),
                 -- RougeUI's other options, one tick a group that folds its options out (Squirt, 29 Dec 2026).
                 S("Tweaks", {"rougeHide", "rougeHideHitText", "rougeHideGroupText", "rougeHidePetText", "rougeHideStance", "rougeHideToTDebuffs", "rougeHideRoleIcons",
-                    "rougeButtons", "rougeBar", "rougeMenuDarkness", "rougeMenuGrey", "rougeButtonTheme", "rougeButtonBrightness", "rougeRangeColour", "rougeKeyPress", "rougeKeyDown",
+                    "rougeButtons", "rougeBar", "rougeLighterCooldowns", "rougeMenuDarkness", "rougeMenuGrey", "rougeButtonTheme", "rougeButtonBrightness", "rougeRangeColour", "rougeKeyPress", "rougeKeyDown",
                     "rougeAuras", "rougeAuraTimeGap", "rougeAuraNoFade", "rougeAuraHideTimers", "rougeTargetAuraSize", "rougeDispellable",
                     "rougeMisc", "rougeScoreboard", "rougeAutoReady", "rougeSpellQueue", "rougeArenaNumbers"})}},
         }},

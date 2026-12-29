@@ -27,7 +27,9 @@ local function Paint(texture,state)
  if state.writing then return end
  state.writing=true
  local r,g,b=PlayerColour(state.unit)
- if r then texture:SetVertexColor(r,g,b,1)
+ -- Dark Name Strip: see-through black for everyone (a player asked, 2026-12-29).
+ if EraUI:GetSetting("enabled") and EraUI:GetSetting("unitFrames") and EraUI:GetSetting("darkNameStrip") then texture:SetVertexColor(0,0,0,.5)
+ elseif r then texture:SetVertexColor(r,g,b,1)
  elseif state.original then texture:SetVertexColor(unpack(state.original)) end
  state.writing=false
 end

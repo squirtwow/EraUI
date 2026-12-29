@@ -46,10 +46,15 @@ local TICK = 2 -- seconds between energy and mana ticks
 local STYLES = {
     thick = { health = { -27, 26 }, power = { -55, 11 }, nameGap = 3 },
     asuri = { health = { -39, 16 }, power = { -58, 10 }, nameGap = 5 },
+    -- Classic: the game's 1.x frame art, darkened, the bars in its own slots.
+    classic = { health = { -45, 12 }, power = { -56, 12 }, nameGap = 4 },
 }
 local BAR_X = { player = 87, target = 27, focus = 27 }
 -- The art for each kind of unit; elites keep their gold (no tint).
 local THICK = { elite = "Thick-Elite", worldboss = "Thick-Elite", rare = "Thick-Rare", rareelite = "Thick-RareElite" }
+-- Classic's art: the game's own files, or RougeUI's level-less copies with Level off.
+local CLASSIC = { elite = "targetingElite", worldboss = "targetingElite", rare = "targetingRare", rareelite = "targetingRareElite" }
+local CLASSIC_NOLEVEL = { elite = "UI-TargetingFrame-Elite", worldboss = "UI-TargetingFrame-Elite", rare = "UI-TargetingFrame-Rare", rareelite = "UI-TargetingFrame-Rare-Elite" }
 local CHAINS = { elite = "ChainAsuriGold", worldboss = "ChainAsuriGold", rare = "ChainAsuri", rareelite = "ChainAsuri" }
 -- The level's spot on the Classic frame (Look/UnitPlayer.lua, UnitTarget.lua).
 local LEVEL_SPOT = { player = { 36, -71 }, target = { 198, -71 }, focus = { 198, -71 } }
@@ -61,14 +66,17 @@ local parts = Look.Weak() -- game frame: EraUI's own pieces for it
 local texts = Look.Weak() -- EraUI's bar: its short-number text
 
 local function Setting(key) return UF.Setting(key) end
-local function StyleName() return Setting("rougeFramesBars") == "asuri" and "asuri" or "thick" end
+local function StyleName()
+    local style = Setting("rougeFramesBars")
+    return (style == "asuri" or style == "classic") and style or "thick"
+end
 local function Style() return STYLES[StyleName()] end
 local function Short() return Setting("rougeFramesNumbers") ~= "game" end
 local function Plate() return Setting("rougeFramesName") == "plate" end
 local function TextSize() return TEXT_SIZES[Setting("rougeFramesText")] or 12 end
 -- The level (Level on): on Thick in the art's circle, on Asuri on the ring.
 local function LevelOn() return Setting("rougeFramesRing") ~= false end
-local function Circle() return StyleName() == "thick" and LevelOn() end
+local function Circle() return StyleName() ~= "asuri" and LevelOn() end
 local function EliteOn() return Setting("rougeFramesElite") ~= false end
 local function On(key) return Setting(key) == true end
 
@@ -381,17 +389,20 @@ local function PutArt(texture, kind, classification)
     else
         elite = EliteOn() and classification or nil
     end
-    local thick = StyleName() == "thick"
+    local style = StyleName()
+    local thick = style == "thick"
     local file
     if thick then
         file = THICK[elite] or "Thick-TargetingFrame"
         if not Circle() then file = "NoLevel-" .. file end
+    elseif style == "classic" then
+        if not Circle() then file = "NoLevel-" .. (CLASSIC_NOLEVEL[elite] or "UI-TargetingFrame") end
     else
         file = "Asuriframe"
     end
-    texture:SetTexture(MEDIA .. file)
+    if file then texture:SetTexture(MEDIA .. file) else Look.Art(texture, CLASSIC[elite] or "targetingFrame") end
     if type(ns.UntintTexture) == "function" then ns.UntintTexture(texture) end
-    if thick and THICK[elite] then
+    if style ~= "asuri" and THICK[elite] then
         texture:SetVertexColor(1, 1, 1)
     else
         local dark = Dark()
@@ -512,7 +523,9 @@ local function PaintPlate(p, unit)
         p.plate:SetTexture(PLATE_FILL)
         p.plate:SetVertexColor(r, g, b, 0.9)
     else
-        p.plate:SetColorTexture(0.11, 0.11, 0.11, 0.9)
+        -- Dark: RougeUI's Transparent name background, the bar fill in half-see-through black.
+        p.plate:SetTexture(PLATE_FILL)
+        p.plate:SetVertexColor(0, 0, 0, Number("rougeFramesPlateDark", 0, 100, 50) / 100)
     end
 end
 
@@ -524,9 +537,15 @@ local function PlaceName(label, record, p, unit)
     label:SetJustifyH("CENTER")
     label:SetFont(FONT, TextSize() + 1, "OUTLINE")
     UF.KeepAt(label, "BOTTOM", health, "TOP", 0, Style().nameGap)
-    p.plate:SetSize(119, 16)
     p.plate:ClearAllPoints()
-    p.plate:SetPoint("CENTER", label, "CENTER", 0, 0)
+    if StyleName() == "classic" then
+        -- Classic: the plate fills the art's name box, just over the health bar.
+        p.plate:SetPoint("BOTTOMLEFT", health, "TOPLEFT", 0, 0)
+        p.plate:SetPoint("TOPRIGHT", health, "TOPRIGHT", 0, 19)
+    else
+        p.plate:SetSize(119, 16)
+        p.plate:SetPoint("CENTER", label, "CENTER", 0, 0)
+    end
     PaintPlate(p, unit)
     Look.Shown(p.plate, Plate())
     if On("rougeFramesClassNames") then

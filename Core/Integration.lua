@@ -33,6 +33,8 @@ local function Sync()
     ns.db.emptySlots = EraUI:GetSetting("hideEmptyActionSlots") == true
     ns.db.spellBookTopRank = not EraUI:GetSavedSetting("showAllSpellRanks")
     ns.db.hideLastNames = EraUI:GetSetting("hideSecondaryNames") == true -- EraUI owns application.
+    ns.db.classColorHealth = EraUI:GetSetting("classColourHealth") == true -- /era's Class-coloured Health
+    ns.db.reactionColorHealth = ns.db.classColorHealth and EraUI:GetSetting("classColourHealthReaction") == true -- and its NPC Reaction Colours
     -- (The Classic minimap button setting is retired, Look/Engine.lua:
     -- MinimapTools.lua supplies the EraUI button.)
 end
@@ -109,6 +111,7 @@ function ns.ToggleChanged(key)
         local names = EraUI.modules.SecondaryNames
         if names then names:Apply() end
     end
+    if key == "classColorHealth" then EraUI:SetSetting("classColourHealth", ns.db.classColorHealth == true) end
     if key == "spellBookTopRank" then
         if InCombatLockdown() then Sync(); return end
         SetCVar("ShowAllSpellRanks", ns.db.spellBookTopRank and "0" or "1")
@@ -493,6 +496,8 @@ loader:SetScript("OnEvent",function(_,event,name)
         end
         ns.db.erauiMigrated=true
     end
+    -- Class-coloured Health came from the old page: a tick made there carries over.
+    if EraUIDB.classColourHealth == nil and ns.db.classColorHealth == true then EraUIDB.classColourHealth = true end
     if not ns.db.erauiSettingsMenuMigrated then
         -- Import the active visual choices once, before the settings menu owns them.
         local grouped = {}

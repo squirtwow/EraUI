@@ -19,6 +19,7 @@ UF.ownBars = Look.Weak()      -- EraUI's own status bars (Flat Bars refills them
 UF.overlayFills = Look.Weak() -- the game's heal and absorb fills, now on EraUI's bars
 UF.lossBars = Look.Weak()     -- the player's red health-loss bar
 UF.petBars = Look.Weak()      -- the pet's own bars: "health" or "power"
+UF.barKinds = Look.Weak()     -- EraUI's own bar: its record field ("health", "power"...)
 
 UF.FULL = { 0, 1, 0, 1 }
 
@@ -179,6 +180,7 @@ function UF.OwnBar(record, field, host, width, height, x, y, start)
         bar:EnableMouse(false)
         if start then bar:SetStatusBarColor(start[1], start[2], start[3]) end
         UF.ownBars[bar] = true
+        UF.barKinds[bar] = field
         record[field] = bar
     end
     bar:SetSize(width, height)
@@ -251,6 +253,19 @@ function UF.MoveText(text, holder, bar, point, x, y)
     text:SetParent(holder)
     text:SetDrawLayer("OVERLAY")
     Look.Pin(text, point, bar, point, x, y)
+    UF.SizeText(text, UF.barKinds[bar])
+end
+
+-- Health Size / Power Size (the RougeUI Inspired sliders) on the game's own
+-- numbers too, once a size has been picked; until then the game's size stays.
+function UF.SizeText(text, which)
+    if not text or not text.GetFont or (which ~= "health" and which ~= "power") then return end
+    local saved = type(EraUIDB) == "table" and EraUIDB[which == "power" and "rougeFramesPowerSize" or "rougeFramesHealthSize"]
+    local size = type(saved) == "number" and saved or nil
+    if not size then return end
+    size = math.max(8, math.min(16, size))
+    local font, now, flags = text:GetFont()
+    if font and now ~= size then text:SetFont(font, size, flags or "") end
 end
 
 -- Reads one anchor; nil when any part of it is kept secret.
