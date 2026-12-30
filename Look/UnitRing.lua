@@ -147,6 +147,45 @@ local function TextFor(bar, holder, which, smaller)
     return text
 end
 
+-- Class-coloured Names for a battleground enemy, whose class (and name) the
+-- game hides: a name of EraUI's own in the frame's holder, over the game's
+-- name, given the hidden name and the hidden class colour (a font string takes
+-- both); the game's name is faded under it meanwhile and comes back after.
+-- The game's own name is never given a hidden value. (texts[label] = the copy.)
+local function HiddenName(frame, record, unit)
+    local main = Look.Path(frame, "TargetFrameContent", "TargetFrameContentMain")
+    local label = main and main.Name
+    if not label or not record.holder then return end
+    local copy, show = texts[label], false
+    if unit and On("rougeFramesClassNames") then
+        local person = UnitIsPlayer(unit)
+        local _, class = UnitClass(unit)
+        if not Look.Secret(person) and person and Look.Secret(class) then
+            local found, r, g, b = Look.ClassColour(unit)
+            if found then
+                if not copy then
+                    copy = record.holder:CreateFontString(nil, "OVERLAY")
+                    copy:SetJustifyH("CENTER")
+                    copy:SetWordWrap(false)
+                    texts[label] = copy
+                end
+                copy:ClearAllPoints()
+                copy:SetPoint("CENTER", label, "CENTER", 0, 0)
+                copy:SetWidth(115)
+                local font, size, flags = label:GetFont()
+                if font then copy:SetFont(font, size, flags) end
+                local name = UnitName(unit)
+                copy:SetText(name)
+                show = pcall(copy.SetTextColor, copy, r, g, b)
+            end
+        end
+    end
+    if copy then
+        copy:SetShown(show)
+        label:SetAlpha(show and 0 or 1)
+    end
+end
+
 local function HideTexts(record)
     for _, bar in ipairs({ record.health or false, record.power or false }) do
         if bar and texts[bar] then texts[bar]:Hide() end
@@ -245,11 +284,13 @@ end
 
 local function AfterFill(bar, unit, which)
     if not bar then return end
+    local frame, record = OwnerOf(bar)
     if not UF.RingOn() then
         if texts[bar] then texts[bar]:Hide() end
+        -- RougeUI frames off: a battleground name copy goes, the game's name comes back.
+        if frame and record then HiddenName(frame, record, nil) end
         return
     end
-    local frame, record = OwnerOf(bar)
     if not frame then
         -- A party member's bar: its number with Party Numbers on.
         local member, party = PartyOwner(bar)
@@ -268,10 +309,17 @@ local function AfterFill(bar, unit, which)
             r, g, b = ReactionColour(unit)
         elseif mode ~= "green" then
             -- Class: players in theirs; an NPC has none, so its reaction's (Squirt, 30 Dec 2026).
-            r, g, b = ClassColour(unit)
-            if not r then r, g, b = ReactionColour(unit) end
+            -- A battleground enemy's class is hidden: UF.HiddenTint has already given the
+            -- bar the game's colour for it, so it's left alone here.
+            local person = UnitIsPlayer(unit)
+            local _, token = UnitClass(unit)
+            if not (not Look.Secret(person) and person and Look.Secret(token)) then
+                r, g, b = ClassColour(unit)
+                if not r then r, g, b = ReactionColour(unit) end
+            end
         end
         if r then bar:SetStatusBarColor(r, g, b) end
+        HiddenName(frame, record, unit)
     elseif On("rougeFramesPowerCustom") then
         local r, g, b = Hex(Setting("rougeFramesPowerColour"))
         if r then bar:SetStatusBarColor(r, g, b) end
@@ -694,6 +742,11 @@ function Ring.Off(frame)
         if label and GameFontNormalSmall then label:SetFontObject(GameFontNormalSmall) end
     end
     if name and record and record.classNamed then name:SetTextColor(1, 0.82, 0) end
+    -- A battleground name copy (HiddenName) goes with the dress, and the game's name comes back.
+    if name and texts[name] then
+        texts[name]:Hide()
+        Look.Alpha(name, 1)
+    end
     Look.Alpha(level, 1)
     Look.Alpha(contextual and contextual.HighLevelTexture, 1)
     if main then Look.Alpha(main.ReputationColor, 1) end

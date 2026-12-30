@@ -27,10 +27,10 @@ local EXPECTED = {
     {"BORDERS", {"darkAuraBorders", "darkAuraShadows", "darkDebuffLines"}},
     {"BARS AND WINDOWS", {"darkMenuBar", "darkBagButtons", "darkBagAddonSlots", "darkWindows", "blackPages"}}}},
    {"classcol", "Class Colours", {{"CLASS COLOURS", {"classColors", "tooltipClassColours", "classColourFriends", "classColourFriendsLevel",
-    "classColourBorders", "classColourHealth", "classColourHealthReaction", "castBarClassBorder", "plainNameStrip", "darkNameStrip"}}}},
+    "classColourBorders", "classColourHealth", "classColourHealthReaction", "rougeFramesClassNames", "castBarClassBorder", "plainNameStrip", "darkNameStrip"}}}},
    {"rouge", "RougeUI Inspired", {{"UNIT FRAMES", {"rougeFrames", "rougeFramesBars", "rougeFramesDarkness", "rougeFramesName", "rougeFramesHealth",
     "rougeFramesNumbers", "rougeFramesText", "rougeFramesRing", "rougeFramesShield", "rougeFramesElite",
-    "rougeExtras", "rougeFramesClassNames", "rougeFramesOutline", "rougeFramesPlate", "rougeFramesPlateDark", "rougeFramesYou",
+    "rougeExtras", "rougeFramesOutline", "rougeFramesPlate", "rougeFramesPlateDark", "rougeFramesYou",
     "rougeFramesHealthSize", "rougeFramesPowerSize", "rougeFramesFont", "rougeFramesShieldFade", "rougeFramesPowerCustom", "rougeFramesPowerColour",
     "rougeFramesCombat", "rougeFramesTicker", "rougeFramesPartyText"}},
     {"TWEAKS", {"rougeHide", "rougeHideHitText", "rougeHideGroupText", "rougeHidePetText", "rougeHideStance", "rougeHideToTDebuffs", "rougeHideRoleIcons",
@@ -125,6 +125,7 @@ local EXPECTED = {
   {"screen", "Screen & Cursor", "The screen, your cursor, the AFK screen and mini-games.", {
    {"screenmain", "Screen", {{"SCREEN", {"hideZoneText", "maxCameraZoom", "noWhatsNewPopup", "easyFishing", "fishingKey", "damageFont", "damageTextScale"}},
     {"JUMP COUNTER", {"jumpCounter", "jumpCounterUnlock", "jumpCounterAll", "jumpCounterPlace"}}}},
+   {"pvpextras", "Battlegrounds", {{"BATTLEGROUNDS", {"queueHelper", "bgTimers", "flagCarriers"}}}},
    {"cursor", "Cursor", {{"CURSOR RING", {"cursorRing", "cursorRingClassColour", "cursorRingSize", "cursorRingThickness"}},
     {"CAST RING AND TRAIL", {"cursorCastRing", "cursorCastClassColour", "cursorCastSize", "cursorCastOpacity", "cursorCastColour",
      "cursorTrail", "cursorTrailClassColour", "cursorTrailSize", "cursorTrailOpacity", "cursorTrailLength", "cursorTrailColour"}}}},
@@ -2782,7 +2783,7 @@ end
 do
  local E, f = Session("DRUID")
  local function Results(q) local keys, crumbs = M.Results(f, q); return table.concat(keys, ","), crumbs end
- local colours = "thickFrameEdge,darkenClassColours,classColors,tooltipClassColours,classColourFriends,classColourFriendsLevel,classColourBorders,classColourHealth,classColourHealthReaction,castBarClassBorder,plainNameStrip,darkNameStrip,rougeFramesHealth,rougeFramesClassNames,rougeFramesOutline,rougeFramesPlate,rougeScoreboard,"
+ local colours = "thickFrameEdge,darkenClassColours,classColors,tooltipClassColours,classColourFriends,classColourFriendsLevel,classColourBorders,classColourHealth,classColourHealthReaction,rougeFramesClassNames,castBarClassBorder,plainNameStrip,darkNameStrip,rougeFramesHealth,rougeFramesOutline,rougeFramesPlate,rougeScoreboard,"
   .. "advancedCastClassFill,castBarColour,abilityTrailBorder,statTrackerNameColour,cursorRingClassColour,cursorCastClassColour,cursorTrailClassColour"
  Open(f, "map")
  equal(Results("class colour"), colours, "class colour finds every class-colour option, in tab then page order (Stat Name Colour folded)")
@@ -2792,7 +2793,7 @@ do
  equal(f.subTabStrip:IsShown(), false, "no sub-tabs in search")
  for _, tab in ipairs(f.tabs) do equal(tab.underline:IsShown(), false, tab.id .. " not highlighted in search") end
  local _, crumbs = Results("class colour")
- equal(crumbs[1] .. "|" .. crumbs[2] .. "|" .. crumbs[3] .. "|" .. crumbs[13] .. "|" .. crumbs[18] .. "|" .. crumbs[20] .. "|" .. crumbs[22],
+ equal(crumbs[1] .. "|" .. crumbs[2] .. "|" .. crumbs[3] .. "|" .. crumbs[14] .. "|" .. crumbs[18] .. "|" .. crumbs[20] .. "|" .. crumbs[22],
   "Appearance > Style|Appearance > Dark Mode|Appearance > Class Colours|Appearance > RougeUI Inspired|Casting > Cast Bars|Casting > Ability Trail|Screen & Cursor > Cursor",
   "each result says where it lives")
  for i, result in ipairs(f.visibleRows) do

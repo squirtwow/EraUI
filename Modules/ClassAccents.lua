@@ -18,18 +18,91 @@ local function PlayerColour(unit)
  local player=UnitIsPlayer(unit)
  if not Public(player) or not player then return end
  local _,class=UnitClass(unit)
- if not Public(class) then return end
- if class=="PALADIN" then return .96,.55,.73 end
+ -- In a battleground an enemy's class is hidden: the game's own colour for
+ -- it (hidden numbers), and a fifth return saying so: it goes on EraUI's own
+ -- copy of the strip (Copy below), never on the game's.
+ if not Public(class) then
+  local Look=EraUI.Look
+  if Look and Look.ClassColour then
+   local found,r,g,b=Look.ClassColour(unit)
+   if found then return true,r,g,b,true end
+  end
+  return
+ end
+ if class=="PALADIN" then return true,.96,.55,.73 end
  local colour=(CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[class]) or (RAID_CLASS_COLORS and RAID_CLASS_COLORS[class])
- if colour then return colour.r,colour.g,colour.b end
+ if colour then return true,colour.r,colour.g,colour.b end
+end
+-- A battleground enemy's strip (2026-12-30): the game won't draw a hidden
+-- colour on its own strip, so EraUI's copy of the strip, and of the name over
+-- it, sit in the frame's EraUI holder (above the game's strip and name, which
+-- are faded meanwhile and come back after). copies[strip] = { strip, name }.
+local copies=setmetatable({},{__mode="k"})
+local function Uncopy(texture,state)
+ local copy=copies[texture]
+ if not copy or not copy[1]:IsShown() then return end
+ copy[1]:Hide();copy[2]:Hide()
+ texture:SetAlpha(1)
+ if state.name then state.name:SetAlpha(1) end
+end
+local function Copy(texture,state,r,g,b)
+ local own=EraUI.Classic and EraUI.Classic.UnitFrameOwn
+ local holder=own and own(state.frame,"holder")
+ -- The strip copy sits in EraUI's low cover frame (under the game's strip, whose
+ -- shine on top still shows), the name copy in the holder above.
+ local host=own and own(state.frame,"host")
+ if not holder or not host then return false end
+ local copy=copies[texture]
+ if not copy then
+  local strip=host:CreateTexture(nil,"ARTWORK",nil,7)
+  local text=holder:CreateFontString(nil,"OVERLAY")
+  text:SetWordWrap(false)
+  copy={strip,text};copies[texture]=copy
+ end
+ local strip,text=copy[1],copy[2]
+ local atlas=texture:GetAtlas()
+ if Public(atlas) and atlas then strip:SetAtlas(atlas) else strip:SetTexture(texture:GetTexture()) end
+ -- The strip's own cut of its texture and its blend, so the copy looks the same.
+ local l,tp,r2,b2=texture:GetTexCoord()
+ if Public(l) and Public(tp) and Public(r2) and Public(b2) and l then strip:SetTexCoord(l,tp,r2,b2) end
+ local blend=texture:GetBlendMode()
+ if Public(blend) and blend then strip:SetBlendMode(blend) end
+ strip:ClearAllPoints();strip:SetAllPoints(texture)
+ if not pcall(strip.SetVertexColor,strip,r,g,b,1) then Uncopy(texture,state) return false end
+ local name=state.name
+ if name then
+  text:ClearAllPoints();text:SetAllPoints(name)
+  -- The game name's whole style: its font object (colour, shadow), then its font.
+  local object=name:GetFontObject()
+  if object then text:SetFontObject(object) end
+  local font,size,flags=name:GetFont()
+  if font then text:SetFont(font,size,flags) end
+  text:SetJustifyH(name:GetJustifyH() or "CENTER")
+  local sx,sy=name:GetShadowOffset()
+  if Public(sx) and Public(sy) and sx then text:SetShadowOffset(sx,sy) end
+  local cr,cg,cb,ca=name:GetShadowColor()
+  if Public(cr) and Public(cg) and Public(cb) and cr then text:SetShadowColor(cr,cg,cb,ca or 1) end
+  -- The name's own colour (dark on a class strip), or the game's gold if it can't be read.
+  local nr,ng,nb=name:GetTextColor()
+  if Public(nr) and Public(ng) and Public(nb) and nr then text:SetTextColor(nr,ng,nb) else text:SetTextColor(1,.82,0) end
+  text:SetText(UnitName(state.unit))
+  name:SetAlpha(0)
+  text:Show()
+ end
+ strip:Show()
+ texture:SetAlpha(0)
+ return true
 end
 local function Paint(texture,state)
  if state.writing then return end
  state.writing=true
- local r,g,b=PlayerColour(state.unit)
+ local found,r,g,b,hidden=PlayerColour(state.unit)
+ local dark=EraUI:GetSetting("enabled") and EraUI:GetSetting("unitFrames") and EraUI:GetSetting("darkNameStrip")
+ if not (hidden and found and not dark and Copy(texture,state,r,g,b)) then Uncopy(texture,state) end
  -- Dark Name Strip: see-through black for everyone (a player asked, 2026-12-29).
- if EraUI:GetSetting("enabled") and EraUI:GetSetting("unitFrames") and EraUI:GetSetting("darkNameStrip") then texture:SetVertexColor(0,0,0,.5)
- elseif r then texture:SetVertexColor(r,g,b,1)
+ if dark then texture:SetVertexColor(0,0,0,.5)
+ elseif hidden and found then -- (the copy carries it)
+ elseif found then texture:SetVertexColor(r,g,b,1)
  elseif state.original then texture:SetVertexColor(unpack(state.original)) end
  state.writing=false
 end
@@ -127,7 +200,7 @@ function M:RefreshFrames()
   if texture then
    local state=watched[texture]
    if not state then
-    state={unit=unit,original={texture:GetVertexColor()}};watched[texture]=state
+    state={unit=unit,frame=frame,name=main.Name,original={texture:GetVertexColor()}};watched[texture]=state
     hooksecurefunc(texture,"SetVertexColor",function(self,...)
      if state.writing then return end
      state.original={...};Paint(self,state)

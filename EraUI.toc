@@ -285,4 +285,5 @@ Modules\MiniGameBlastLevels.lua
 Modules\MiniGameBlastView.lua
 Modules\MiniGameBlastHud.lua
 Modules\MiniGameBlastGame.lua
+Modules\PvPExtras.lua
 Core\Commands.lua

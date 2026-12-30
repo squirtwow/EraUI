@@ -237,11 +237,45 @@ local function MakeTint(bar)
     made:SetAllPoints(bar)
     made:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
     parts[made] = made:GetStatusBarTexture()
-    made:SetScript("OnUpdate", function(self) if not bar:IsVisible() then self:Hide() end end)
+    made:SetScript("OnUpdate", function(self)
+        if bar:IsVisible() then return end
+        self:Hide()
+        local fill = bar:GetStatusBarTexture()
+        if fill then fill:SetAlpha(1) end
+    end)
     made:Hide()
     own[bar] = made
     return made
 end
+
+local function Plain(value) if not Look.Secret(value) then return value end end
+
+local function CopyFill(tint, bar)
+    local from = bar:GetStatusBarTexture()
+    local atlas = from and Plain(from:GetAtlas())
+    local file = from and Plain(from:GetTexture())
+    if atlas then
+        tint:SetStatusBarTexture(file or Look.BarFill("statusBar"))
+        local paint = tint:GetStatusBarTexture()
+        if paint then paint:SetAtlas(atlas) end
+    elseif file then
+        tint:SetStatusBarTexture(file)
+    else
+        UF.PaintOwn(tint)
+    end
+    local paint = tint:GetStatusBarTexture()
+    if paint and from then
+        local blend = Plain(from:GetBlendMode())
+        if blend then paint:SetBlendMode(blend) end
+        local grey = Plain(from:IsDesaturated())
+        if grey ~= nil then paint:SetDesaturated(grey) end
+        parts[tint] = paint
+    end
+end
+
+-- true: the hidden colour goes straight onto EraUI's own health bar (so it looks
+-- exactly like every other bar); false: on the separate layer above it.
+UF.directColour = true
 
 function UF.HiddenTint(bar, unit)
     if not bar then return end
@@ -251,10 +285,23 @@ function UF.HiddenTint(bar, unit)
         local _, class = UnitClass(unit)
         if not Look.Secret(person) and person and Look.Secret(class) then
             local found, r, g, b = Look.ClassColour(unit)
-            if found then
+            if found and UF.directColour then
+                local ok, problem = pcall(bar.SetStatusBarColor, bar, r, g, b)
+                if ok then
+                    Look.classCheck.shown = Look.classCheck.shown + 1
+                else
+                    Look.classCheck.refused = Look.classCheck.refused + 1
+                    Look.classCheck.error = tostring(problem)
+                end
+            elseif found then
                 tint = tint or MakeTint(bar)
                 tint:SetFrameStrata(bar:GetFrameStrata())
-                tint:SetFrameLevel((Look.Number(bar:GetFrameLevel()) or 1) + 1)
+                -- At the bar's own level, so the frame art above the bar (its rounded edges)
+                -- still covers the layer; the bar's own fill is faded out under it meanwhile.
+                tint:SetFrameLevel(Look.Number(bar:GetFrameLevel()) or 1)
+                -- The health bar's own fill, copied as it is now (its atlas or file, blend
+                -- and desaturation), so the layer looks the same; EraUI's fill if unreadable.
+                CopyFill(tint, bar)
                 Feed(tint, UnitHealth(unit), UnitHealthMax(unit))
                 local ok, problem = pcall(tint.SetStatusBarColor, tint, r, g, b)
                 if ok then
@@ -267,7 +314,11 @@ function UF.HiddenTint(bar, unit)
             end
         end
     end
-    if tint then tint:SetShown(show) end
+    if tint then
+        tint:SetShown(show)
+        local fill = bar:GetStatusBarTexture()
+        if fill then fill:SetAlpha(show and 0 or 1) end
+    end
 end
 
 -- For the bug report: each colour layer's state against its bar (visible,
@@ -286,14 +337,88 @@ function UF.TintInfo()
             tostring(Look.Number(tint:GetFrameLevel())), Size(paint), tostring(Look.Number(paint and paint:GetAlpha())),
             tostring(bar:IsVisible()), Size(bar), tostring(bar:GetFrameStrata()), tostring(Look.Number(bar:GetFrameLevel())),
             tostring(Look.Number(bar:GetEffectiveAlpha())), Size(fill))
+        local function Art(region)
+            if not region then return "-" end
+            return tostring(Plain(region:GetAtlas()) or Plain(region:GetTexture()) or "?")
+        end
+        out[#out + 1] = "  fill " .. Art(fill) .. " | layer " .. Art(tint:GetStatusBarTexture())
     end
     return out
+end
+
+-- Class-coloured Names on the frames without RougeUI Inspired (which colours
+-- its own): your frame's, target's and focus's name in the player's class
+-- colour, back to the game's gold for NPCs and when it's off. A battleground
+-- enemy's hidden class and name go on a name of EraUI's own in the frame's
+-- holder, the game's name faded under it meanwhile (the game's name is never
+-- given a hidden value). texts[label] = the copy; touched[label] = coloured.
+local texts = Look.Weak and Look.Weak() or setmetatable({}, { __mode = "k" })
+local touched = Look.Weak and Look.Weak() or setmetatable({}, { __mode = "k" })
+local GOLD = { 1, 0.82, 0 }
+
+local function NameOf(bar)
+    for frame in pairs(UF.dressed) do
+        local record = UF.Peek(frame)
+        if record and record.health == bar then
+            if frame == PlayerFrame then return PlayerName, record end
+            local main = Look.Path(frame, "TargetFrameContent", "TargetFrameContentMain")
+            return main and main.Name, record
+        end
+    end
+end
+
+function UF.NameColour(bar, unit)
+    local label, record = NameOf(bar)
+    if not label or not record then return end
+    local copy = texts[label]
+    if UF.RingOn() then
+        -- RougeUI Inspired colours its names itself.
+        touched[label] = nil
+        if copy and copy:IsShown() then copy:Hide() label:SetAlpha(1) end
+        return
+    end
+    local show, coloured = false, false
+    if unit and UF.Setting("rougeFramesClassNames") == true then
+        local person = UnitIsPlayer(unit)
+        local _, class = UnitClass(unit)
+        if not Look.Secret(person) and person then
+            local found, r, g, b = Look.ClassColour(unit)
+            if found and Look.Secret(class) and record.holder then
+                if not copy then
+                    copy = record.holder:CreateFontString(nil, "OVERLAY")
+                    copy:SetWordWrap(false)
+                    texts[label] = copy
+                end
+                copy:ClearAllPoints()
+                copy:SetAllPoints(label)
+                local font, size, flags = label:GetFont()
+                if font then copy:SetFont(font, size, flags) end
+                copy:SetJustifyH(label:GetJustifyH() or "CENTER")
+                local name = UnitName(unit)
+                copy:SetText(name)
+                show = pcall(copy.SetTextColor, copy, r, g, b)
+            elseif found and not Look.Secret(class) then
+                label:SetTextColor(r, g, b)
+                touched[label] = true
+                coloured = true
+            end
+        end
+    end
+    if touched[label] and not coloured then
+        label:SetTextColor(GOLD[1], GOLD[2], GOLD[3])
+        touched[label] = nil
+    end
+    if copy then
+        copy:SetShown(show)
+        label:SetAlpha(show and 0 or 1)
+    end
 end
 
 function UF.FillHealth(bar, unit)
     if bar and Feed(bar, UnitHealth(unit), UnitHealthMax(unit)) then
         bar:SetStatusBarColor(Look.HealthColor(unit))
         UF.HiddenTint(bar, unit)
+        UF.NameColour(bar, unit)
     end
 end
 

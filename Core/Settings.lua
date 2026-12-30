@@ -19,7 +19,7 @@ local DEPENDS = {
     advancedCastBatch = "advancedCastBar",
     trainingGuide = "spellbook", spellbookCombatDrag = "spellbook",
     portraitDebuffs = "unitFrames", matchFocusSize = "unitFrames", disableAggroHighlight = "unitFrames",
-    classColourBorders = {"darkMode", "unitFrames"}, classColourHealth = "unitFrames", plainNameStrip = "unitFrames", darkNameStrip = "unitFrames", gryphons = "actionBars",
+    classColourBorders = {"darkMode", "unitFrames"}, classColourHealth = "unitFrames", rougeFramesClassNames = "unitFrames", plainNameStrip = "unitFrames", darkNameStrip = "unitFrames", gryphons = "actionBars",
     afkCameraNormal="afkScreen", afkTurnRight="afkScreen", afkZoom="afkScreen", afk24Hour="afkScreen",
     afkShowGuild="afkScreen", afkShowZone="afkScreen", afkShowDate="afkScreen", afkShowQuote="afkScreen",
     -- Dark Bag Buttons isn't here: it shows with or without Dark Mode. Its
@@ -122,7 +122,7 @@ local FOLDS = {
     bagBigCounts="bagItemLevels",
     -- RougeUI Inspired: each group's options under its own tick (Squirt, 29 Dec 2026).
     rougeFramesBars="rougeFrames", rougeFramesDarkness="rougeFrames", rougeFramesName="rougeFrames", rougeFramesHealth="rougeFrames", rougeFramesNumbers="rougeFrames", rougeFramesText="rougeFrames", rougeFramesRing="rougeFrames", rougeFramesShield="rougeFrames", rougeFramesElite="rougeFrames",
-    rougeFramesClassNames="rougeExtras", rougeFramesOutline="rougeExtras", rougeFramesPlate="rougeExtras", rougeFramesPlateDark="rougeExtras", rougeFramesYou="rougeExtras", rougeFramesHealthSize="rougeExtras", rougeFramesPowerSize="rougeExtras", rougeFramesFont="rougeExtras", rougeFramesShieldFade="rougeExtras", rougeFramesPowerCustom="rougeExtras", rougeFramesCombat="rougeExtras", rougeFramesTicker="rougeExtras", rougeFramesPartyText="rougeExtras", rougeFramesPowerColour="rougeFramesPowerCustom",
+    rougeFramesOutline="rougeExtras", rougeFramesPlate="rougeExtras", rougeFramesPlateDark="rougeExtras", rougeFramesYou="rougeExtras", rougeFramesHealthSize="rougeExtras", rougeFramesPowerSize="rougeExtras", rougeFramesFont="rougeExtras", rougeFramesShieldFade="rougeExtras", rougeFramesPowerCustom="rougeExtras", rougeFramesCombat="rougeExtras", rougeFramesTicker="rougeExtras", rougeFramesPartyText="rougeExtras", rougeFramesPowerColour="rougeFramesPowerCustom",
     rougeHideHitText="rougeHide", rougeHideGroupText="rougeHide", rougeHidePetText="rougeHide", rougeHideStance="rougeHide", rougeHideToTDebuffs="rougeHide", rougeHideRoleIcons="rougeHide",
     rougeBar="rougeButtons", rougeLighterCooldowns="rougeButtons", rougeMenuDarkness="rougeButtons", rougeMenuGrey="rougeButtons", rougeButtonTheme="rougeButtons", rougeButtonBrightness="rougeButtons", rougeRangeColour="rougeButtons", rougeKeyPress="rougeButtons", rougeKeyDown="rougeButtons",
     rougeAuraTimeGap="rougeAuras", rougeAuraNoFade="rougeAuras", rougeAuraHideTimers="rougeAuras", rougeTargetAuraSize="rougeAuras", rougeDispellable="rougeAuras",
@@ -354,6 +354,9 @@ local settingHelp = {
     itemMarks = "Alt and right-click an item in your bags to lock it, mark it as junk, for the bank or the auction house, or write a note on it.",
     bankButtons = "Deposit, Withdraw and Refill over your bank. They go by Item Marks, or by what you type in the bank's search box.",
     bankViewer = "/erabank shows your bank and bags, and your other characters', from anywhere. Open each one's bank once to add it.",
+    queueHelper = "Your battleground queues on screen with the time waited. When one is ready: a sound even with game sounds off, the taskbar flashing and a countdown.",
+    bgTimers = "In a battleground, the countdown to the spirit healer's next resurrection wave while you're alive, so you know how long a death would cost.",
+    flagCarriers = "In Warsong Gulch, who carries each flag. Click a name to target them (out of a fight).",
     questItemTips = "An item's tooltip names the quests it's for, and says when you don't need it any more.",
     auctionPrices = "What an item goes for, on its tooltip. Click Scan Prices at the auction house to fill it in, once every 15 minutes at most.",
     commandPalette = "/erap opens a box: type part of a window's or option's name and press Enter. Set a key for it in Key Bindings > AddOns.",
@@ -559,7 +562,7 @@ local settingHelp = {
     rougeAuras = "Click to show or hide RougeUI's tweaks for your buffs and your target's.",
     rougeMisc = "Click to show or hide scoreboard colours, ready checks, the spell queue and arena numbers.",
     rougeFramesDarkness = "How dark the frame art is. 100% is black. Elite frames keep their gold.",
-    rougeFramesClassNames = "Player names on your frame, your target's and focus's in their class colour.",
+    rougeFramesClassNames = "Player names on your frame, your target's and focus's in their class colour, on every frame look. Needs Unit Frames.",
     rougeFramesOutline = "A ring in the class colour round a player target's portrait.",
     rougeFramesPlate = "The name's plate dark, or in the class colour (NPCs in their reaction colour). Shows with Name: On a plate.",
     rougeFramesYou = "Your own frame plain, or wearing the elite, rare or rare elite art.",
@@ -1475,6 +1478,12 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
             if EraUI.SyncClassicQoL then EraUI:SyncClassicQoL() end
             return
         end
+        if key=="queueHelper" or key=="bgTimers" or key=="flagCarriers" then
+            if EraUI.modules.PvPExtras then EraUI.modules.PvPExtras:Refresh() end
+            local names={queueHelper="Queue Helper",bgTimers="Battleground Timers",flagCarriers="Flag Carriers"}
+            EraUI:Status(names[key].." "..(value and "enabled." or "disabled."))
+            return
+        end
         if key=="plainNameStrip" or key=="darkNameStrip" then
             if EraUI.modules.ClassAccents then EraUI.modules.ClassAccents:RefreshFrames() end
             return
@@ -1820,6 +1829,9 @@ local function BuildLookRows(frame)
     health.searchText = health.searchText .. " class coloured colored health bar bars hp unit frames"
     local reaction = MakeCheck(frame, "NPC Reaction Colours", "classColourHealthReaction", nil, "Mobs' health red, yellow or green.", false)
     reaction.searchText = reaction.searchText .. " npc mob hostile neutral friendly yellow red health bar class coloured colored"
+    -- Class-coloured Names: on every frame look since 30 Dec 2026 (was under RougeUI's Frame Extras; same key, so a tick carries over).
+    local names = MakeCheck(frame, "Class-coloured Names", "rougeFramesClassNames", nil, "Player names on your frame, target and focus in their class colour.", false)
+    names.searchText = names.searchText .. " class colour coloured colored name names target focus player frame"
     MakeCheck(frame, "Class-coloured Cast Border", "castBarClassBorder", nil, "Class-coloured outlines on players' cast bars. NPCs keep theirs.", false)
     local strip = MakeCheck(frame, "Plain Target Name Strip", "plainNameStrip", nil, "The target's and focus's name strip keeps the game's colour, not a class colour.", false)
     strip.searchText = strip.searchText .. " class coloured colored name background bar reputation reaction"
@@ -2048,6 +2060,13 @@ local function BuildToggleRows(frame)
     quiet.searchText = quiet.searchText .. " whats new what's new changelog update notes popup pop-up pop up window"
     local fishing = MakeCheck(frame, "Easy Fishing", "easyFishing", nil, "Double right-click casts Fishing.", false)
     fishing.searchText = fishing.searchText .. " fish fishing pole cast double click"
+    -- Battlegrounds (Screen & Cursor > Battlegrounds, Modules/PvPExtras.lua).
+    local queueRow = MakeCheck(frame, "Queue Helper", "queueHelper", nil, "Queue times, a sound and countdown when ready.", false)
+    queueRow.searchText = queueRow.searchText .. " battleground queue pvp wait ready invite"
+    local bgRow = MakeCheck(frame, "Battleground Timers", "bgTimers", nil, "The countdown to the next rez wave.", false)
+    bgRow.searchText = bgRow.searchText .. " battleground spirit healer resurrect timer pvp"
+    local flagRow = MakeCheck(frame, "Flag Carriers", "flagCarriers", nil, "Who carries each flag in Warsong Gulch.", false)
+    flagRow.searchText = flagRow.searchText .. " warsong gulch flag carrier wsg pvp target"
     -- Rows on several pages (Core/SettingsNav.lua says which): name, key,
     -- the few words under it, and more words search finds it by.
     for _, row in ipairs({
@@ -2755,8 +2774,7 @@ local function BuildRougeRows(frame)
     Group("rougeButtons", "Action Buttons", "Open the skins and action button options.", "action bar buttons skin")
     Group("rougeAuras", "Aura Tweaks", "Open the tweaks for buffs and debuffs.", "auras buffs")
     Group("rougeMisc", "Misc", "Open the scoreboard, ready check, spell queue and arena options.", "misc")
-    -- Frame extras (needs RougeUI Inspired Frames).
-    Check("rougeFramesClassNames", "Class-coloured Names", "Player names in their class colour.", "class colour name")
+    -- Frame extras (needs RougeUI Inspired Frames). (Class-coloured Names moved to Class Colours, 30 Dec 2026.)
     Check("rougeFramesOutline", "Class Ring", "A class-coloured ring round a player target's portrait.", "class outline portrait")
     local plate = Pick("rougeFramesPlate", "Plate Colour", {"Dark", "Class"}, {"dark", "class"}, "The name plate dark or class-coloured.")
     plate.searchText = plate.searchText .. " class coloured name plate"

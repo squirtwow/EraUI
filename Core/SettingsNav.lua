@@ -61,10 +61,10 @@ local TABS = {
                 S("Bars and windows", {"darkMenuBar", "darkBagButtons", "darkBagAddonSlots", "darkWindows", "blackPages"})}},
             {id = "classcol", name = "Class Colours", sections = {
                 S("Class colours", {"classColors", "tooltipClassColours", "classColourFriends", "classColourFriendsLevel", "classColourBorders", "classColourHealth", "classColourHealthReaction",
-                    "castBarClassBorder", "plainNameStrip", "darkNameStrip"})}},
+                    "rougeFramesClassNames", "castBarClassBorder", "plainNameStrip", "darkNameStrip"})}},
             {id = "rouge", name = "RougeUI Inspired", sections = {S("Unit frames", {"rougeFrames", "rougeFramesBars", "rougeFramesDarkness", "rougeFramesName",
                 "rougeFramesHealth", "rougeFramesNumbers", "rougeFramesText", "rougeFramesRing", "rougeFramesShield", "rougeFramesElite",
-                "rougeExtras", "rougeFramesClassNames", "rougeFramesOutline", "rougeFramesPlate", "rougeFramesPlateDark", "rougeFramesYou", "rougeFramesHealthSize", "rougeFramesPowerSize", "rougeFramesFont", "rougeFramesShieldFade", "rougeFramesPowerCustom", "rougeFramesPowerColour", "rougeFramesCombat", "rougeFramesTicker", "rougeFramesPartyText"}),
+                "rougeExtras", "rougeFramesOutline", "rougeFramesPlate", "rougeFramesPlateDark", "rougeFramesYou", "rougeFramesHealthSize", "rougeFramesPowerSize", "rougeFramesFont", "rougeFramesShieldFade", "rougeFramesPowerCustom", "rougeFramesPowerColour", "rougeFramesCombat", "rougeFramesTicker", "rougeFramesPartyText"}),
                 -- RougeUI's other options, one tick a group that folds its options out (Squirt, 29 Dec 2026).
                 S("Tweaks", {"rougeHide", "rougeHideHitText", "rougeHideGroupText", "rougeHidePetText", "rougeHideStance", "rougeHideToTDebuffs", "rougeHideRoleIcons",
                     "rougeButtons", "rougeBar", "rougeLighterCooldowns", "rougeMenuDarkness", "rougeMenuGrey", "rougeButtonTheme", "rougeButtonBrightness", "rougeRangeColour", "rougeKeyPress", "rougeKeyDown",
@@ -224,6 +224,8 @@ local TABS = {
                 -- Jump Counter (Modules/JumpCounter.lua): its switch, then
                 -- its options, shown only while it's on (SHOWN_WITH).
                 S("Jump counter", {"jumpCounter", "jumpCounterUnlock", "jumpCounterAll", "jumpCounterPlace"})}},
+            -- Battlegrounds (2026-12-30): queues, the rez wave and flag carriers.
+            {id = "pvpextras", name = "Battlegrounds", sections = {S("Battlegrounds", {"queueHelper", "bgTimers", "flagCarriers"})}},
             {id = "cursor", name = "Cursor", sections = {
                 S("Cursor ring", {"cursorRing", "cursorRingClassColour", "cursorRingSize", "cursorRingThickness"}),
                 S("Cast ring and trail", {"cursorCastRing", "cursorCastClassColour", "cursorCastSize", "cursorCastOpacity",
