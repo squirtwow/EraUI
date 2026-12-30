@@ -18,18 +18,27 @@ local function PlayerColour(unit)
  local player=UnitIsPlayer(unit)
  if not Public(player) or not player then return end
  local _,class=UnitClass(unit)
- if not Public(class) then return end
- if class=="PALADIN" then return .96,.55,.73 end
+ -- In a battleground an enemy's class is hidden: the game's own colour for
+ -- it (hidden numbers, only handed on to SetVertexColor).
+ if not Public(class) then
+  local Look=EraUI.Look
+  if Look and Look.ClassColour then
+   local found,r,g,b=Look.ClassColour(unit)
+   if found then return true,r,g,b end
+  end
+  return
+ end
+ if class=="PALADIN" then return true,.96,.55,.73 end
  local colour=(CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[class]) or (RAID_CLASS_COLORS and RAID_CLASS_COLORS[class])
- if colour then return colour.r,colour.g,colour.b end
+ if colour then return true,colour.r,colour.g,colour.b end
 end
 local function Paint(texture,state)
  if state.writing then return end
  state.writing=true
- local r,g,b=PlayerColour(state.unit)
+ local found,r,g,b=PlayerColour(state.unit)
  -- Dark Name Strip: see-through black for everyone (a player asked, 2026-12-29).
  if EraUI:GetSetting("enabled") and EraUI:GetSetting("unitFrames") and EraUI:GetSetting("darkNameStrip") then texture:SetVertexColor(0,0,0,.5)
- elseif r then texture:SetVertexColor(r,g,b,1)
+ elseif found then texture:SetVertexColor(r,g,b,1)
  elseif state.original then texture:SetVertexColor(unpack(state.original)) end
  state.writing=false
 end

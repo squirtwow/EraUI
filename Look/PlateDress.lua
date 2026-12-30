@@ -153,10 +153,10 @@ function P.Colour(unitFrame)
     local person = UnitIsPlayer(unit)
     if Look.Secret(person) or not person then return end
     if ns.db and ns.db.classColorPlates == true then
-        local _, class = UnitClass(unit)
-        if Look.Secret(class) then return end
-        local r, g, b = Unpack(type(class) == "string" and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class] or nil)
-        if r then health:SetStatusBarColor(r, g, b) end
+        -- (In a battleground an enemy's class is hidden; Look.ClassColour
+        -- then hands back the game's own colour for it.)
+        local found, r, g, b = Look.ClassColour(unit)
+        if found then health:SetStatusBarColor(r, g, b) end
         return
     end
     local friend = UnitIsFriend("player", unit)
