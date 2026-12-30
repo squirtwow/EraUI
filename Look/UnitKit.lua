@@ -210,10 +210,9 @@ local function Feed(bar, value, most)
 end
 
 -- A battleground enemy's hidden class colour (Look.ClassColour), laid over a
--- health bar's fill by a frame of EraUI's own parented to UIParent, so
--- nothing inside the game's unit frame is given a hidden value. It follows
--- the fill (anchored to it), sits one level above the bar and hides itself
--- once the bar isn't visible.
+-- health bar by a bar of EraUI's own (the game's own unit frame pieces are
+-- never given a hidden value). It sits one level above the health bar and
+-- hides itself once that bar isn't visible.
 -- (Kept in weak tables: own[bar] = its tint frame, parts[tint] = the tint's texture.)
 local own = Look.Weak and Look.Weak() or setmetatable({}, { __mode = "k" })
 local parts = Look.Weak and Look.Weak() or setmetatable({}, { __mode = "k" })
@@ -226,11 +225,18 @@ local function WantsClass()
     return Look.Saved().classColorHealth == true
 end
 
+-- The layer is a status bar of EraUI's own over the health bar, given the same
+-- (hidden) health and the hidden colour: a bar takes both, and its fill follows
+-- the health by itself (a texture pinned to the game's fill can't be sized,
+-- since that fill's size is hidden too). It sits in the health bar's own
+-- holder (EraUI's cover frame): parented to UIParent the game never draws a
+-- bar fed hidden health (seen in game 30 Dec).
 local function MakeTint(bar)
-    local made = CreateFrame("Frame", nil, UIParent)
+    local made = CreateFrame("StatusBar", nil, bar:GetParent())
     made:EnableMouse(false)
     made:SetAllPoints(bar)
-    parts[made] = made:CreateTexture(nil, "ARTWORK")
+    made:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
+    parts[made] = made:GetStatusBarTexture()
     made:SetScript("OnUpdate", function(self) if not bar:IsVisible() then self:Hide() end end)
     made:Hide()
     own[bar] = made
@@ -245,16 +251,12 @@ function UF.HiddenTint(bar, unit)
         local _, class = UnitClass(unit)
         if not Look.Secret(person) and person and Look.Secret(class) then
             local found, r, g, b = Look.ClassColour(unit)
-            local fill = found and bar:GetStatusBarTexture()
-            if fill then
+            if found then
                 tint = tint or MakeTint(bar)
-                local paint = parts[tint]
                 tint:SetFrameStrata(bar:GetFrameStrata())
                 tint:SetFrameLevel((Look.Number(bar:GetFrameLevel()) or 1) + 1)
-                paint:SetTexture(fill:GetTexture())
-                paint:ClearAllPoints()
-                paint:SetAllPoints(fill)
-                local ok, problem = pcall(paint.SetVertexColor, paint, r, g, b)
+                Feed(tint, UnitHealth(unit), UnitHealthMax(unit))
+                local ok, problem = pcall(tint.SetStatusBarColor, tint, r, g, b)
                 if ok then
                     show = true
                     Look.classCheck.shown = Look.classCheck.shown + 1
@@ -266,6 +268,26 @@ function UF.HiddenTint(bar, unit)
         end
     end
     if tint then tint:SetShown(show) end
+end
+
+-- For the bug report: each colour layer's state against its bar (visible,
+-- size, strata and level), so a layer that never shows can be told apart.
+function UF.TintInfo()
+    local out = {}
+    for bar, tint in pairs(own) do
+        local paint, fill = parts[tint], bar:GetStatusBarTexture()
+        local function Size(region)
+            if not region then return "-" end
+            local w, h = Look.Number(region:GetWidth()), Look.Number(region:GetHeight())
+            return string.format("%sx%s", w and string.format("%.0f", w) or "?", h and string.format("%.0f", h) or "?")
+        end
+        out[#out + 1] = string.format("layer shown %s visible %s %s %s/%s, paint %s alpha %s; bar visible %s %s %s/%s alpha %s, fill %s",
+            tostring(tint:IsShown()), tostring(tint:IsVisible()), Size(tint), tostring(tint:GetFrameStrata()),
+            tostring(Look.Number(tint:GetFrameLevel())), Size(paint), tostring(Look.Number(paint and paint:GetAlpha())),
+            tostring(bar:IsVisible()), Size(bar), tostring(bar:GetFrameStrata()), tostring(Look.Number(bar:GetFrameLevel())),
+            tostring(Look.Number(bar:GetEffectiveAlpha())), Size(fill))
+    end
+    return out
 end
 
 function UF.FillHealth(bar, unit)

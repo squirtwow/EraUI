@@ -184,6 +184,7 @@ local function ClassCheckLine()
     return string.format("\nHidden class colours: asked %d, given %d, failed %d, shown %d, refused %d%s",
         check.asked, check.given, check.failed, check.shown, check.refused,
         check.error and (" (" .. check.error .. ")") or "")
+        .. ((Look.UF and Look.UF.TintInfo) and ("\n  " .. table.concat(Look.UF.TintInfo(), "\n  ")) or "")
 end
 
 function ns.StatusText()
