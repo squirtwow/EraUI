@@ -214,7 +214,9 @@ end
 -- nothing inside the game's unit frame is given a hidden value. It follows
 -- the fill (anchored to it), sits one level above the bar and hides itself
 -- once the bar isn't visible.
-local tints = Look.Weak and Look.Weak() or setmetatable({}, { __mode = "k" })
+-- (Kept in weak tables: own[bar] = its tint frame, parts[tint] = the tint's texture.)
+local own = Look.Weak and Look.Weak() or setmetatable({}, { __mode = "k" })
+local parts = Look.Weak and Look.Weak() or setmetatable({}, { __mode = "k" })
 
 local function WantsClass()
     if UF.RingOn() then
@@ -225,19 +227,19 @@ local function WantsClass()
 end
 
 local function MakeTint(bar)
-    local tint = CreateFrame("Frame", nil, UIParent)
-    tint:EnableMouse(false)
-    tint:SetAllPoints(bar)
-    tint.fill = tint:CreateTexture(nil, "ARTWORK")
-    tint:SetScript("OnUpdate", function(self) if not bar:IsVisible() then self:Hide() end end)
-    tint:Hide()
-    tints[bar] = tint
-    return tint
+    local made = CreateFrame("Frame", nil, UIParent)
+    made:EnableMouse(false)
+    made:SetAllPoints(bar)
+    parts[made] = made:CreateTexture(nil, "ARTWORK")
+    made:SetScript("OnUpdate", function(self) if not bar:IsVisible() then self:Hide() end end)
+    made:Hide()
+    own[bar] = made
+    return made
 end
 
 function UF.HiddenTint(bar, unit)
     if not bar then return end
-    local tint, show = tints[bar], false
+    local tint, show = own[bar], false
     if unit and WantsClass() then
         local person = UnitIsPlayer(unit)
         local _, class = UnitClass(unit)
@@ -246,19 +248,19 @@ function UF.HiddenTint(bar, unit)
             local fill = found and bar:GetStatusBarTexture()
             if fill then
                 tint = tint or MakeTint(bar)
+                local paint = parts[tint]
                 tint:SetFrameStrata(bar:GetFrameStrata())
                 tint:SetFrameLevel((Look.Number(bar:GetFrameLevel()) or 1) + 1)
-                tint.fill:SetTexture(fill:GetTexture())
-                tint.fill:ClearAllPoints()
-                tint.fill:SetAllPoints(fill)
-                local ok, problem = pcall(tint.fill.SetVertexColor, tint.fill, r, g, b)
-                local check = Look.classCheck
+                paint:SetTexture(fill:GetTexture())
+                paint:ClearAllPoints()
+                paint:SetAllPoints(fill)
+                local ok, problem = pcall(paint.SetVertexColor, paint, r, g, b)
                 if ok then
                     show = true
-                    check.shown = check.shown + 1
+                    Look.classCheck.shown = Look.classCheck.shown + 1
                 else
-                    check.refused = check.refused + 1
-                    check.error = tostring(problem)
+                    Look.classCheck.refused = Look.classCheck.refused + 1
+                    Look.classCheck.error = tostring(problem)
                 end
             end
         end
