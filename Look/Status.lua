@@ -176,6 +176,16 @@ local function BlockedSection()
     return table.concat(out, "\n")
 end
 
+-- What the battleground class colours did this session (only once one was
+-- asked for): hidden classes asked, colours given, laid over a bar, refused.
+local function ClassCheckLine()
+    local check = Look.classCheck
+    if type(check) ~= "table" or check.asked == 0 then return "" end
+    return string.format("\nHidden class colours: asked %d, given %d, failed %d, shown %d, refused %d%s",
+        check.asked, check.given, check.failed, check.shown, check.refused,
+        check.error and (" (" .. check.error .. ")") or "")
+end
+
 function ns.StatusText()
     local _, version, build, _, toc = Quietly(GetBuildInfo)
     local knownLocale, locale = Quietly(GetLocale)
@@ -196,7 +206,7 @@ function ns.StatusText()
         #changed > 0 and Wrapped("Settings changed: ", changed) or "Settings changed: none, all as shipped",
         #others > 0 and Wrapped("Other addons on (" .. #others .. "): ", others) or "Other addons on (0): none",
         BlockedSection(),
-    }, "\n")
+    }, "\n") .. ClassCheckLine()
 end
 
 ---------------------------------------------------------------------------

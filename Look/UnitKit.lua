@@ -209,8 +209,68 @@ local function Feed(bar, value, most)
     return true
 end
 
+-- A battleground enemy's hidden class colour (Look.ClassColour), laid over a
+-- health bar's fill by a frame of EraUI's own parented to UIParent, so
+-- nothing inside the game's unit frame is given a hidden value. It follows
+-- the fill (anchored to it), sits one level above the bar and hides itself
+-- once the bar isn't visible.
+local tints = Look.Weak and Look.Weak() or setmetatable({}, { __mode = "k" })
+
+local function WantsClass()
+    if UF.RingOn() then
+        local mode = UF.Setting("rougeFramesHealth")
+        return mode ~= "green" and mode ~= "reaction"
+    end
+    return Look.Saved().classColorHealth == true
+end
+
+local function MakeTint(bar)
+    local tint = CreateFrame("Frame", nil, UIParent)
+    tint:EnableMouse(false)
+    tint:SetAllPoints(bar)
+    tint.fill = tint:CreateTexture(nil, "ARTWORK")
+    tint:SetScript("OnUpdate", function(self) if not bar:IsVisible() then self:Hide() end end)
+    tint:Hide()
+    tints[bar] = tint
+    return tint
+end
+
+function UF.HiddenTint(bar, unit)
+    if not bar then return end
+    local tint, show = tints[bar], false
+    if unit and WantsClass() then
+        local person = UnitIsPlayer(unit)
+        local _, class = UnitClass(unit)
+        if not Look.Secret(person) and person and Look.Secret(class) then
+            local found, r, g, b = Look.ClassColour(unit)
+            local fill = found and bar:GetStatusBarTexture()
+            if fill then
+                tint = tint or MakeTint(bar)
+                tint:SetFrameStrata(bar:GetFrameStrata())
+                tint:SetFrameLevel((Look.Number(bar:GetFrameLevel()) or 1) + 1)
+                tint.fill:SetTexture(fill:GetTexture())
+                tint.fill:ClearAllPoints()
+                tint.fill:SetAllPoints(fill)
+                local ok, problem = pcall(tint.fill.SetVertexColor, tint.fill, r, g, b)
+                local check = Look.classCheck
+                if ok then
+                    show = true
+                    check.shown = check.shown + 1
+                else
+                    check.refused = check.refused + 1
+                    check.error = tostring(problem)
+                end
+            end
+        end
+    end
+    if tint then tint:SetShown(show) end
+end
+
 function UF.FillHealth(bar, unit)
-    if bar and Feed(bar, UnitHealth(unit), UnitHealthMax(unit)) then bar:SetStatusBarColor(Look.HealthColor(unit)) end
+    if bar and Feed(bar, UnitHealth(unit), UnitHealthMax(unit)) then
+        bar:SetStatusBarColor(Look.HealthColor(unit))
+        UF.HiddenTint(bar, unit)
+    end
 end
 
 function UF.FillPower(bar, unit)
