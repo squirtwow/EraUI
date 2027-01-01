@@ -81,4 +81,39 @@ passes = 0
 Module:Refresh()
 Equal(passes .. " " .. ActionButton1HotKey:GetAlpha(), "1 1", "a switch applies at once, the label back")
 
+-- White Zone Name: white after each of the game's own colours, live, and the
+-- game's colour back when it goes off.
+do
+    local colour
+    MinimapZoneText = { SetTextColor = function(_, r, g, b) colour = r .. "," .. g .. "," .. b end }
+    local kind = "sanctuary"
+    C_PvP = { GetZonePVPInfo = function() return kind end }
+    NORMAL_FONT_COLOR = { r = 1, g = .82, b = 0 }
+    Minimap_Update = function() MinimapZoneText:SetTextColor(.41, .8, .94) end
+    local hooks = 0
+    hooksecurefunc = function(name, after)
+        if name ~= "Minimap_Update" then return end
+        hooks = hooks + 1
+        local before = _G[name]
+        _G[name] = function() before(); after() end
+    end
+    Module:Refresh()
+    Equal(tostring(colour) .. " " .. hooks, "nil 0", "White Zone Name off: nothing touched or hooked")
+    settings.whiteZoneName = true
+    Module:Refresh()
+    Equal(colour, "1,1,1", "switched on: white at once")
+    colour = nil
+    Minimap_Update()
+    Equal(colour, "1,1,1", "a new zone: white again after the game's blue")
+    Module:Refresh()
+    Equal(hooks, 1, "one hook only")
+    settings.whiteZoneName = false
+    Module:Refresh()
+    Equal(colour, "0.41,0.8,0.94", "switched off: the game's colour back")
+    Minimap_Update()
+    Equal(colour, "0.41,0.8,0.94", "and left alone after that")
+    settings.whiteZoneName = true; Module:Refresh(); kind = nil; settings.whiteZoneName = false; Module:Refresh()
+    Equal(colour, "1,0.82,0", "a zone nobody holds: the game's gold")
+end
+
 print("Convenience checks passed: " .. checks .. " assertions.")

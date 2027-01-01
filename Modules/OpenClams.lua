@@ -33,6 +33,26 @@ local function IsClam(info)
         and Public(info.itemName) and type(info.itemName) == "string" and info.itemName:find("Clam$") ~= nil
 end
 
+-- All Containers (under Open Clams, 2026-12-30): any other item with loot
+-- (sacks, pouches, a lockbox once it's picked), unless its tooltip says it's
+-- still locked.
+local function StillLocked(bag, slot)
+    local tip = C_TooltipInfo and C_TooltipInfo.GetBagItem
+    if not tip then return false end
+    local ok, data = pcall(tip, bag, slot)
+    if not ok or type(data) ~= "table" or type(data.lines) ~= "table" then return false end
+    for i = 2, math.min(#data.lines, 6) do
+        local text = type(data.lines[i]) == "table" and data.lines[i].leftText
+        if Public(text) and text == (LOCKED or "Locked") then return true end
+    end
+    return false
+end
+local function IsOpenable(info, bag, slot)
+    if IsClam(info) then return true end
+    if EraUI:GetSetting("openContainers") ~= true then return false end
+    return type(info) == "table" and Public(info.hasLoot) and info.hasLoot == true and not StillLocked(bag, slot)
+end
+
 -- The first clam that can be opened now, its icon, and how many you carry.
 function Clams:Find()
     local api = C_Container
@@ -43,7 +63,7 @@ function Clams:Find()
         if Public(slots) and type(slots) == "number" then
             for s = 1, slots do
                 local info = api.GetContainerItemInfo(b, s)
-                if IsClam(info) then
+                if IsOpenable(info, b, s) then
                     local stack = Public(info.stackCount) and tonumber(info.stackCount) or 1
                     count = count + stack
                     if not bag and Public(info.isLocked) and not info.isLocked then

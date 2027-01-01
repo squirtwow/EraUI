@@ -592,15 +592,47 @@ function Look.PowerColor(unit)
     return 0, 0, 1
 end
 
+-- A player's class colour: true, r, g, b (nil when there's none). In a
+-- battleground the game hides an enemy's class from addons; then the game's
+-- own C_ClassColor (which takes the hidden class) gives the colour, as hidden
+-- numbers too. Those may only be handed to a colour setter (SetStatusBarColor,
+-- SetVertexColor, SetTextColor): never compared, tested or worked out with.
+-- So the first return says whether there's a colour.
+-- Look.classCheck counts what happened, for the bug report (/era report).
+Look.classCheck = { asked = 0, given = 0, failed = 0, shown = 0, refused = 0 }
+function Look.ClassColour(unit)
+    if not unit then return nil end
+    local _, class = UnitClass(unit)
+    if Look.Secret(class) then
+        local check = Look.classCheck
+        check.asked = check.asked + 1
+        if C_ClassColor and C_ClassColor.GetClassColor then
+            local ok, colour = pcall(C_ClassColor.GetClassColor, class)
+            if ok and type(colour) == "table" then
+                check.given = check.given + 1
+                return true, colour.r, colour.g, colour.b
+            end
+            check.error = not ok and tostring(colour) or check.error
+        end
+        check.failed = check.failed + 1
+        return nil
+    end
+    local colour = type(class) == "string" and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+    if colour then return true, colour.r, colour.g, colour.b end
+end
+
 -- Green, or a player's class colour while "Class colored unit frames" is on.
 function Look.HealthColor(unit)
     if Look.Saved().classColorHealth == true and unit then
         local person = UnitIsPlayer(unit)
         if not Look.Secret(person) and person then
+            -- (A hidden class is never put on the bar itself: UF.HiddenTint
+            -- lays it over the bar from outside the game's frame.)
             local _, class = UnitClass(unit)
-            local colour = not Look.Secret(class) and type(class) == "string" and RAID_CLASS_COLORS
-                and RAID_CLASS_COLORS[class]
-            if colour then return colour.r, colour.g, colour.b end
+            if not Look.Secret(class) then
+                local found, r, g, b = Look.ClassColour(unit)
+                if found then return r, g, b end
+            end
         elseif not Look.Secret(person) and Look.Saved().reactionColorHealth == true then
             -- NPC Reaction Colours: hostile red, neutral yellow, friendly green.
             local reaction = UnitReaction and UnitReaction(unit, "player")

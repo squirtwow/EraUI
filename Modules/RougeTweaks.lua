@@ -333,7 +333,7 @@ end
 -- EraUI's Classic bar dresses them.
 local MICRO_FALLBACK = { "CharacterMicroButton", "SpellbookMicroButton", "TalentMicroButton", "PlayerSpellsMicroButton",
     "ProfessionMicroButton", "AchievementMicroButton", "QuestLogMicroButton", "GuildMicroButton", "LFDMicroButton",
-    "CollectionsMicroButton", "EJMicroButton", "HelpMicroButton", "StoreMicroButton", "MainMenuMicroButton",
+    "CollectionsMicroButton", "EJMicroButton", "HousingMicroButton", "HelpMicroButton", "StoreMicroButton", "MainMenuMicroButton",
     "EraUIClassicWorldMapMicroButton", "EraUIClassicHelpMicroButton" }
 local menuTinted = Weak() -- a menu button this file tinted: true
 local function MicroButtons()
@@ -519,6 +519,20 @@ local function AfterDuration(button)
     local duration = type(button) == "table" and button.Duration
     if not duration or not duration.GetText then return end
     Fade(duration, On("rougeAuraHideTimers"))
+    -- Clock Timers (2026-12-30): a minute or more as 1:23 (or 1:02:03),
+    -- from the seconds the game just gave its update; under a minute stays.
+    if not trimming and On("rougeAuraClock") then
+        local left = button.eraTimeLeft
+        if not Secret(left) and type(left) == "number" and left >= 60 then
+            local whole = math.floor(left)
+            local text = whole >= 3600 and string.format("%d:%02d:%02d", math.floor(whole / 3600), math.floor(whole % 3600 / 60), whole % 60)
+                or string.format("%d:%02d", math.floor(whole / 60), whole % 60)
+            trimming = true
+            duration:SetText(text)
+            trimming = false
+            return
+        end
+    end
     if trimming or not On("rougeAuraTimeGap") then return end
     local text = duration:GetText()
     if Secret(text) or type(text) ~= "string" or not text:find(" ", 1, true) then return end
@@ -538,7 +552,10 @@ end
 local function HookAura(button)
     if auraHooked[button] then return end
     auraHooked[button] = true
-    Look.Hook(button, "UpdateDuration", AfterDuration, "rouge")
+    Look.Hook(button, "UpdateDuration", function(self, timeLeft)
+        self.eraTimeLeft = timeLeft
+        AfterDuration(self)
+    end, "rouge")
     Look.Hook(button, "SetAlpha", AfterAlpha, "rouge")
     -- The game writes the time straight onto its text too: after each write.
     local duration = button.Duration
@@ -550,7 +567,7 @@ local function HookAura(button)
 end
 
 local function Auras()
-    local any = On("rougeAuraTimeGap") or On("rougeAuraNoFade") or On("rougeAuraHideTimers")
+    local any = On("rougeAuraTimeGap") or On("rougeAuraNoFade") or On("rougeAuraHideTimers") or On("rougeAuraClock")
     for _, button in ipairs(AuraButtons()) do
         if any then HookAura(button) end
         if auraHooked[button] then
@@ -572,7 +589,7 @@ end
 function Tweaks:RefreshAuras()
     SkinAuras()
     for _, button in ipairs(AuraButtons()) do
-        if On("rougeAuraTimeGap") or On("rougeAuraNoFade") or On("rougeAuraHideTimers") then HookAura(button) end
+        if On("rougeAuraTimeGap") or On("rougeAuraNoFade") or On("rougeAuraHideTimers") or On("rougeAuraClock") then HookAura(button) end
         if auraHooked[button] then AfterDuration(button) end
     end
 end
@@ -653,14 +670,94 @@ end
 ---------------------------------------------------------------------------
 
 -- The battleground scoreboard's names in their class colour.
+-- During a match the game hides every player's class (and name) on the
+-- scoreboard: then a name of EraUI's own, in a frame of its own on the row,
+-- takes the hidden name and the game's colour for the hidden class, and the
+-- game's name is faded under it (the game's name is never given a hidden
+-- value). scoreCopies[row] = the copy. (2026-12-30)
+local scoreCopies = setmetatable({}, { __mode = "k" })
+
+local function Uncopy(row, label)
+    local copy = scoreCopies[row]
+    if copy and copy:IsShown() then
+        copy:Hide()
+        if label then label:SetAlpha(1) end
+    end
+end
+
+local function CopyName(row, label, class)
+    if not (C_ClassColor and C_ClassColor.GetClassColor) then return false end
+    local ok, colour = pcall(C_ClassColor.GetClassColor, class)
+    if not ok or type(colour) ~= "table" then return false end
+    local copy = scoreCopies[row]
+    if not copy then
+        local holder = CreateFrame("Frame", nil, row)
+        holder:SetAllPoints(row)
+        holder:EnableMouse(false)
+        copy = holder:CreateFontString(nil, "OVERLAY")
+        copy:SetWordWrap(false)
+        scoreCopies[row] = copy
+    end
+    local object = label:GetFontObject()
+    if object then copy:SetFontObject(object) end
+    local font, size, flags = label:GetFont()
+    if font then copy:SetFont(font, size, flags) end
+    copy:SetJustifyH(label:GetJustifyH() or "LEFT")
+    copy:ClearAllPoints()
+    copy:SetAllPoints(label)
+    copy:SetText(label:GetText())
+    if not pcall(copy.SetTextColor, copy, colour.r, colour.g, colour.b) then return false end
+    copy:Show()
+    label:SetAlpha(0)
+    return true
+end
+
+-- Forever's scoreboard is the match scoreboard (Blizzard_PVPMatch): each name
+-- is a cell filled by PVPCellNameMixin:Populate with the row's data, class
+-- token included (hidden during a match). Post-hooked: a readable class
+-- colours the name, a hidden one goes on the copy above.
+local function ScoreName(cell, rowData)
+    local label = type(cell) == "table" and cell.text
+    if not label then return end
+    if not On("rougeScoreboard") or type(rowData) ~= "table" then Uncopy(cell, label) return end
+    local class = rowData.classToken
+    if Secret(class) then
+        if not CopyName(cell, label, class) then Uncopy(cell, label) end
+        return
+    end
+    Uncopy(cell, label)
+    local colour = type(class) == "string" and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+    if colour then label:SetTextColor(colour.r, colour.g, colour.b) end
+end
+
+local scoreWatch
+local function HookMatchScoreboard()
+    if PVPCellNameMixin then
+        Look.Hook(PVPCellNameMixin, "Populate", ScoreName, "rouge")
+        return
+    end
+    if scoreWatch then return end
+    scoreWatch = CreateFrame("Frame")
+    scoreWatch:RegisterEvent("ADDON_LOADED")
+    scoreWatch:SetScript("OnEvent", function(self, _, name)
+        if name ~= "Blizzard_PVPMatch" or not PVPCellNameMixin then return end
+        self:UnregisterAllEvents()
+        Look.Hook(PVPCellNameMixin, "Populate", ScoreName, "rouge")
+    end)
+end
+
 local function ColourScoreboard()
-    if not On("rougeScoreboard") or not GetBattlefieldScore then return end
+    if not On("rougeScoreboard") or not GetBattlefieldScore then
+        for row in pairs(scoreCopies) do Uncopy(row, Path(row, "name", "text")) end
+        return
+    end
     for i = 1, 80 do
         local row = _G["WorldStateScoreButton" .. i]
         local label = row and Path(row, "name", "text")
         if not row then break end
         if label and row.index then
             local class = select(10, GetBattlefieldScore(row.index))
+            if not (Secret(class) and CopyName(row, label, class)) then Uncopy(row, label) end
             local text = label:GetText()
             local colour = not Secret(class) and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
             if colour and not Secret(text) and type(text) == "string" and text ~= "" and not text:find("|c", 1, true) then
@@ -725,7 +822,10 @@ function Tweaks:Refresh()
     Auras()
     AuraSize()
     Dispellable()
-    if On("rougeScoreboard") then Look.HookGlobal("WorldStateScoreFrame_Update", ColourScoreboard, "rouge") end
+    if On("rougeScoreboard") then
+        Look.HookGlobal("WorldStateScoreFrame_Update", ColourScoreboard, "rouge")
+        HookMatchScoreboard()
+    end
     if On("rougeArenaNumbers") then Look.HookGlobal("CompactUnitFrame_UpdateName", AfterPlateName, "rouge") end
 end
 

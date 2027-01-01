@@ -731,7 +731,7 @@ Ex.Status = function(_, text) said = text end
 f:Hide(); f:Show(); Flush2()
 Open(f, "group")
 equal(f.sectionAbout:GetText(), "Friends, guild, group finder, invites, healer mana and dispels.", "Group & Invites says it has healer mana")
-equal(Keys(f), "socialWindows,groupFinderPvp,blockDuels,blockPartyInvites,partyFromFriends,inviteFromWhispers,autoSummon,autoResurrect,releasePvP,pvpMarks,healerMana,dispelSquares",
+equal(Keys(f), "socialWindows,groupFinderPvp,blockDuels,blockPartyInvites,blockGuildInvites,partyFromFriends,inviteFromWhispers,autoSummon,autoResurrect,releasePvP,pvpMarks,healerMana,dispelSquares",
     "Healer Mana: its switch alone while it's off, after Invites and requests")
 local switch = f.checks.healerMana
 equal(switch.text:GetText() .. " " .. tostring(switch:GetChecked()), "Healer Mana false", "its tick, off")

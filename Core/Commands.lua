@@ -307,6 +307,8 @@ SLASH_ERAUI1 = "/eraui"
 SLASH_ERAUI2 = "/era"
 SlashCmdList.ERAUI = function(msg)
     msg = (msg or ""):lower():match("^%s*(.-)%s*$")
+    -- Commands a module adds of its own (Modules/HotbarExtras.lua: bgrep).
+    if type(EraUI.ExtraCommand) == "function" and EraUI.ExtraCommand(msg) then return end
 
     if msg == "combo status" then
         if EraUI.Classic and EraUI.Classic.ComboPointStatus then EraUI.Classic.ComboPointStatus() end;return

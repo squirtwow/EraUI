@@ -33,7 +33,9 @@ local Ring = {}
 UF.Ring = Ring
 
 local MEDIA = "Interface\\AddOns\\EraUI\\Media\\RougeUI\\"
-local TEXT_SIZES = { small = 10, medium = 12, large = 14 }
+-- Text Size is the name's, 8 to 16, kept as text ("9"); up to 1.12.0 it was one
+-- of these three words, which still count. The level is one smaller.
+local TEXT_SIZES = { small = 11, medium = 13, large = 15 }
 local FONT = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
 local NARROW = "Fonts\\ARIALN.TTF"
 local SPARK = "Interface\\CastingBar\\UI-CastingBar-Spark"
@@ -71,9 +73,15 @@ local function StyleName()
     return (style == "asuri" or style == "classic") and style or "thick"
 end
 local function Style() return STYLES[StyleName()] end
-local function Short() return Setting("rougeFramesNumbers") ~= "game" end
+-- EraUI's own numbers, Short or Full (the game's own are hidden under them).
+local function OwnNumbers() return Setting("rougeFramesNumbers") ~= "game" end
 local function Plate() return Setting("rougeFramesName") == "plate" end
-local function TextSize() return TEXT_SIZES[Setting("rougeFramesText")] or 12 end
+local function NameSize()
+    local saved = Setting("rougeFramesText")
+    local size = TEXT_SIZES[saved] or tonumber(saved)
+    if not size or size ~= size then return 13 end
+    return math.max(8, math.min(16, size))
+end
 -- The level (Level on): on Thick in the art's circle, on Asuri on the ring.
 local function LevelOn() return Setting("rougeFramesRing") ~= false end
 local function Circle() return StyleName() ~= "asuri" and LevelOn() end
@@ -147,6 +155,45 @@ local function TextFor(bar, holder, which, smaller)
     return text
 end
 
+-- Class-coloured Names for a battleground enemy, whose class (and name) the
+-- game hides: a name of EraUI's own in the frame's holder, over the game's
+-- name, given the hidden name and the hidden class colour (a font string takes
+-- both); the game's name is faded under it meanwhile and comes back after.
+-- The game's own name is never given a hidden value. (texts[label] = the copy.)
+local function HiddenName(frame, record, unit)
+    local main = Look.Path(frame, "TargetFrameContent", "TargetFrameContentMain")
+    local label = main and main.Name
+    if not label or not record.holder then return end
+    local copy, show = texts[label], false
+    if unit and On("rougeFramesClassNames") then
+        local person = UnitIsPlayer(unit)
+        local _, class = UnitClass(unit)
+        if not Look.Secret(person) and person and Look.Secret(class) then
+            local found, r, g, b = Look.ClassColour(unit)
+            if found then
+                if not copy then
+                    copy = record.holder:CreateFontString(nil, "OVERLAY")
+                    copy:SetJustifyH("CENTER")
+                    copy:SetWordWrap(false)
+                    texts[label] = copy
+                end
+                copy:ClearAllPoints()
+                copy:SetPoint("CENTER", label, "CENTER", 0, 0)
+                copy:SetWidth(115)
+                local font, size, flags = label:GetFont()
+                if font then copy:SetFont(font, size, flags) end
+                local name = UnitName(unit)
+                copy:SetText(name)
+                show = pcall(copy.SetTextColor, copy, r, g, b)
+            end
+        end
+    end
+    if copy then
+        copy:SetShown(show)
+        label:SetAlpha(show and 0 or 1)
+    end
+end
+
 local function HideTexts(record)
     for _, bar in ipairs({ record.health or false, record.power or false }) do
         if bar and texts[bar] then texts[bar]:Hide() end
@@ -178,17 +225,17 @@ end
 -- Numbers and colour (after each fill of EraUI's bars)
 ---------------------------------------------------------------------------
 
--- A number as the game writes it short (19.8K); a secret goes to the game's
--- own call as it is, never read.
-local function ShortNumber(value)
+-- A number as the game writes it short (19.8K), or whole (19800) with Numbers
+-- on Full; a secret goes to the game's own call as it is, never read.
+local function BarNumber(value)
     if not Look.Secret(value) and value == nil then return "" end
-    if AbbreviateNumbers then
+    if AbbreviateNumbers and Setting("rougeFramesNumbers") ~= "full" then
         local fine, text = pcall(AbbreviateNumbers, value)
         if fine then return text end
     end
     return value
 end
-Ring.ShortNumber = ShortNumber
+Ring.BarNumber = BarNumber
 
 -- A player's class colour, or nil (an NPC, or the game won't say).
 local function ClassColour(unit)
@@ -238,18 +285,20 @@ local function FillText(text, unit, which)
     elseif which == "power" and not Look.Secret(most) and (most == nil or most == 0) then
         text:SetText("")
     else
-        text:SetText(ShortNumber(which == "health" and UnitHealth(unit) or UnitPower(unit)))
+        text:SetText(BarNumber(which == "health" and UnitHealth(unit) or UnitPower(unit)))
     end
     text:Show()
 end
 
 local function AfterFill(bar, unit, which)
     if not bar then return end
+    local frame, record = OwnerOf(bar)
     if not UF.RingOn() then
         if texts[bar] then texts[bar]:Hide() end
+        -- RougeUI frames off: a battleground name copy goes, the game's name comes back.
+        if frame and record then HiddenName(frame, record, nil) end
         return
     end
-    local frame, record = OwnerOf(bar)
     if not frame then
         -- A party member's bar: its number with Party Numbers on.
         local member, party = PartyOwner(bar)
@@ -268,15 +317,22 @@ local function AfterFill(bar, unit, which)
             r, g, b = ReactionColour(unit)
         elseif mode ~= "green" then
             -- Class: players in theirs; an NPC has none, so its reaction's (Squirt, 30 Dec 2026).
-            r, g, b = ClassColour(unit)
-            if not r then r, g, b = ReactionColour(unit) end
+            -- A battleground enemy's class is hidden: UF.HiddenTint has already given the
+            -- bar the game's colour for it, so it's left alone here.
+            local person = UnitIsPlayer(unit)
+            local _, token = UnitClass(unit)
+            if not (not Look.Secret(person) and person and Look.Secret(token)) then
+                r, g, b = ClassColour(unit)
+                if not r then r, g, b = ReactionColour(unit) end
+            end
         end
         if r then bar:SetStatusBarColor(r, g, b) end
+        HiddenName(frame, record, unit)
     elseif On("rougeFramesPowerCustom") then
         local r, g, b = Hex(Setting("rougeFramesPowerColour"))
         if r then bar:SetStatusBarColor(r, g, b) end
     end
-    if not Short() then return end
+    if not OwnNumbers() then return end
     FillText(TextFor(bar, record.holder, which), unit, which)
 end
 
@@ -537,7 +593,7 @@ local function PlaceName(label, record, p, unit)
     if not label or not health then return end
     label:SetWidth(115)
     label:SetJustifyH("CENTER")
-    label:SetFont(FONT, TextSize() + 1, "OUTLINE")
+    label:SetFont(FONT, NameSize(), "OUTLINE")
     UF.KeepAt(label, "BOTTOM", health, "TOP", 0, Style().nameGap)
     p.plate:ClearAllPoints()
     if StyleName() == "classic" then
@@ -564,7 +620,7 @@ local function PlaceLevel(level, record, kind, skull)
     local spot = LEVEL_SPOT[kind] or LEVEL_SPOT.target
     local alpha = LevelOn() and 1 or 0
     if level then
-        level:SetFont(FONT, TextSize(), "OUTLINE")
+        level:SetFont(FONT, NameSize() - 1, "OUTLINE")
         UF.KeepAt(level, "CENTER", record.host, "TOPLEFT", spot[1], spot[2])
         Look.Alpha(level, alpha)
     end
@@ -590,8 +646,8 @@ local function Dress(frame, kind, record, container, main, classification)
     PutChain(p, kind, classification)
     PlaceBars(record, kind)
     Shield(record)
-    GameTexts(frame, Short() and 0 or 1)
-    if not Short() then HideTexts(record) end
+    GameTexts(frame, OwnNumbers() and 0 or 1)
+    if not OwnNumbers() then HideTexts(record) end
     worn[frame] = kind
     return p
 end
@@ -694,6 +750,11 @@ function Ring.Off(frame)
         if label and GameFontNormalSmall then label:SetFontObject(GameFontNormalSmall) end
     end
     if name and record and record.classNamed then name:SetTextColor(1, 0.82, 0) end
+    -- A battleground name copy (HiddenName) goes with the dress, and the game's name comes back.
+    if name and texts[name] then
+        texts[name]:Hide()
+        Look.Alpha(name, 1)
+    end
     Look.Alpha(level, 1)
     Look.Alpha(contextual and contextual.HighLevelTexture, 1)
     if main then Look.Alpha(main.ReputationColor, 1) end

@@ -7,11 +7,14 @@ EraUI.convenienceSettings = {
     releasePvP=true,
     blockDuels=true,
     blockPartyInvites=true,
+    blockGuildInvites=true,
+    hideErrors=true,
     partyFromFriends=true,
     inviteFromWhispers=true,
     hideKeybindText=true,
     hideMacroText=true,
     hideZoneText=true,
+    whiteZoneName=true,
     maxCameraZoom=true,
 }
 EraUI:RegisterModule("Convenience",Module)
@@ -105,6 +108,12 @@ function Module:OnEvent(event,arg1,arg2)
         elseif Allowed("blockPartyInvites") and DeclineGroup then
             DeclineGroup();HidePopup("PARTY_INVITE");HidePopup("PARTY_INVITE_XREALM")
         end
+    elseif event=="GUILD_INVITE_REQUEST" and Allowed("blockGuildInvites") and DeclineGuild then
+        DeclineGuild();HidePopup("GUILD_INVITE")
+    elseif event=="PETITION_SHOW" and Allowed("blockGuildInvites") and GetPetitionInfo and ClosePetition then
+        -- A charter someone else offers you to sign; your own stays open.
+        local kind,_,_,_,_,mine=GetPetitionInfo()
+        if Public(kind) and Public(mine) and kind=="guild" and not mine then ClosePetition() end
     elseif event=="CHAT_MSG_WHISPER" and Allowed("inviteFromWhispers") and Public(arg1) and type(arg1)=="string" then
         if arg1:lower():match("^%s*invite%s*$") and self:IsFriend(arg2) and C_PartyInfo and C_PartyInfo.InviteUnit then
             if not IsInGroup() or UnitIsGroupLeader("player") or UnitIsGroupAssistant("player") then C_PartyInfo.InviteUnit(arg2) end
@@ -174,8 +183,33 @@ function Module:Region(region,key)
     state.writing=false
 end
 
+-- White Zone Name: the place name over the minimap stays white. The game
+-- colours it by who holds the zone each time you move; EraUI's white goes on
+-- after that, and the game's own colour comes back when the option goes off.
+local ZONE_COLOURS={sanctuary={.41,.8,.94},arena={1,.1,.1},friendly={.1,1,.1},hostile={1,.1,.1},contested={1,.7,0}}
+local zoneHooked,zoneWhite
+local function ZoneName()
+    local name=MinimapZoneText
+    if not name or not name.SetTextColor then return end
+    if EraUI:GetSetting("enabled")~=false and EraUI:GetSetting("whiteZoneName") then
+        if not zoneHooked and type(Minimap_Update)=="function" then
+            zoneHooked=true
+            hooksecurefunc("Minimap_Update",ZoneName)
+        end
+        zoneWhite=true
+        name:SetTextColor(1,1,1)
+    elseif zoneWhite then
+        zoneWhite=nil
+        local kind=C_PvP and C_PvP.GetZonePVPInfo and C_PvP.GetZonePVPInfo()
+        local own=Public(kind) and kind and ZONE_COLOURS[kind]
+        if own then name:SetTextColor(own[1],own[2],own[3])
+        elseif NORMAL_FONT_COLOR then name:SetTextColor(NORMAL_FONT_COLOR.r,NORMAL_FONT_COLOR.g,NORMAL_FONT_COLOR.b) end
+    end
+end
+
 local BUTTON_PREFIXES={"ActionButton","MultiBarBottomLeftButton","MultiBarBottomRightButton","MultiBarLeftButton","MultiBarRightButton","MultiBar5Button","MultiBar6Button","MultiBar7Button"}
 function Module:Refresh()
+    ZoneName()
     if InCombatLockdown() then self.pending=true;return end
     self.pending=false
     for _,prefix in ipairs(BUTTON_PREFIXES) do
@@ -185,6 +219,16 @@ function Module:Refresh()
         end
     end
     self:Region(ZoneTextFrame,"hideZoneText");self:Region(SubZoneTextFrame,"hideZoneText")
+    -- Hide Red Errors (2026-12-30): the error frame stops hearing the game's
+    -- red errors; its yellow lines (quest progress) and other messages stay.
+    local errors=UIErrorsFrame
+    if errors and errors.UnregisterEvent then
+        if EraUI:GetSetting("hideErrors") then
+            errors:UnregisterEvent("UI_ERROR_MESSAGE");self.errorsOff=true
+        elseif self.errorsOff then
+            errors:RegisterEvent("UI_ERROR_MESSAGE");self.errorsOff=nil
+        end
+    end
     local get=C_CVar and C_CVar.GetCVar or GetCVar
     local set=C_CVar and C_CVar.SetCVar or SetCVar
     if get and set then
@@ -203,8 +247,8 @@ end
 
 function Module:Initialize()
     self.events=CreateFrame("Frame")
-    for _,event in ipairs({"QUEST_DETAIL","QUEST_PROGRESS","QUEST_COMPLETE","QUEST_ITEM_UPDATE","QUEST_FINISHED","GOSSIP_SHOW","GOSSIP_CLOSED","QUEST_GREETING","DUEL_REQUESTED","PARTY_INVITE_REQUEST","CHAT_MSG_WHISPER","CONFIRM_SUMMON","RESURRECT_REQUEST","PLAYER_DEAD","PLAYER_REGEN_ENABLED","PLAYER_ENTERING_WORLD","UPDATE_BINDINGS","ACTIONBAR_SLOT_CHANGED"}) do
-        self.events:RegisterEvent(event)
+    for _,event in ipairs({"QUEST_DETAIL","QUEST_PROGRESS","QUEST_COMPLETE","QUEST_ITEM_UPDATE","QUEST_FINISHED","GOSSIP_SHOW","GOSSIP_CLOSED","QUEST_GREETING","DUEL_REQUESTED","PARTY_INVITE_REQUEST","GUILD_INVITE_REQUEST","PETITION_SHOW","CHAT_MSG_WHISPER","CONFIRM_SUMMON","RESURRECT_REQUEST","PLAYER_DEAD","PLAYER_REGEN_ENABLED","PLAYER_ENTERING_WORLD","UPDATE_BINDINGS","ACTIONBAR_SLOT_CHANGED"}) do
+        pcall(self.events.RegisterEvent,self.events,event)
     end
     self.events:SetScript("OnEvent",function(_,event,...)self:OnEvent(event,...)end)
     self:Refresh()

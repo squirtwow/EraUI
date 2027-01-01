@@ -14,6 +14,11 @@
 local _, EraUI = ...
 local ns = EraUI.Classic
 local Look = EraUI.Look
+-- A setting from /era, read straight from the saved table where the reader is missing.
+local function PlateSetting(key)
+    if type(EraUI.GetSetting) == "function" then return EraUI:GetSetting(key) end
+    return type(EraUIDB) == "table" and EraUIDB[key] or nil
+end
 
 local P = {}
 Look.Plates = P
@@ -145,12 +150,30 @@ end
 -- A player's health: their class colour with "Class colored nameplates",
 -- else blue for a friend (green while PvP flagged); hostile players and
 -- everything else keep the game's colour.
+-- Mob Type Colours (2026-12-30): an enemy NPC's plate by what it is: a boss
+-- purple, a rare silver, an elite gold, a caster (a mana user) blue.
+local MOB_COLOURS = { worldboss = { .75, .3, 1 }, rareelite = { .85, .9, 1 }, rare = { .75, .82, .95 },
+    elite = { 1, .78, .15 }, caster = { .35, .6, 1 } }
+local function MobColour(unit, health)
+    local hostile = UnitCanAttack("player", unit)
+    if Look.Secret(hostile) or not hostile then return end
+    local kind = UnitClassification(unit)
+    if Look.Secret(kind) then return end
+    local c = MOB_COLOURS[kind]
+    if not c then
+        local power = UnitPowerType(unit)
+        if not Look.Secret(power) and power == 0 then c = MOB_COLOURS.caster end
+    end
+    if c then health:SetStatusBarColor(c[1], c[2], c[3]) end
+end
+
 function P.Colour(unitFrame)
     if not P.active or not unitFrame or Forbidden(unitFrame) then return end
     local health = Look.Path(unitFrame, "HealthBarsContainer", "healthBar")
     local unit = unitFrame.unit or unitFrame.displayedUnit
     if not health or not unit then return end
     local person = UnitIsPlayer(unit)
+    if not Look.Secret(person) and not person and PlateSetting("mobTypePlates") then return MobColour(unit, health) end
     if Look.Secret(person) or not person then return end
     if ns.db and ns.db.classColorPlates == true then
         local _, class = UnitClass(unit)

@@ -61,14 +61,14 @@ local TABS = {
                 S("Bars and windows", {"darkMenuBar", "darkBagButtons", "darkBagAddonSlots", "darkWindows", "blackPages"})}},
             {id = "classcol", name = "Class Colours", sections = {
                 S("Class colours", {"classColors", "tooltipClassColours", "classColourFriends", "classColourFriendsLevel", "classColourBorders", "classColourHealth", "classColourHealthReaction",
-                    "castBarClassBorder", "plainNameStrip", "darkNameStrip"})}},
+                    "rougeFramesClassNames", "castBarClassBorder", "plainNameStrip", "darkNameStrip"})}},
             {id = "rouge", name = "RougeUI Inspired", sections = {S("Unit frames", {"rougeFrames", "rougeFramesBars", "rougeFramesDarkness", "rougeFramesName",
                 "rougeFramesHealth", "rougeFramesNumbers", "rougeFramesText", "rougeFramesRing", "rougeFramesShield", "rougeFramesElite",
-                "rougeExtras", "rougeFramesClassNames", "rougeFramesOutline", "rougeFramesPlate", "rougeFramesPlateDark", "rougeFramesYou", "rougeFramesHealthSize", "rougeFramesPowerSize", "rougeFramesFont", "rougeFramesShieldFade", "rougeFramesPowerCustom", "rougeFramesPowerColour", "rougeFramesCombat", "rougeFramesTicker", "rougeFramesPartyText"}),
+                "rougeExtras", "rougeFramesOutline", "rougeFramesPlate", "rougeFramesPlateDark", "rougeFramesYou", "rougeFramesHealthSize", "rougeFramesPowerSize", "rougeFramesFont", "rougeFramesShieldFade", "rougeFramesPowerCustom", "rougeFramesPowerColour", "rougeFramesCombat", "rougeFramesTicker", "rougeFramesPartyText"}),
                 -- RougeUI's other options, one tick a group that folds its options out (Squirt, 29 Dec 2026).
                 S("Tweaks", {"rougeHide", "rougeHideHitText", "rougeHideGroupText", "rougeHidePetText", "rougeHideStance", "rougeHideToTDebuffs", "rougeHideRoleIcons",
                     "rougeButtons", "rougeBar", "rougeLighterCooldowns", "rougeMenuDarkness", "rougeMenuGrey", "rougeButtonTheme", "rougeButtonBrightness", "rougeRangeColour", "rougeKeyPress", "rougeKeyDown",
-                    "rougeAuras", "rougeAuraTimeGap", "rougeAuraNoFade", "rougeAuraHideTimers", "rougeTargetAuraSize", "rougeDispellable",
+                    "rougeAuras", "rougeAuraTimeGap", "rougeAuraClock", "rougeAuraNoFade", "rougeAuraHideTimers", "rougeTargetAuraSize", "rougeDispellable",
                     "rougeMisc", "rougeScoreboard", "rougeAutoReady", "rougeSpellQueue", "rougeArenaNumbers"})}},
         }},
     -- Action Rings on a sub-tab of its own (a new tab would renumber the
@@ -118,7 +118,7 @@ local TABS = {
     map = {name = "Map & Minimap", icon = "Interface\\Icons\\INV_Misc_Map_01",
         about = "The minimap and the world map.", sections = {
             S("Minimap", {"minimap", "squareMinimap", "squareMinimapScale", "cleanMinimap", "cleanMinimapStyle", "minimapDrawerColumns",
-                "coordinates", "rememberMinimapZoom", "minimapLook", "minimapLookKey"}),
+                "coordinates", "rememberMinimapZoom", "whiteZoneName", "minimapLook", "minimapLookKey"}),
             S("World map", {"mapQuestObjectives", "movableMap", "revealMap", "wayCommand"}),
             -- Library Books and Compass Strip (Modules/LibraryBooks.lua,
             -- Modules/CompassStrip.lua): each switch, then its options.
@@ -178,13 +178,15 @@ local TABS = {
             S("Other", {"statTrackerSpeed", "statTrackerDurability"})}},
     bags = {name = "Bags & Vendors", icon = "Interface\\Icons\\INV_Misc_Bag_08",
         about = "Bags, loot and merchants.", subs = {
-            {id = "bagsloot", name = "Bags & Loot", sections = {S("Bags", {"bagsBank", "bagSpace", "bagItemLevels", "bagArrowArmourColour", "bagBigCounts",
-                "lootWindow", "fastAutoLoot", "discardCheapestJunk", "cheapestItems", "openClams"}),
+            {id = "bagsloot", name = "Bags & Loot", sections = {S("Bags", {"bagsBank", "bagSpace", "bagItemLevels", "bagArrowArmourColour", "bagBigCounts"}),
                 -- Loot Reminder (Modules/LootReminder.lua).
                 S("Loot reminder", {"lootReminder", "lootReminderSound"})}},
             {id = "bank", name = "Bank & Marks", sections = {S("Bank and marks", {"itemMarks", "bankButtons", "bankViewer"})}},
             {id = "vendors", name = "Vendors", sections = {S("Vendors", {"merchantSkin", "merchantSearch", "autoSellJunk", "autoRepair",
                 "ammoRestock", "ammoRestockTarget", "ammoRestockAuto", "vendorPrice", "junkValueSummary", "durabilityWarning"})}},
+            -- Loot & Tools (2026-12-30): the loot window and its extras, and the bag tools.
+            {id = "loottools", name = "Loot & Tools", sections = {S("Loot", {"lootWindow", "fastAutoLoot", "discardCheapestJunk",
+                "cheapestItems", "openClams", "openContainers"}), S("Bag tools", {"itemLock", "disenchantButton", "autoWeaponBuff"})}},
             -- Gold Tracker (Modules/GoldTracker.lua): its switch, then its
             -- options, shown only while it is on (SHOWN_WITH).
             {id = "goldtracker", name = "Gold Tracker", sections = {S("Gold tracker", {"goldTracker", "goldTrackerOpen",
@@ -207,7 +209,7 @@ local TABS = {
     group = {name = "Group & Invites", icon = "Interface\\Icons\\INV_Misc_GroupLooking",
         about = "Friends, guild, group finder, invites, healer mana and dispels.", sections = {
             S("Windows", {"socialWindows", "groupFinderPvp"}),
-            S("Invites and requests", {"blockDuels", "blockPartyInvites", "partyFromFriends", "inviteFromWhispers",
+            S("Invites and requests", {"blockDuels", "blockPartyInvites", "blockGuildInvites", "partyFromFriends", "inviteFromWhispers",
                 "autoSummon", "autoResurrect", "releasePvP", "pvpMarks"}),
             S("Healer mana", {"healerMana", "healerManaUnlock", "healerManaSelf", "healerManaAll", "healerManaParty",
                 "healerManaRaid", "healerManaWidth", "healerManaScale", "healerManaLow", "healerManaPlace"}),
@@ -220,10 +222,16 @@ local TABS = {
             S("Healer alerts", {"healerAlerts", "healerAlertsUnlock", "healerAlertsLowMana", "healerAlertsChat", "healerAlertsSound", "healerAlertsPlace"})}},
     screen = {name = "Screen & Cursor", icon = "Interface\\Icons\\Spell_Nature_FarSight",
         about = "The screen, your cursor, the AFK screen and mini-games.", subs = {
-            {id = "screenmain", name = "Screen", sections = {S("Screen", {"hideZoneText", "maxCameraZoom", "noWhatsNewPopup", "easyFishing", "fishingKey", "damageFont", "damageTextScale"}),
+            {id = "screenmain", name = "Screen", sections = {S("Screen", {"hideZoneText", "hideErrors", "maxCameraZoom", "noWhatsNewPopup", "easyFishing", "fishingKey", "damageFont", "damageTextScale"}),
                 -- Jump Counter (Modules/JumpCounter.lua): its switch, then
                 -- its options, shown only while it's on (SHOWN_WITH).
                 S("Jump counter", {"jumpCounter", "jumpCounterUnlock", "jumpCounterAll", "jumpCounterPlace"})}},
+            -- Extras (2026-12-30, the roadmap): small automations and boxes on screen.
+            {id = "extras", name = "Extras", sections = {S("On screen", {"combatAlert", "fpsLatency", "currencyBar"}), S("Travel and gathering", {"flightTimes", "gatherTracking"})}},
+            {id = "helpers", name = "Helpers", sections = {S("Nameplates", {"mobTypePlates"}),
+                S("Class and professions", {"profCooldowns", "fiveSecondRule", "groupBuffs"})}},
+            -- Battlegrounds (2026-12-30, the roadmap): queues, timers and flag carriers.
+            {id = "pvpextras", name = "Battlegrounds", sections = {S("Battlegrounds", {"queueHelper", "bgTimers", "flagCarriers", "bgReputation"})}},
             {id = "cursor", name = "Cursor", sections = {
                 S("Cursor ring", {"cursorRing", "cursorRingClassColour", "cursorRingSize", "cursorRingThickness"}),
                 S("Cast ring and trail", {"cursorCastRing", "cursorCastClassColour", "cursorCastSize", "cursorCastOpacity",
@@ -309,6 +317,8 @@ Added("1.8.7", {"plainNameStrip"})
 Added("1.8.8", {"chatArrowKeys", "darkBagAddonSlots"})
 -- 1.12.0: What's new leads to RougeUI Inspired and the two new Class Colours rows (Squirt, 30 Dec 2026).
 Added("1.12.0", {"rougeFrames", "classColourHealth", "darkNameStrip"})
+-- 1.13.0: What's new leads to eight of its new options.
+Added("1.13.0", {"queueHelper", "profCooldowns", "flightTimes", "mobTypePlates", "currencyBar", "itemLock", "combatAlert", "whiteZoneName"})
 Nav.ADDED = ADDED
 -- Rows with no room for "just added" and their other words between their
 -- name and their buttons (Tools/TestSettingsLayout measures every row that

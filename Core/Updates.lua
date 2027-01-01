@@ -6,6 +6,37 @@ local _, EraUI = ...
 
 local UPDATES = {
     {
+        version = "1.13.0",
+        sections = {
+            { "Note", {
+                "I've had all of these additions built locally for a while, and decided to release them publicly.",
+            } },
+            { "Added", {
+                "Added a Battlegrounds page: Queue Helper, Battleground Timers and Flag Carriers.",
+                "Added Battleground Reputation.",
+                "Added Profession Cooldowns, Five Second Rule and Group Buffs.",
+                "Added Flight Times and Gathering Tracking.",
+                "Added Mob Type Colours.",
+                "Added Currency Bar, Item Lock, Disenchant Button and Auto Weapon Buff.",
+                "Added All Containers: opens sacks, pouches and picked lockboxes too.",
+                "Added Clock Timers for buffs.",
+                "Added White Zone Name.",
+                "Added Combat Alert, FPS & Latency and Hide Red Errors.",
+                "Added Block Guild Invites.",
+                "Added Full to Numbers on the RougeUI Inspired frames.",
+            } },
+            { "Changed", {
+                "Text Size on the RougeUI Inspired frames is now a slider, and goes smaller.",
+                "Class-coloured Names is now on the Class Colours page and works on every frame look.",
+            } },
+            { "Fixed", {
+                "Fixed class-coloured health bars showing the wrong colour for enemies in battlegrounds.",
+                "Fixed Class-coloured Scoreboard.",
+                "Fixed Dispel Squares not loading inside a battleground.",
+            } },
+        },
+    },
+    {
         version = "1.12.0",
         sections = {
             { "Added", {

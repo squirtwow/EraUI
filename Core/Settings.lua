@@ -19,7 +19,7 @@ local DEPENDS = {
     advancedCastBatch = "advancedCastBar",
     trainingGuide = "spellbook", spellbookCombatDrag = "spellbook",
     portraitDebuffs = "unitFrames", matchFocusSize = "unitFrames", disableAggroHighlight = "unitFrames",
-    classColourBorders = {"darkMode", "unitFrames"}, classColourHealth = "unitFrames", plainNameStrip = "unitFrames", darkNameStrip = "unitFrames", gryphons = "actionBars",
+    classColourBorders = {"darkMode", "unitFrames"}, classColourHealth = "unitFrames", rougeFramesClassNames = "unitFrames", plainNameStrip = "unitFrames", darkNameStrip = "unitFrames", gryphons = "actionBars",
     afkCameraNormal="afkScreen", afkTurnRight="afkScreen", afkZoom="afkScreen", afk24Hour="afkScreen",
     afkShowGuild="afkScreen", afkShowZone="afkScreen", afkShowDate="afkScreen", afkShowQuote="afkScreen",
     -- Dark Bag Buttons isn't here: it shows with or without Dark Mode. Its
@@ -105,6 +105,7 @@ end
 -- Folded options: hidden, not greyed, until their switch is on, then shown
 -- right after it. The AFK Screen's options stay unfolded: it is on by default.
 local FOLDS = {
+    openContainers="openClams",
     cursorRingClassColour="cursorRing", cursorRingSize="cursorRing", cursorRingThickness="cursorRing",
     cursorCastClassColour="cursorCastRing", cursorCastSize="cursorCastRing", cursorCastOpacity="cursorCastRing",
     cursorCastColour="cursorCastRing",
@@ -122,10 +123,10 @@ local FOLDS = {
     bagBigCounts="bagItemLevels",
     -- RougeUI Inspired: each group's options under its own tick (Squirt, 29 Dec 2026).
     rougeFramesBars="rougeFrames", rougeFramesDarkness="rougeFrames", rougeFramesName="rougeFrames", rougeFramesHealth="rougeFrames", rougeFramesNumbers="rougeFrames", rougeFramesText="rougeFrames", rougeFramesRing="rougeFrames", rougeFramesShield="rougeFrames", rougeFramesElite="rougeFrames",
-    rougeFramesClassNames="rougeExtras", rougeFramesOutline="rougeExtras", rougeFramesPlate="rougeExtras", rougeFramesPlateDark="rougeExtras", rougeFramesYou="rougeExtras", rougeFramesHealthSize="rougeExtras", rougeFramesPowerSize="rougeExtras", rougeFramesFont="rougeExtras", rougeFramesShieldFade="rougeExtras", rougeFramesPowerCustom="rougeExtras", rougeFramesCombat="rougeExtras", rougeFramesTicker="rougeExtras", rougeFramesPartyText="rougeExtras", rougeFramesPowerColour="rougeFramesPowerCustom",
+    rougeFramesOutline="rougeExtras", rougeFramesPlate="rougeExtras", rougeFramesPlateDark="rougeExtras", rougeFramesYou="rougeExtras", rougeFramesHealthSize="rougeExtras", rougeFramesPowerSize="rougeExtras", rougeFramesFont="rougeExtras", rougeFramesShieldFade="rougeExtras", rougeFramesPowerCustom="rougeExtras", rougeFramesCombat="rougeExtras", rougeFramesTicker="rougeExtras", rougeFramesPartyText="rougeExtras", rougeFramesPowerColour="rougeFramesPowerCustom",
     rougeHideHitText="rougeHide", rougeHideGroupText="rougeHide", rougeHidePetText="rougeHide", rougeHideStance="rougeHide", rougeHideToTDebuffs="rougeHide", rougeHideRoleIcons="rougeHide",
     rougeBar="rougeButtons", rougeLighterCooldowns="rougeButtons", rougeMenuDarkness="rougeButtons", rougeMenuGrey="rougeButtons", rougeButtonTheme="rougeButtons", rougeButtonBrightness="rougeButtons", rougeRangeColour="rougeButtons", rougeKeyPress="rougeButtons", rougeKeyDown="rougeButtons",
-    rougeAuraTimeGap="rougeAuras", rougeAuraNoFade="rougeAuras", rougeAuraHideTimers="rougeAuras", rougeTargetAuraSize="rougeAuras", rougeDispellable="rougeAuras",
+    rougeAuraTimeGap="rougeAuras", rougeAuraClock="rougeAuras", rougeAuraNoFade="rougeAuras", rougeAuraHideTimers="rougeAuras", rougeTargetAuraSize="rougeAuras", rougeDispellable="rougeAuras",
     rougeScoreboard="rougeMisc", rougeAutoReady="rougeMisc", rougeSpellQueue="rougeMisc", rougeArenaNumbers="rougeMisc",
 }
 local FOLD_PARENTS = {}
@@ -344,6 +345,7 @@ local classIconCoords = CLASS_ICON_TCOORDS or {
 local settingHelp = {
     discardCheapestJunk = "With full bags, looting deletes your cheapest grey stack to make room and says which in chat. Never in combat; hold Shift to skip.",
     openClams = "Clams in your bags open by themselves out of a fight, never at a vendor or bank. A clam button shows while you carry some.",
+    openContainers = "Sacks, pouches and lockboxes you've picked open the same way. A locked lockbox is left alone.",
     mailFavourites = "Names beside Send Mail fill the To box in one click. Click the star in the To box to save a name; your characters add themselves.",
     movableWindows = "Drag a game window or bag by its title and it opens there from then on. Right-click the title to forget the spot.",
     wayCommand = "/way 45 60 marks a spot, with an arrow and a map pin. Right-click either to clear it, or type /way clear.",
@@ -424,6 +426,7 @@ local settingHelp = {
     popups = "Classic borders and buttons for the game's confirmation prompts.",
     coordinates = "Your map position under the minimap. Off by default so it doesn't double up with another addon's coordinates.",
     rememberMinimapZoom = "Keeps your minimap zoom, indoors and outdoors, between logins. Each character has its own.",
+    whiteZoneName = "The place name above the minimap stays white, instead of green, red or blue for who holds the zone.",
     minimapLook = "Hold Alt (or your Key) over the minimap, then drag to look around or scroll down to zoom out to the whole zone and its continent. It goes back when you move, after 6 seconds, on right-click or Escape, and never shows in a fight.",
     minimapLookKey = "The key you hold over the minimap: Alt, Ctrl or Shift.",
     questSparkles = "The game's own sparkle on lootable quest items. The game's outlines are off while this is on.",
@@ -548,7 +551,7 @@ local settingHelp = {
     rougeFramesBars = "Thick edges and a tall health bar, Asuri's metal ring and slim bars, or the classic frame darkened.",
     rougeFramesName = "The name above the bars, or on a dark plate of its own.",
     rougeFramesHealth = "Class: players in their class colour, NPCs red, yellow or green. Or reaction or green for everyone.",
-    rougeFramesNumbers = "Short numbers like 19.8K, or the game's own Status Text.",
+    rougeFramesNumbers = "Short numbers like 19.8K, full ones like 19800, or the game's own Status Text.",
     rougeFramesText = "How big the name and level are.",
     rougeFramesRing = "Your level and your target's: in its circle on Thick, on the ring on Asuri. Off: hidden.",
     rougeFramesShield = "The Horde or Alliance shield beside the portrait while flagged for PvP.",
@@ -559,7 +562,7 @@ local settingHelp = {
     rougeAuras = "Click to show or hide RougeUI's tweaks for your buffs and your target's.",
     rougeMisc = "Click to show or hide scoreboard colours, ready checks, the spell queue and arena numbers.",
     rougeFramesDarkness = "How dark the frame art is. 100% is black. Elite frames keep their gold.",
-    rougeFramesClassNames = "Player names on your frame, your target's and focus's in their class colour.",
+    rougeFramesClassNames = "Player names on your frame, your target's and focus's in their class colour, on every frame look. Needs Unit Frames.",
     rougeFramesOutline = "A ring in the class colour round a player target's portrait.",
     rougeFramesPlate = "The name's plate dark, or in the class colour (NPCs in their reaction colour). Shows with Name: On a plate.",
     rougeFramesYou = "Your own frame plain, or wearing the elite, rare or rare elite art.",
@@ -622,6 +625,24 @@ local settingHelp = {
     classicChatDragging = "Right-click General or a docked chat tab to unlock, drag and lock the chat window. Its place is remembered.",
     tooltipSkin = "Classic dark tooltips with grey borders for items, spells, units and map buttons. In Dark Mode the border follows the Darkness slider.",
     hideZoneText = "Hides the big zone and subzone names that pop up. The minimap still shows them.",
+    rougeAuraClock = "Buff and debuff times from a minute up as a clock, like 1:23, instead of rounded minutes like 2 m.",
+    combatAlert = "Shows + Combat in red as a fight starts and - Combat in green as it ends, for a moment above the middle of the screen.",
+    fpsLatency = "A small box with your framerate and latency. The latency is the middle of the last minute's readings, so it stays steady. Drag it anywhere.",
+    currencyBar = "Your gold and the currencies you track in a small box, so they're always in view. Drag it anywhere.",
+    itemLock = "Alt-right-click an item in your bags to lock it. A locked item you sell is bought straight back, and it can't be deleted. Disenchanting isn't blocked.",
+    disenchantButton = "For an Enchanter: a Disenchant button on your backpack's window. Click it, then the item to disenchant.",
+    flightTimes = "Learns how long each flight takes as you fly it, shows it on the flight map when you point at a place, and a bar of the time left while you fly.",
+    gatherTracking = "Keeps Find Minerals or Find Herbs on: turned back on after logging in, zoning or dying.",
+    autoWeaponBuff = "Right-click a sharpening stone, weightstone, oil, poison or lure in your bags to put it straight on your weapon.",
+    mobTypePlates = "Colours an enemy NPC's nameplate by what it is: a boss purple, a rare silver, an elite gold, a caster blue. Needs Enemy Nameplates.",
+    profCooldowns = "Remembers when your crafting cooldowns, like transmutes and Mooncloth, are ready again for every character, and says so in chat.",
+    fiveSecondRule = "A small bar that runs down for the five seconds after a spell that costs mana, when Spirit regenerates nothing. Drag it anywhere.",
+    groupBuffs = "If your class has a group buff: who in your group is missing it. Click a name to buff them; right-click for the group version.",
+    queueHelper = "Your battleground queues on screen with the time waited. When one is ready: a sound even with game sounds off, the taskbar flashing and a countdown.",
+    bgTimers = "In a battleground, the countdown to the spirit healer's next resurrection wave while you're alive, so you know how long a death would cost.",
+    flagCarriers = "In Warsong Gulch, who carries each flag. Click a name to target them (out of a fight).",
+    bgReputation = "Says the reputation each battleground match gave you as you leave it, with what you've gained today. /era bgrep shows today's totals.",
+    hideErrors = "Hides the game's red error lines, like Not enough energy or Out of range. Quest progress still shows.",
     maxCameraZoom = "Lets the camera pull back further, to 2.6. Off puts your earlier limit back.",
     noWhatsNewPopup = "What's New no longer opens by itself after an update. The Changelog button and /era updates still show it.",
     cursorRing = "A ring follows your mouse pointer. Its colour, size and thickness show under it while it's on.",
@@ -703,6 +724,7 @@ local settingHelp = {
     chatArrowKeys = "While you type in chat, left and right move along your line and up and down bring back what you sent. Without it the game wants Alt held for these.",
     showWelcomeOnLogin = "Shows the EraUI welcome each time you log in. A /reload doesn't show it.",
     blockDuels = "Declines duel requests for you. Hold Shift to skip.",
+    blockGuildInvites = "Declines guild invites, and guild charters someone offers you to sign. Hold Shift to skip.",
     blockPartyInvites = "Declines group invites for you. With Party from Friends on, your friends' invites are still accepted. Hold Shift to skip.",
     partyFromFriends = "Accepts group invites from your character friends, even with Block Party Invites on. Hold Shift to skip.",
     inviteFromWhispers = "A character friend who whispers you \"invite\" gets a group invite, as long as you're able to invite.",
@@ -807,7 +829,7 @@ local function DefaultText(key)
     if key == "cleanMinimapStyle" then return "Default: Hover." end
     if key == "thickFrameEdge" then return "Default: Dark." end
     local rougeDefaults = {rougeFramesBars = "Thick", rougeFramesName = "Above the bars", rougeFramesHealth = "Class",
-        rougeFramesNumbers = "Short", rougeFramesText = "Medium", rougeFramesPlate = "Dark", rougeFramesYou = "Normal",
+        rougeFramesNumbers = "Short", rougeFramesText = "13", rougeFramesPlate = "Dark", rougeFramesYou = "Normal",
         rougeFramesFont = "Game's", rougeButtonTheme = "Off", rougeFramesPowerColour = "blue"}
     if rougeDefaults[key] then return "Default: " .. rougeDefaults[key] .. "." end
     if key == "castBarColour" then return "Default: Match look." end
@@ -1120,6 +1142,56 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
         end
         -- Open Clams: starts, or stops and hides its button, at once
         -- (Modules/OpenClams.lua). With Clam Opener loaded, that does the job.
+        if key=="bgReputation" then
+            if EraUI.modules.HotbarExtras then EraUI.modules.HotbarExtras:Refresh() end
+            EraUI:Status("Battleground Reputation (/era bgrep) "..(value and "enabled." or "disabled."))
+            return
+        end
+        if key=="queueHelper" or key=="bgTimers" or key=="flagCarriers" then
+            if EraUI.modules.PvPExtras then EraUI.modules.PvPExtras:Refresh() end
+            local names={queueHelper="Queue Helper",bgTimers="Battleground Timers",flagCarriers="Flag Carriers"}
+            EraUI:Status(names[key].." "..(value and "enabled." or "disabled."))
+            return
+        end
+        if key=="profCooldowns" or key=="fiveSecondRule" or key=="groupBuffs" then
+            if EraUI.modules.ClassExtras then EraUI.modules.ClassExtras:Refresh() end
+            local names={profCooldowns="Profession Cooldowns",fiveSecondRule="Five Second Rule",groupBuffs="Group Buffs"}
+            EraUI:Status(names[key].." "..(value and "enabled." or "disabled."))
+            return
+        end
+        if key=="mobTypePlates" then
+            if EraUI.Look and EraUI.Look.Plates and EraUI.Look.Plates.Each then
+                pcall(EraUI.Look.Plates.Each, function(u) if type(u.UpdateHealthColor)=="function" then pcall(u.UpdateHealthColor, u) end end)
+            end
+            EraUI:Status("Mob Type Colours "..(value and "enabled." or "disabled."))
+            return
+        end
+        if key=="flightTimes" or key=="gatherTracking" then
+            if EraUI.modules.TravelExtras then EraUI.modules.TravelExtras:Refresh() end
+            EraUI:Status((key=="flightTimes" and "Flight Times " or "Gathering Tracking ")..(value and "enabled." or "disabled."))
+            return
+        end
+        if key=="itemLock" or key=="disenchantButton" or key=="autoWeaponBuff" then
+            if EraUI.modules.BagTools then EraUI.modules.BagTools:Refresh() end
+            EraUI:Status((key=="itemLock" and "Item Lock " or key=="autoWeaponBuff" and "Auto Weapon Buff " or "Disenchant Button ")..(value and "enabled." or "disabled."))
+            return
+        end
+        if key=="currencyBar" then
+            if EraUI.modules.ScreenExtras then EraUI.modules.ScreenExtras:Refresh() end
+            EraUI:Status("Currency Bar "..(value and "enabled." or "disabled."))
+            return
+        end
+        if key=="combatAlert" or key=="fpsLatency" then
+            if EraUI.modules.ScreenExtras then EraUI.modules.ScreenExtras:Refresh() end
+            EraUI:Status((key=="combatAlert" and "Combat Alert " or "FPS & Latency ")..(value and "enabled." or "disabled."))
+            return
+        end
+        if key=="openContainers" then
+            local clams=EraUI.modules.OpenClams
+            if clams then clams:Refresh() end
+            EraUI:Status("All Containers "..(value and "enabled." or "disabled."))
+            return
+        end
         if key=="openClams" then
             local clams=EraUI.modules.OpenClams
             if clams then clams:Refresh() end
@@ -1774,8 +1846,21 @@ local function BuildLookRows(frame)
     Pick("rougeFramesName", "Name", {"Above the bars", "On a plate"}, {"above", "plate"}, "Where the name sits.")
     local healthColour = Pick("rougeFramesHealth", "Health Colour", {"Class", "Reaction", "Green"}, {"class", "reaction", "green"}, "Class, reaction or green health.")
     healthColour.searchText = healthColour.searchText .. " class coloured health bar"
-    Pick("rougeFramesNumbers", "Numbers", {"Short", "Game's own"}, {"short", "game"}, "19.8K, or the game's Status Text.")
-    Pick("rougeFramesText", "Text", {"Small", "Medium", "Large"}, {"small", "medium", "large"}, "How big the name and level are.")
+    Pick("rougeFramesNumbers", "Numbers", {"Short", "Full", "Game's own"}, {"short", "full", "game"}, "19.8K, 19800, or the game's Status Text.")
+    -- Kept as text, as the three words it offered up to 1.12.0 were (Look/UnitRing.lua reads both).
+    local textSize = Rows.Slider(frame, "rougeFramesText", "Text Size", {low = 8, high = 16, step = 1,
+        read = function()
+            local saved = EraUI:GetSavedSetting("rougeFramesText")
+            local size = ({small = 11, medium = 13, large = 15})[saved] or tonumber(saved)
+            if not size or size ~= size then return 13 end
+            return math.max(8, math.min(16, size))
+        end,
+        save = function(value)
+            EraUI:SetSetting("rougeFramesText", string.format("%d", math.floor(value + .5)))
+            ApplyRouge("rougeFramesText")
+        end})
+    textSize.searchText = "rougeui inspired unit frames text size name level font small medium large"
+    textSize.summary = "How big the name and level are."
     MakeCheck(frame, "Level", "rougeFramesRing", nil, "Your level and your target's.", false)
     MakeCheck(frame, "Faction Shield", "rougeFramesShield", nil, "The faction shield beside the portrait while flagged.", false)
     MakeCheck(frame, "Elite Targets", "rougeFramesElite", nil, "Dragon frames or chains for elite, rare and boss targets.", false)
@@ -1820,6 +1905,9 @@ local function BuildLookRows(frame)
     health.searchText = health.searchText .. " class coloured colored health bar bars hp unit frames"
     local reaction = MakeCheck(frame, "NPC Reaction Colours", "classColourHealthReaction", nil, "Mobs' health red, yellow or green.", false)
     reaction.searchText = reaction.searchText .. " npc mob hostile neutral friendly yellow red health bar class coloured colored"
+    -- Class-coloured Names: on every frame look since 30 Dec 2026 (was under RougeUI's Frame Extras; same key, so a tick carries over).
+    local names = MakeCheck(frame, "Class-coloured Names", "rougeFramesClassNames", nil, "Player names on your frame, target and focus in their class colour.", false)
+    names.searchText = names.searchText .. " class colour coloured colored name names target focus player frame"
     MakeCheck(frame, "Class-coloured Cast Border", "castBarClassBorder", nil, "Class-coloured outlines on players' cast bars. NPCs keep theirs.", false)
     local strip = MakeCheck(frame, "Plain Target Name Strip", "plainNameStrip", nil, "The target's and focus's name strip keeps the game's colour, not a class colour.", false)
     strip.searchText = strip.searchText .. " class coloured colored name background bar reputation reaction"
@@ -1908,6 +1996,14 @@ local function BuildToggleRows(frame)
         .. " ironforge undercity thunder bluff darnassus player portrait"
     MakeCheck(frame, "Friendly Nameplates", "friendlyNameplates", nil, "Classic look on friendly nameplates.", false)
     MakeCheck(frame, "Enemy Nameplates", "enemyNameplates", nil, "Classic look on enemy and neutral nameplates.", false)
+    local mobPlates = MakeCheck(frame, "Mob Type Colours", "mobTypePlates", nil, "Boss, rare, elite and caster plates in their own colours.", false)
+    mobPlates.searchText = mobPlates.searchText .. " nameplate elite rare boss caster colour color mob"
+    local profRow = MakeCheck(frame, "Profession Cooldowns", "profCooldowns", nil, "Transmutes and Mooncloth: when they're ready.", false)
+    profRow.searchText = profRow.searchText .. " transmute mooncloth cooldown alchemy tailoring craft"
+    local fiveRow = MakeCheck(frame, "Five Second Rule", "fiveSecondRule", nil, "A bar for the five seconds after spending mana.", false)
+    fiveRow.searchText = fiveRow.searchText .. " mana regen spirit five second rule caster"
+    local buffsRow = MakeCheck(frame, "Group Buffs", "groupBuffs", nil, "Who's missing your buff; click to buff them.", false)
+    buffsRow.searchText = buffsRow.searchText .. " fortitude intellect mark wild buff party raid"
     -- Debuff Sizes on Nameplates' rows (Core/SettingsPlateDebuffs.lua), with this file's ticks.
     if EraUI.PlateDebuffRows then EraUI.PlateDebuffRows.Build(frame, MakeCheck) end
     -- Casting.
@@ -1928,6 +2024,8 @@ local function BuildToggleRows(frame)
     MakeCheck(frame, "Coordinates", "coordinates", nil, "Your map position beneath the minimap.", false)
     local zoom = MakeCheck(frame, "Remember Minimap Zoom", "rememberMinimapZoom", nil, "Your minimap zoom, indoors and outdoors, kept between logins.", false)
     zoom.searchText = zoom.searchText .. " zoom zoomed in out keep save remember login log in relog reload indoors outdoors inside outside"
+    local zoneName = MakeCheck(frame, "White Zone Name", "whiteZoneName", nil, "The place name above the minimap in white.", false)
+    zoneName.searchText = zoneName.searchText .. " zone name text colour color minimap title subzone place"
     -- Look-around Minimap (Modules/MinimapLook.lua), with its Key choice.
     if EraUI.modules.MinimapLook then EraUI.modules.MinimapLook:BuildRows(frame, MakeCheck) end
     MakeCheck(frame, "Map Quest Objectives", "mapQuestObjectives", nil, "Blizzard's quest objectives on the world map.", false)
@@ -1975,6 +2073,14 @@ local function BuildToggleRows(frame)
     cheapest.searchText = cheapest.searchText .. " cheap cheapest value worth bag bags full room space drop"
     local clams = MakeCheck(frame, "Open Clams", "openClams", nil, "Clams in your bags open by themselves out of a fight.", false)
     clams.searchText = clams.searchText .. " clam clams open opener shell pearl auto open container"
+    local boxes = MakeCheck(frame, "All Containers", "openContainers", nil, "Sacks, pouches and picked lockboxes open too.", false)
+    boxes.searchText = boxes.searchText .. " container sack pouch lockbox box open auto"
+    local lockRow = MakeCheck(frame, "Item Lock", "itemLock", nil, "Alt-right-click to lock bag items.", false)
+    lockRow.searchText = lockRow.searchText .. " lock protect sell delete padlock bags"
+    local disRow = MakeCheck(frame, "Disenchant Button", "disenchantButton", nil, "A Disenchant button on your backpack.", false)
+    disRow.searchText = disRow.searchText .. " disenchant enchanting button bags"
+    local buffRow = MakeCheck(frame, "Auto Weapon Buff", "autoWeaponBuff", nil, "Right-click a stone or oil to apply it.", false)
+    buffRow.searchText = buffRow.searchText .. " sharpening stone oil poison weightstone lure weapon"
     MakeCheck(frame, "Merchant", "merchantSkin", nil, "Classic merchant and buyback windows.", false)
     local shop = MakeCheck(frame, "Merchant Search", "merchantSearch", nil, "A search box at vendors.", false)
     shop.searchText = shop.searchText .. " search find filter vendor merchant item buy"
@@ -2006,6 +2112,14 @@ local function BuildToggleRows(frame)
     web.searchText = web.searchText .. " url website http https discord invite copy address link"
     local arrows = MakeCheck(frame, "Arrow Keys in Chat", "chatArrowKeys", nil, "Arrow keys move along what you type and bring back what you sent, no Alt.", false)
     arrows.searchText = arrows.searchText .. " cursor typing typo history alt left right up down"
+    local queueRow = MakeCheck(frame, "Queue Helper", "queueHelper", nil, "Queue times, a sound and countdown when ready.", false)
+    queueRow.searchText = queueRow.searchText .. " battleground queue pvp wait ready invite"
+    local bgRow = MakeCheck(frame, "Battleground Timers", "bgTimers", nil, "The countdown to the next rez wave.", false)
+    bgRow.searchText = bgRow.searchText .. " battleground spirit healer resurrect timer pvp"
+    local flagRow = MakeCheck(frame, "Flag Carriers", "flagCarriers", nil, "Who carries each flag in Warsong Gulch.", false)
+    flagRow.searchText = flagRow.searchText .. " warsong gulch flag carrier wsg pvp target"
+    local repRow = MakeCheck(frame, "Battleground Reputation", "bgReputation", nil, "Reputation from each match: /era bgrep.", false)
+    repRow.searchText = repRow.searchText .. " battleground reputation rep pvp honor marks"
     MakeCheck(frame, "Quiet Mode", "hideStatusMessages", nil, "Hide EraUI startup and change notices.", false)
     MakeCheck(frame, "Welcome on Login", "showWelcomeOnLogin", nil, "Show the EraUI welcome on login, not ordinary UI reloads.", false)
     local update = MakeCheck(frame, "Update Notice", "updateCheck", nil, "In chat, when a newer EraUI is out. Uses a hidden chat channel slot.", false)
@@ -2015,6 +2129,8 @@ local function BuildToggleRows(frame)
     MakeCheck(frame, "Group Finder & PvP", "groupFinderPvp", nil, "Classic group finder and PvP windows.", false)
     MakeCheck(frame, "Block Duels", "blockDuels", nil, "Decline duel requests. Hold Shift to handle a request manually.", false)
     MakeCheck(frame, "Block Party Invites", "blockPartyInvites", nil, "Decline invitations, except enabled friend acceptance. Shift bypasses.", false)
+    local guildBlock = MakeCheck(frame, "Block Guild Invites", "blockGuildInvites", nil, "Decline guild invites and charters. Hold Shift to skip.", false)
+    guildBlock.searchText = guildBlock.searchText .. " charter petition decline"
     MakeCheck(frame, "Party from Friends", "partyFromFriends", nil, "Accept invites from character friends. Takes priority over invite blocking.", false)
     MakeCheck(frame, "Invite from Whispers", "inviteFromWhispers", nil, "Character friends can whisper invite to join. Requires permission to invite.", false)
     MakeCheck(frame, "Accept Summons", "autoSummon", nil, "Accept after one second outside combat. Hold Shift to bypass.", false)
@@ -2043,6 +2159,18 @@ local function BuildToggleRows(frame)
     MakeCheck(frame, "Tooltip IDs", "tooltipIDs", nil, "Item, spell and NPC IDs when exposed by this client. Re-hover to update.", false)
     -- Screen & Cursor.
     MakeCheck(frame, "Hide Zone Announcements", "hideZoneText", nil, "Hide large zone announcements; minimap names remain.", false)
+    local errorsRow = MakeCheck(frame, "Hide Red Errors", "hideErrors", nil, "Hide red error lines like Not enough energy.", false)
+    errorsRow.searchText = errorsRow.searchText .. " error messages clutter out of range not enough"
+    local combatRow = MakeCheck(frame, "Combat Alert", "combatAlert", nil, "+ Combat and - Combat as fights start and end.", false)
+    combatRow.searchText = combatRow.searchText .. " combat enter leave alert text"
+    local fpsRow = MakeCheck(frame, "FPS & Latency", "fpsLatency", nil, "A small box with framerate and latency.", false)
+    fpsRow.searchText = fpsRow.searchText .. " fps framerate latency ping ms lag"
+    local purseRow = MakeCheck(frame, "Currency Bar", "currencyBar", nil, "Gold and tracked currencies in a small box.", false)
+    purseRow.searchText = purseRow.searchText .. " gold money currency honor tokens bar"
+    local flyRow = MakeCheck(frame, "Flight Times", "flightTimes", nil, "Learn and show how long flights take.", false)
+    flyRow.searchText = flyRow.searchText .. " flight taxi gryphon wyvern time travel"
+    local trackRow = MakeCheck(frame, "Gathering Tracking", "gatherTracking", nil, "Keep Find Minerals or Find Herbs on.", false)
+    trackRow.searchText = trackRow.searchText .. " tracking find minerals herbs gathering minimap"
     MakeCheck(frame, "Maximum Camera Distance", "maxCameraZoom", nil, "Raise the camera limit to 2.6. Off restores your earlier limit.", false)
     local quiet = MakeCheck(frame, "No What's New Pop-up", "noWhatsNewPopup", nil, "What's New stays shut after an update.", false)
     quiet.searchText = quiet.searchText .. " whats new what's new changelog update notes popup pop-up pop up window"
@@ -2755,8 +2883,7 @@ local function BuildRougeRows(frame)
     Group("rougeButtons", "Action Buttons", "Open the skins and action button options.", "action bar buttons skin")
     Group("rougeAuras", "Aura Tweaks", "Open the tweaks for buffs and debuffs.", "auras buffs")
     Group("rougeMisc", "Misc", "Open the scoreboard, ready check, spell queue and arena options.", "misc")
-    -- Frame extras (needs RougeUI Inspired Frames).
-    Check("rougeFramesClassNames", "Class-coloured Names", "Player names in their class colour.", "class colour name")
+    -- Frame extras (needs RougeUI Inspired Frames). (Class-coloured Names moved to Class Colours, 30 Dec 2026.)
     Check("rougeFramesOutline", "Class Ring", "A class-coloured ring round a player target's portrait.", "class outline portrait")
     local plate = Pick("rougeFramesPlate", "Plate Colour", {"Dark", "Class"}, {"dark", "class"}, "The name plate dark or class-coloured.")
     plate.searchText = plate.searchText .. " class coloured name plate"
@@ -2804,6 +2931,7 @@ local function BuildRougeRows(frame)
     Check("rougeKeyDown", "Cast on Key Down", "Cast as the key goes down.", "key down keypress spells")
     -- Auras.
     Check("rougeAuraTimeGap", "Short Timers", "Buff timers as 30s, no space.", "buff timer space")
+    Check("rougeAuraClock", "Clock Timers", "Buff times as 1:23, not 2 m.", "buff timer clock minutes seconds")
     Check("rougeAuraNoFade", "No Blinking", "Buffs stop blinking as they run out.", "buff fade pulse blink")
     Check("rougeAuraHideTimers", "Hide Timers", "No timers under your buffs.", "buff timer omnicc")
     Slide("rougeTargetAuraSize", "Aura Size", 60, 160, 5, 100, "Your target's buffs bigger or smaller.", true)

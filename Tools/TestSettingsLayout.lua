@@ -27,15 +27,15 @@ local EXPECTED = {
     {"BORDERS", {"darkAuraBorders", "darkAuraShadows", "darkDebuffLines"}},
     {"BARS AND WINDOWS", {"darkMenuBar", "darkBagButtons", "darkBagAddonSlots", "darkWindows", "blackPages"}}}},
    {"classcol", "Class Colours", {{"CLASS COLOURS", {"classColors", "tooltipClassColours", "classColourFriends", "classColourFriendsLevel",
-    "classColourBorders", "classColourHealth", "classColourHealthReaction", "castBarClassBorder", "plainNameStrip", "darkNameStrip"}}}},
+    "classColourBorders", "classColourHealth", "classColourHealthReaction", "rougeFramesClassNames", "castBarClassBorder", "plainNameStrip", "darkNameStrip"}}}},
    {"rouge", "RougeUI Inspired", {{"UNIT FRAMES", {"rougeFrames", "rougeFramesBars", "rougeFramesDarkness", "rougeFramesName", "rougeFramesHealth",
     "rougeFramesNumbers", "rougeFramesText", "rougeFramesRing", "rougeFramesShield", "rougeFramesElite",
-    "rougeExtras", "rougeFramesClassNames", "rougeFramesOutline", "rougeFramesPlate", "rougeFramesPlateDark", "rougeFramesYou",
+    "rougeExtras", "rougeFramesOutline", "rougeFramesPlate", "rougeFramesPlateDark", "rougeFramesYou",
     "rougeFramesHealthSize", "rougeFramesPowerSize", "rougeFramesFont", "rougeFramesShieldFade", "rougeFramesPowerCustom", "rougeFramesPowerColour",
     "rougeFramesCombat", "rougeFramesTicker", "rougeFramesPartyText"}},
     {"TWEAKS", {"rougeHide", "rougeHideHitText", "rougeHideGroupText", "rougeHidePetText", "rougeHideStance", "rougeHideToTDebuffs", "rougeHideRoleIcons",
     "rougeButtons", "rougeBar", "rougeLighterCooldowns", "rougeMenuDarkness", "rougeMenuGrey", "rougeButtonTheme", "rougeButtonBrightness", "rougeRangeColour", "rougeKeyPress", "rougeKeyDown",
-    "rougeAuras", "rougeAuraTimeGap", "rougeAuraNoFade", "rougeAuraHideTimers", "rougeTargetAuraSize", "rougeDispellable",
+    "rougeAuras", "rougeAuraTimeGap", "rougeAuraClock", "rougeAuraNoFade", "rougeAuraHideTimers", "rougeTargetAuraSize", "rougeDispellable",
     "rougeMisc", "rougeScoreboard", "rougeAutoReady", "rougeSpellQueue", "rougeArenaNumbers"}}}}}},
   -- Action Rings on a sub-tab of its own (2026-11-07): its switch and
   -- options, then Your Rings (the editor's box opens under it: Tools/TestRings.lua).
@@ -65,7 +65,7 @@ local EXPECTED = {
     "plateDebuffLarge", "plateDebuffMedium", "plateDebuffSmall"}}}}}},
   {"map", "Map & Minimap", "The minimap and the world map.", {
    {"main", nil, {{"MINIMAP", {"minimap", "squareMinimap", "squareMinimapScale", "cleanMinimap", "cleanMinimapStyle", "minimapDrawerColumns",
-    "coordinates", "rememberMinimapZoom"}},
+    "coordinates", "rememberMinimapZoom", "whiteZoneName"}},
     {"WORLD MAP", {"mapQuestObjectives", "movableMap", "revealMap", "wayCommand"}}}}}},
   {"windows", "Windows & Tooltips", "Classic frames for the game's windows, and tooltips.", {
    {"main", nil, {{"WINDOWS", {"gameMenu", "popups", "blizzardSettings", "mailSkin", "mailFavourites", "auctionHouse", "damageMeterSkin",
@@ -99,9 +99,10 @@ local EXPECTED = {
     {"DEFENCE", {"statTrackerArmor", "statTrackerDodge", "statTrackerParry", "statTrackerBlock"}},
     {"OTHER", {"statTrackerSpeed", "statTrackerDurability"}}}}}},
   {"bags", "Bags & Vendors", "Bags, loot and merchants.", {
-   {"bagsloot", "Bags & Loot", {{"BAGS", {"bagsBank", "bagSpace", "bagItemLevels", "bagArrowArmourColour", "bagBigCounts", "lootWindow", "fastAutoLoot", "discardCheapestJunk", "cheapestItems", "openClams"}}}},
+   {"bagsloot", "Bags & Loot", {{"BAGS", {"bagsBank", "bagSpace", "bagItemLevels", "bagArrowArmourColour", "bagBigCounts"}}}},
    {"bank", "Bank & Marks", {{"BANK AND MARKS", {"itemMarks", "bankButtons", "bankViewer"}}}},
-   {"vendors", "Vendors", {{"VENDORS", {"merchantSkin", "merchantSearch", "autoSellJunk", "autoRepair", "ammoRestock", "ammoRestockTarget", "ammoRestockAuto", "vendorPrice", "junkValueSummary", "durabilityWarning"}}}}}},
+   {"vendors", "Vendors", {{"VENDORS", {"merchantSkin", "merchantSearch", "autoSellJunk", "autoRepair", "ammoRestock", "ammoRestockTarget", "ammoRestockAuto", "vendorPrice", "junkValueSummary", "durabilityWarning"}}}},
+   {"loottools", "Loot & Tools", {{"LOOT", {"lootWindow", "fastAutoLoot", "discardCheapestJunk", "cheapestItems", "openClams", "openContainers"}}, {"BAG TOOLS", {"itemLock", "disenchantButton", "autoWeaponBuff"}}}}}},
  }},
  {group = "SOCIAL", tabs = {
   {"chat", "Chat & Names", "Chat, names and EraUI's own messages.", {
@@ -115,7 +116,7 @@ local EXPECTED = {
   -- Dispel Squares (2026-12-22, Squirt: a square per person, lit when it
   -- can be dispelled, a click dispels them) after it.
   {"group", "Group & Invites", "Friends, guild, group finder, invites, healer mana and dispels.", {
-   {"main", nil, {{"WINDOWS", {"socialWindows", "groupFinderPvp"}}, {"INVITES AND REQUESTS", {"blockDuels", "blockPartyInvites",
+   {"main", nil, {{"WINDOWS", {"socialWindows", "groupFinderPvp"}}, {"INVITES AND REQUESTS", {"blockDuels", "blockPartyInvites", "blockGuildInvites",
     "partyFromFriends", "inviteFromWhispers", "autoSummon", "autoResurrect", "releasePvP", "pvpMarks"}}, {"HEALER MANA", {"healerMana",
     "healerManaUnlock", "healerManaSelf", "healerManaAll", "healerManaParty", "healerManaRaid", "healerManaWidth", "healerManaScale",
     "healerManaLow", "healerManaPlace"}}, {"DISPEL SQUARES", {"dispelSquares", "dispelSquaresUnlock", "dispelSquaresSolo",
@@ -123,8 +124,11 @@ local EXPECTED = {
  }},
  {group = "EXTRAS", tabs = {
   {"screen", "Screen & Cursor", "The screen, your cursor, the AFK screen and mini-games.", {
-   {"screenmain", "Screen", {{"SCREEN", {"hideZoneText", "maxCameraZoom", "noWhatsNewPopup", "easyFishing", "fishingKey", "damageFont", "damageTextScale"}},
+   {"screenmain", "Screen", {{"SCREEN", {"hideZoneText", "hideErrors", "maxCameraZoom", "noWhatsNewPopup", "easyFishing", "fishingKey", "damageFont", "damageTextScale"}},
     {"JUMP COUNTER", {"jumpCounter", "jumpCounterUnlock", "jumpCounterAll", "jumpCounterPlace"}}}},
+   {"extras", "Extras", {{"ON SCREEN", {"combatAlert", "fpsLatency", "currencyBar"}}, {"TRAVEL AND GATHERING", {"flightTimes", "gatherTracking"}}}},
+   {"helpers", "Helpers", {{"NAMEPLATES", {"mobTypePlates"}}, {"CLASS AND PROFESSIONS", {"profCooldowns", "fiveSecondRule", "groupBuffs"}}}},
+   {"pvpextras", "Battlegrounds", {{"BATTLEGROUNDS", {"queueHelper", "bgTimers", "flagCarriers", "bgReputation"}}}},
    {"cursor", "Cursor", {{"CURSOR RING", {"cursorRing", "cursorRingClassColour", "cursorRingSize", "cursorRingThickness"}},
     {"CAST RING AND TRAIL", {"cursorCastRing", "cursorCastClassColour", "cursorCastSize", "cursorCastOpacity", "cursorCastColour",
      "cursorTrail", "cursorTrailClassColour", "cursorTrailSize", "cursorTrailOpacity", "cursorTrailLength", "cursorTrailColour"}}}},
@@ -263,6 +267,9 @@ local PARENT = {
  -- Arrow Colour by Armour, folded under Bag Item Levels (its own block below).
  bagArrowArmourColour = "bagItemLevels",
  bagBigCounts = "bagItemLevels",
+
+ openContainers = "openClams",
+
 }
 local FOLDED = {
  cursorRing = {"cursorRingClassColour", "cursorRingSize", "cursorRingThickness"},
@@ -292,7 +299,8 @@ local LEADS = {["1.6.0"] = {"flatBars", "darkDebuffLines", "darkWindows"},
  ["1.8.2"] = {"openClams"}, ["1.8.3"] = {"abilityTrail", "plainAddonList", "hideRestInCities", "classColourFriends", "thankBuffs",
   "actionRings", "nameInChat"}, ["1.8.4"] = {"bagArrowArmourColour", "bagBigCounts"}, ["1.8.7"] = {"plainNameStrip"},
   ["1.8.8"] = {"chatArrowKeys", "darkBagAddonSlots"},
- ["1.12.0"] = {"rougeFrames", "classColourHealth", "darkNameStrip"}}
+ ["1.12.0"] = {"rougeFrames", "classColourHealth", "darkNameStrip"},
+ ["1.13.0"] = {"queueHelper", "profCooldowns", "flightTimes", "mobTypePlates", "currencyBar", "itemLock", "combatAlert", "whiteZoneName"}}
 local TIGHT = {}
 -- The options saying "just added" for an account that updated from this version.
 local function NewSince(from)
@@ -2396,6 +2404,7 @@ do
  E.settings.rougeFrames, E.settings.rougeExtras, E.settings.rougeFramesPowerCustom = true, true, true
  E.settings.rougeHide, E.settings.rougeButtons, E.settings.rougeAuras, E.settings.rougeMisc = true, true, true, true
  E.settings.classColourHealth = true -- NPC Reaction Colours folds under it
+ E.settings.openClams = true -- All Containers folds under it
  -- Also Ammo Restock's two folded rows: on its page's list, hidden while it's off.
 local ONE_OF = {abilityTrailSeconds = true, abilityTrailBorderColour = true, ammoRestockTarget = true, ammoRestockAuto = true}
  equal(#f.groupHeadings, 4, "four groups")
@@ -2782,7 +2791,7 @@ end
 do
  local E, f = Session("DRUID")
  local function Results(q) local keys, crumbs = M.Results(f, q); return table.concat(keys, ","), crumbs end
- local colours = "thickFrameEdge,darkenClassColours,classColors,tooltipClassColours,classColourFriends,classColourFriendsLevel,classColourBorders,classColourHealth,classColourHealthReaction,castBarClassBorder,plainNameStrip,darkNameStrip,rougeFramesHealth,rougeFramesClassNames,rougeFramesOutline,rougeFramesPlate,rougeScoreboard,"
+ local colours = "thickFrameEdge,darkenClassColours,classColors,tooltipClassColours,classColourFriends,classColourFriendsLevel,classColourBorders,classColourHealth,classColourHealthReaction,rougeFramesClassNames,castBarClassBorder,plainNameStrip,darkNameStrip,rougeFramesHealth,rougeFramesOutline,rougeFramesPlate,rougeScoreboard,"
   .. "advancedCastClassFill,castBarColour,abilityTrailBorder,statTrackerNameColour,cursorRingClassColour,cursorCastClassColour,cursorTrailClassColour"
  Open(f, "map")
  equal(Results("class colour"), colours, "class colour finds every class-colour option, in tab then page order (Stat Name Colour folded)")
@@ -2792,7 +2801,7 @@ do
  equal(f.subTabStrip:IsShown(), false, "no sub-tabs in search")
  for _, tab in ipairs(f.tabs) do equal(tab.underline:IsShown(), false, tab.id .. " not highlighted in search") end
  local _, crumbs = Results("class colour")
- equal(crumbs[1] .. "|" .. crumbs[2] .. "|" .. crumbs[3] .. "|" .. crumbs[13] .. "|" .. crumbs[18] .. "|" .. crumbs[20] .. "|" .. crumbs[22],
+ equal(crumbs[1] .. "|" .. crumbs[2] .. "|" .. crumbs[3] .. "|" .. crumbs[14] .. "|" .. crumbs[18] .. "|" .. crumbs[20] .. "|" .. crumbs[22],
   "Appearance > Style|Appearance > Dark Mode|Appearance > Class Colours|Appearance > RougeUI Inspired|Casting > Cast Bars|Casting > Ability Trail|Screen & Cursor > Cursor",
   "each result says where it lives")
  for i, result in ipairs(f.visibleRows) do
@@ -2911,7 +2920,7 @@ for _, c in ipairs({"ROGUE", "HUNTER", "MAGE", "PRIEST"}) do
  local E, f = Session(c)
  local function Results(q) return table.concat((M.Results(f, q)), ",") end
  equal(f.checks.classReminders.summary, "Big on-screen alerts when a class buff, pet, poison or supply is missing.", c .. " Class Reminders & Buffs mentions poisons")
- equal(Results("poison"), c == "ROGUE" and "classReminders,roguePoisons,classTools" or "classReminders", c .. " poison finds Class Reminders & Buffs")
+ equal(Results("poison"), c == "ROGUE" and "classReminders,roguePoisons,classTools,autoWeaponBuff" or "classReminders,autoWeaponBuff", c .. " poison finds Class Reminders & Buffs (and Auto Weapon Buff)")
  equal(Results("poison reminders"), "classReminders", c .. " and so does the old Poison Reminders name")
  equal(Has(Results("flash powder"), "classTools"), c == "ROGUE", c .. " flash powder finds the class tools only for a rogue")
  equal(Has(Results("pet feeding"), "classTools"), c == "HUNTER", c .. " pet feeding finds them only for a hunter")
@@ -2995,6 +3004,8 @@ for _, c in ipairs({"MAGE", "HUNTER"}) do
  equal(E.settings.coordinates, false, c .. " and so does Enter")
  f.keys:Fire("OnArrowPressed", "DOWN")
  equal(f.focusedRow, f.checks.rememberMinimapZoom, c .. " down arrow moves on too (Remember Minimap Zoom)")
+ f.keys:Fire("OnArrowPressed", "DOWN")
+ equal(f.focusedRow, f.checks.whiteZoneName, c .. " then White Zone Name")
  f.keys:Fire("OnArrowPressed", "DOWN")
  equal(f.focusedRow, f.checks.mapQuestObjectives, c .. " and on to the world map")
  E.settings.revealMap = false
@@ -3287,7 +3298,7 @@ do
  -- 1.8.2: Open Clams. 1.8.3: Ability Trail, Plain AddOn List, Hide Zzz in
  -- Cities, Class-coloured Friends, Thank for Buffs, Action Rings and Name
  -- in Chat.
- for _, version in ipairs({"1.6.0", "1.7.0", "1.7.1", "1.7.3", "1.8.0", "1.8.2", "1.8.3", "1.8.4", "1.8.7", "1.8.8", "1.12.0"}) do releases[version] = true end
+ for _, version in ipairs({"1.6.0", "1.7.0", "1.7.1", "1.7.3", "1.8.0", "1.8.2", "1.8.3", "1.8.4", "1.8.7", "1.8.8", "1.12.0", "1.13.0"}) do releases[version] = true end
  local leads = {}
  for key, version in pairs(Nav.ADDED) do
   equal(f.checks[key] ~= nil, true, key .. ": a release added a row that exists")
@@ -3383,7 +3394,7 @@ do
    looked = looked + 1
   end
  end
- equal(newCount, 36, "updated from 1.5.5: the thirty-six options of 1.6.0, 1.7.0, 1.7.1, 1.7.3, 1.8.0, 1.8.2, 1.8.3, 1.8.4, 1.8.7, 1.8.8 and 1.12.0 say just added")
+ equal(newCount, 44, "updated from 1.5.5: the forty-four options of 1.6.0, 1.7.0, 1.7.1, 1.7.3, 1.8.0, 1.8.2, 1.8.3, 1.8.4, 1.8.7, 1.8.8, 1.12.0 and 1.13.0 say just added")
  equal(looked == worded and looked == newCount, true, "every row with words checked (" .. looked .. ": the just added ones; nothing is coming soon or experimental)")
  -- Clean Minimap's Style row: its name and "just added" stop short of its
  -- Hover and Drawer buttons (the glyph widths, never under the game's), as
@@ -3682,7 +3693,7 @@ do
    sliders = sliders + 1
   end
  end
- equal(sliders, 36, "every slider row measured (RougeUI Inspired's Darkness, Plate Darkness, Menu Darkness, Health and Power Number Size, Shield Opacity, Border Brightness and Target Aura Size, Darkness, damage text size, seven cursor sliders, the drawer's icons per row, the Stat Tracker's Panel Size"
+ equal(sliders, 37, "every slider row measured (RougeUI Inspired's Text Size, Darkness, Plate Darkness, Menu Darkness, Health and Power Number Size, Shield Opacity, Border Brightness and Target Aura Size, Darkness, damage text size, seven cursor sliders, the drawer's icons per row, the Stat Tracker's Panel Size"
   .. " and Stats per Line, Square Minimap's Square Size, Ability Trail's Speed, Travel Distance and Show For, Action Rings' Ring Size, Healer Mana's"
   .. " Bar Width, Size and Low Mana Colour, Dispel Squares' Square Size and Squares per Row, the Trinket Bar's Icon Size and Icons per Row, Ammo Restock's Ammo to Carry, Debuff Sizes on Nameplates'"
   .. " Large, Medium and Small Size; its lines' sliders in their own block)")
@@ -3769,7 +3780,7 @@ do
   LayoutDrawer = function() calls[#calls + 1] = "layout" end}
  local clean, style, columns = f.checks.cleanMinimap, f.checks.cleanMinimapStyle, f.checks.minimapDrawerColumns
  Open(f, "map")
- equal(Keys(f), "minimap,squareMinimap,cleanMinimap,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap,wayCommand", "Clean Minimap off: its style and icons per row folded away")
+ equal(Keys(f), "minimap,squareMinimap,cleanMinimap,coordinates,rememberMinimapZoom,whiteZoneName,mapQuestObjectives,movableMap,revealMap,wayCommand", "Clean Minimap off: its style and icons per row folded away")
  equal(style.rowKind .. " " .. style.labelText .. " " .. style.buttons[1].label:GetText() .. "/" .. style.buttons[2].label:GetText(), "choice Style Hover/Drawer",
   "the style is a choice row: Hover or Drawer")
  equal(columns.rowKind .. " " .. columns.labelText .. " " .. columns.info.low .. "-" .. columns.info.high, "slider Icons per Row 3-8", "icons per row: a slider from 3 to 8")
@@ -3780,14 +3791,14 @@ do
  equal(f.settingsScroll:GetVerticalScroll(), 10, "the page scrolled a little")
  clean:Click(); Flush()
  equal(E.settings.cleanMinimap, true, "Clean Minimap on")
- equal(Keys(f), "minimap,squareMinimap,cleanMinimap,cleanMinimapStyle,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap,wayCommand", "its style opens right under it at once; icons per row waits for Drawer")
+ equal(Keys(f), "minimap,squareMinimap,cleanMinimap,cleanMinimapStyle,coordinates,rememberMinimapZoom,whiteZoneName,mapQuestObjectives,movableMap,revealMap,wayCommand", "its style opens right under it at once; icons per row waits for Drawer")
  equal(style.selected, 1, "Hover chosen until Drawer is (as before)")
  equal(f.settingsScroll:GetVerticalScroll(), 10, "opening keeps the scroll")
  equal(style.depth == 1 and style.connV:IsShown() and style.dependencyDisabled == nil, true, "the style sits under Clean Minimap, never greyed")
  calls = {}
  style.buttons[2]:Click(); Flush()
  equal(E.settings.cleanMinimapStyle .. " " .. style.selected, "drawer 2", "Drawer chosen and saved")
- equal(Keys(f), "minimap,squareMinimap,cleanMinimap,cleanMinimapStyle,minimapDrawerColumns,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap,wayCommand",
+ equal(Keys(f), "minimap,squareMinimap,cleanMinimap,cleanMinimapStyle,minimapDrawerColumns,coordinates,rememberMinimapZoom,whiteZoneName,mapQuestObjectives,movableMap,revealMap,wayCommand",
   "Icons per Row opens under the style at once")
  equal(columns.depth, 1, "Icons per Row sits under Clean Minimap too")
  equal(table.concat(calls, ","), "discover,refresh", "the drawer applies at once (MinimapTools)")
@@ -3970,7 +3981,7 @@ do
  local coords = f.checks.coordinates
  Open(f, "map")
  -- Off: hidden, not greyed, and nothing left where it would be.
- equal(Keys(f), "minimap,squareMinimap,cleanMinimap,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap,wayCommand", "Square Minimap off: Square Size hidden")
+ equal(Keys(f), "minimap,squareMinimap,cleanMinimap,coordinates,rememberMinimapZoom,whiteZoneName,mapQuestObjectives,movableMap,revealMap,wayCommand", "Square Minimap off: Square Size hidden")
  equal(size:IsShown(), false, "the slider not on show")
  equal(N(square:GetBottom() - coords:GetTop()), "4", "Coordinates' line right under Square Minimap, no gap")
  equal(size.rowKind .. " " .. size.labelText .. " " .. size.info.low .. "-" .. size.info.high .. " " .. size.info.step .. " " .. tostring(size.wide),
@@ -3987,7 +3998,7 @@ do
  square:Click(); Flush()
  equal(tostring(E.settings.squareMinimap) .. " " .. table.concat(status, "|"), "true Square Minimap enabled.", "Square Minimap on")
  status = {}
- equal(Keys(f), "minimap,squareMinimap,squareMinimapScale,cleanMinimap,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap,wayCommand",
+ equal(Keys(f), "minimap,squareMinimap,squareMinimapScale,cleanMinimap,coordinates,rememberMinimapZoom,whiteZoneName,mapQuestObjectives,movableMap,revealMap,wayCommand",
   "Square Size opens right under Square Minimap at once")
  equal(f.settingsScroll:GetVerticalScroll(), 10, "opening keeps the scroll")
  equal(size:IsVisible() and size.text:GetText(), "Square Size: 100%", "shown at 100%")
@@ -4059,7 +4070,7 @@ do
  square:Click(); Flush()
  equal(E.settings.squareMinimap, false, "Square Minimap off")
  equal(size:IsShown(), false, "Square Size folds away at once")
- equal(Keys(f), "minimap,squareMinimap,cleanMinimap,coordinates,rememberMinimapZoom,mapQuestObjectives,movableMap,revealMap,wayCommand", "the page without it")
+ equal(Keys(f), "minimap,squareMinimap,cleanMinimap,coordinates,rememberMinimapZoom,whiteZoneName,mapQuestObjectives,movableMap,revealMap,wayCommand", "the page without it")
  equal(N(square:GetBottom() - coords:GetTop()), "4", "Coordinates' line back right under Square Minimap: no gap")
  equal(f.settingsScroll:GetVerticalScroll(), 10, "closing keeps the scroll")
  M.NoOverlaps(f, "Square Size folded"); M.Fits(f, "Square Size folded")

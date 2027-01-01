@@ -579,6 +579,42 @@ settings.rougeFramesRing, settings.rougeFramesBars = nil, "asuri"
 modules.unitFrames.apply()
 equal(Rel(BlizzBar(TargetFrame), TargetFrame), "27,-39,146,-55", "Asuri: a 16-high bar in its slot")
 equal(File(tArt):match("RougeUI\\(.+)$"), "Asuriframe", "in Asuri's art")
+-- Numbers: Short, Full and the game's own, as written on EraUI's bars (health 50, power 30).
+AbbreviateNumbers = function(value) return value .. "K" end
+local wrote
+local setText = rawget(Proto, "SetText")
+function Proto:SetText(text) if wrote then wrote[tostring(text)] = true end if setText then return setText(self, text) end end
+local function Written(choice)
+    settings.rougeFramesNumbers, wrote = choice, {}
+    modules.unitFrames.apply()
+    local seen = wrote
+    wrote = nil
+    return seen
+end
+local seen = Written(nil)
+equal(seen["50K"] and seen["30K"], true, "Short: health and power written short")
+equal(seen["50"] or seen["30"], nil, "and nothing whole")
+seen = Written("full")
+equal(seen["50"] and seen["30"], true, "Full: the whole numbers, at once")
+equal(seen["50K"] or seen["30K"], nil, "and nothing short")
+equal(tNumber:GetAlpha(), 0, "Full: the game's own number hidden")
+seen = Written("game")
+equal(seen["50K"] or seen["50"] or seen["30K"] or seen["30"], nil, "Game's own: EraUI writes none")
+AbbreviateNumbers, Proto.SetText = nil, setText
+-- Text Size: the name at it, the level one smaller; the old words still count, anything odd is 13.
+-- (Your own name and level, which this game doesn't have elsewhere.)
+local setFont = rawget(Proto, "SetFont")
+local sizes, oldName, oldLevel = nil, PlayerName, PlayerLevelText
+PlayerName, PlayerLevelText = New("FontString", nil, UIParent, false), New("FontString", nil, UIParent, false)
+function Proto:SetFont(font, size, flags) if sizes then sizes[self] = size end if setFont then return setFont(self, font, size, flags) end end
+for _, case in ipairs({ { "8", 8 }, { "9", 9 }, { "16", 16 }, { "small", 11 }, { "medium", 13 }, { "large", 15 }, { "99", 16 }, { "junk", 13 } }) do
+    settings.rougeFramesText, sizes = case[1], {}
+    modules.unitFrames.apply()
+    equal(sizes[PlayerName], case[2], "Text Size " .. case[1] .. ": the name at " .. case[2])
+    equal(sizes[PlayerLevelText], case[2] - 1, "Text Size " .. case[1] .. ": the level one smaller")
+end
+settings.rougeFramesText, sizes, Proto.SetFont = nil, nil, setFont
+PlayerName, PlayerLevelText = oldName, oldLevel
 settings.rougeFramesBars, settings.rougeFramesNumbers = nil, "game"
 modules.unitFrames.apply()
 equal(tNumber:GetAlpha(), 1, "the game's own numbers: shown again")

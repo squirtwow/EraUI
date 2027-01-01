@@ -36,6 +36,7 @@ function Proto:GetHeight() return S[self].h end
 function Proto:GetName() return S[self].name end
 function Proto:IsShown() return S[self].shown end
 function Proto:IsVisible() return S[self].shown end
+function Proto:IsForbidden() return false end
 function Proto:Show() S[self].shown = true; if S[self].onShow then S[self].onShow(self) end end
 function Proto:Hide() S[self].shown = false end
 function Proto:SetShown(v) if v then self:Show() else self:Hide() end end

@@ -209,6 +209,8 @@ end
 local function FitIcon(tile)
     local p = parts[tile]
     if not (p and p.icon) then return end
+    -- In a battleground the game locks the aura button's icon: leave it as it is.
+    if p.icon.IsForbidden and p.icon:IsForbidden() then return end
     local inset = math.max(3, math.floor(Size() * .12 + .5))
     p.icon:ClearAllPoints()
     p.icon:SetPoint("TOPLEFT", tile, "TOPLEFT", inset, -inset)
