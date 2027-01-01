@@ -551,7 +551,7 @@ local settingHelp = {
     rougeFramesBars = "Thick edges and a tall health bar, Asuri's metal ring and slim bars, or the classic frame darkened.",
     rougeFramesName = "The name above the bars, or on a dark plate of its own.",
     rougeFramesHealth = "Class: players in their class colour, NPCs red, yellow or green. Or reaction or green for everyone.",
-    rougeFramesNumbers = "Short numbers like 19.8K, or the game's own Status Text.",
+    rougeFramesNumbers = "Short numbers like 19.8K, full ones like 19800, or the game's own Status Text.",
     rougeFramesText = "How big the name and level are.",
     rougeFramesRing = "Your level and your target's: in its circle on Thick, on the ring on Asuri. Off: hidden.",
     rougeFramesShield = "The Horde or Alliance shield beside the portrait while flagged for PvP.",
@@ -1783,7 +1783,7 @@ local function BuildLookRows(frame)
     Pick("rougeFramesName", "Name", {"Above the bars", "On a plate"}, {"above", "plate"}, "Where the name sits.")
     local healthColour = Pick("rougeFramesHealth", "Health Colour", {"Class", "Reaction", "Green"}, {"class", "reaction", "green"}, "Class, reaction or green health.")
     healthColour.searchText = healthColour.searchText .. " class coloured health bar"
-    Pick("rougeFramesNumbers", "Numbers", {"Short", "Game's own"}, {"short", "game"}, "19.8K, or the game's Status Text.")
+    Pick("rougeFramesNumbers", "Numbers", {"Short", "Full", "Game's own"}, {"short", "full", "game"}, "19.8K, 19800, or the game's Status Text.")
     Pick("rougeFramesText", "Text", {"Small", "Medium", "Large"}, {"small", "medium", "large"}, "How big the name and level are.")
     MakeCheck(frame, "Level", "rougeFramesRing", nil, "Your level and your target's.", false)
     MakeCheck(frame, "Faction Shield", "rougeFramesShield", nil, "The faction shield beside the portrait while flagged.", false)

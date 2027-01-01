@@ -71,7 +71,8 @@ local function StyleName()
     return (style == "asuri" or style == "classic") and style or "thick"
 end
 local function Style() return STYLES[StyleName()] end
-local function Short() return Setting("rougeFramesNumbers") ~= "game" end
+-- EraUI's own numbers, Short or Full (the game's own are hidden under them).
+local function OwnNumbers() return Setting("rougeFramesNumbers") ~= "game" end
 local function Plate() return Setting("rougeFramesName") == "plate" end
 local function TextSize() return TEXT_SIZES[Setting("rougeFramesText")] or 12 end
 -- The level (Level on): on Thick in the art's circle, on Asuri on the ring.
@@ -217,17 +218,17 @@ end
 -- Numbers and colour (after each fill of EraUI's bars)
 ---------------------------------------------------------------------------
 
--- A number as the game writes it short (19.8K); a secret goes to the game's
--- own call as it is, never read.
-local function ShortNumber(value)
+-- A number as the game writes it short (19.8K), or whole (19800) with Numbers
+-- on Full; a secret goes to the game's own call as it is, never read.
+local function BarNumber(value)
     if not Look.Secret(value) and value == nil then return "" end
-    if AbbreviateNumbers then
+    if AbbreviateNumbers and Setting("rougeFramesNumbers") ~= "full" then
         local fine, text = pcall(AbbreviateNumbers, value)
         if fine then return text end
     end
     return value
 end
-Ring.ShortNumber = ShortNumber
+Ring.BarNumber = BarNumber
 
 -- A player's class colour, or nil (an NPC, or the game won't say).
 local function ClassColour(unit)
@@ -277,7 +278,7 @@ local function FillText(text, unit, which)
     elseif which == "power" and not Look.Secret(most) and (most == nil or most == 0) then
         text:SetText("")
     else
-        text:SetText(ShortNumber(which == "health" and UnitHealth(unit) or UnitPower(unit)))
+        text:SetText(BarNumber(which == "health" and UnitHealth(unit) or UnitPower(unit)))
     end
     text:Show()
 end
@@ -324,7 +325,7 @@ local function AfterFill(bar, unit, which)
         local r, g, b = Hex(Setting("rougeFramesPowerColour"))
         if r then bar:SetStatusBarColor(r, g, b) end
     end
-    if not Short() then return end
+    if not OwnNumbers() then return end
     FillText(TextFor(bar, record.holder, which), unit, which)
 end
 
@@ -638,8 +639,8 @@ local function Dress(frame, kind, record, container, main, classification)
     PutChain(p, kind, classification)
     PlaceBars(record, kind)
     Shield(record)
-    GameTexts(frame, Short() and 0 or 1)
-    if not Short() then HideTexts(record) end
+    GameTexts(frame, OwnNumbers() and 0 or 1)
+    if not OwnNumbers() then HideTexts(record) end
     worn[frame] = kind
     return p
 end

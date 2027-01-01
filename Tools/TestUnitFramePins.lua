@@ -579,6 +579,28 @@ settings.rougeFramesRing, settings.rougeFramesBars = nil, "asuri"
 modules.unitFrames.apply()
 equal(Rel(BlizzBar(TargetFrame), TargetFrame), "27,-39,146,-55", "Asuri: a 16-high bar in its slot")
 equal(File(tArt):match("RougeUI\\(.+)$"), "Asuriframe", "in Asuri's art")
+-- Numbers: Short, Full and the game's own, as written on EraUI's bars (health 50, power 30).
+AbbreviateNumbers = function(value) return value .. "K" end
+local wrote
+local setText = rawget(Proto, "SetText")
+function Proto:SetText(text) if wrote then wrote[tostring(text)] = true end if setText then return setText(self, text) end end
+local function Written(choice)
+    settings.rougeFramesNumbers, wrote = choice, {}
+    modules.unitFrames.apply()
+    local seen = wrote
+    wrote = nil
+    return seen
+end
+local seen = Written(nil)
+equal(seen["50K"] and seen["30K"], true, "Short: health and power written short")
+equal(seen["50"] or seen["30"], nil, "and nothing whole")
+seen = Written("full")
+equal(seen["50"] and seen["30"], true, "Full: the whole numbers, at once")
+equal(seen["50K"] or seen["30K"], nil, "and nothing short")
+equal(tNumber:GetAlpha(), 0, "Full: the game's own number hidden")
+seen = Written("game")
+equal(seen["50K"] or seen["50"] or seen["30K"] or seen["30"], nil, "Game's own: EraUI writes none")
+AbbreviateNumbers, Proto.SetText = nil, setText
 settings.rougeFramesBars, settings.rougeFramesNumbers = nil, "game"
 modules.unitFrames.apply()
 equal(tNumber:GetAlpha(), 1, "the game's own numbers: shown again")
