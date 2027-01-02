@@ -18,8 +18,8 @@ local S = M.S
 do
  local E, f = Session("ROGUE")
  local keys = E.SettingsTour.NewsKeys(f)
- equal(E.SettingsTour.Release() .. " " .. #keys, "1.13.0 8", "1.13.0: Show me what's new leads to eight of its new options")
- equal(table.concat(keys, ","), table.concat(E.SettingsTour.NewsKeys(f, "1.13.0"), ","), "1.13.0 is the newest")
+ equal(E.SettingsTour.Release() .. " " .. #keys, "1.13.1 9", "1.13.1: Show me what's new leads to its nine new options")
+ equal(#E.SettingsTour.NewsKeys(f, "1.13.0"), 8, "1.13.0: eight of its new options")
  equal(#E.SettingsTour.NewsKeys(f, "1.12.0"), 3, "1.12.0: its three new options")
  equal(#E.SettingsTour.NewsKeys(f, "1.11.1"), 0, "1.11.1: Classic Debuff Borders isn't toured, so no Show me what's new")
  equal(#E.SettingsTour.NewsKeys(f, "1.11.0"), 0, "1.11.0: its new options aren't toured, so no Show me what's new")

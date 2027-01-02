@@ -560,6 +560,26 @@ equal(#Strips(wornBack,"thick").." "..tostring(Shown(Strips(wornBack,"thick"))).
 equal(Colour(Line(wornBack),Grey(58)),true,"in Dark Mode's grey")
 E.settings.darkMode=false;M:RefreshBorders()
 
+-- 8b. Debuff Thickness: a typed debuff's colour line, 1 to 6 units, grown
+-- inward; the dark edge and every other line stay.
+do
+ local plain,typed=BuffFrame.backs[1]
+ for _,b in ipairs(DebuffFrame.backs)do
+  local l=Line(b)
+  if not typed and #l==4 then local _,_,bottom,top=Rect(l[1]);if top-bottom==2 then typed=b end end
+ end
+ equal(typed~=nil,true,"setup: a debuff with a type")
+ local one,two=Look(plain),Look(typed)
+ E.settings.thickDebuffSize=6;M:RefreshBorders()
+ Band(Line(typed),-2,8,"at 6: the colour 6 wide")
+ Band(Outer(typed),2,0,"the dark edge the same outside");Band(Inner(typed),0,2,"and inside")
+ equal(Look(plain),one,"a buff is left alone")
+ E.settings.thickDebuffSize=1;M:RefreshBorders();Band(Line(typed),-2,3,"at 1: one unit")
+ E.settings.thickDebuffSize=99;M:RefreshBorders();Band(Line(typed),-2,8,"never past 6")
+ E.settings.thickDebuffSize=nil;M:RefreshBorders()
+ equal(Look(typed),two,"back at 2: exactly as before")
+end
+
 -- 9. No keys, hooks or tooltips. --------------------------------------------
 -- Every key write on an aura button, the icon, target/focus auras or the
 -- game's tooltip would have failed the run.

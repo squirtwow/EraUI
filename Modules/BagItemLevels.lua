@@ -16,6 +16,7 @@ local M={};E:RegisterModule("BagItemLevels",M)
 -- saved, and its /era row says "coming soon". It ships for testing, off by default.
 M.comingSoon=false
 local ARROW="Interface\\AddOns\\EraUI\\Media\\BagArrow.tga" -- Tools/GenerateBagArrow.mjs
+local TICK="Interface\\AddOns\\EraUI\\Media\\BagTick.tga" -- and the same
 local FONT="Interface\\AddOns\\EraUI\\Media\\Fonts\\LilitaOne-Regular.ttf" -- bold, OFL, also a damage text font
 local FALLBACK="Fonts\\FRIZQT__.TTF" -- the game's own, should Lilita One ever be refused
 local OUTLINE="THICKOUTLINE"
@@ -238,6 +239,25 @@ local function Mark(button)
  o.arrow=o:CreateTexture(nil,"OVERLAY")
  o.arrow:SetPoint("TOPRIGHT",o,"TOPRIGHT",-2,-2);o.arrow:SetTexture(ARROW)
  LevelText(o)
+ -- Required Levels (2026-12-30): the level an item needs, top right, in red
+ -- while yours is lower (the arrow's corner: an item too high for you has none). Already Known: a green tick, bottom left.
+ o.need=o:CreateFontString(nil,"OVERLAY","NumberFontNormal")
+ o.need:SetPoint("TOPRIGHT",o,"TOPRIGHT",-2,-2);o.need:SetJustifyH("RIGHT")
+ o.need:SetShadowColor(0,0,0,1);o.need:SetShadowOffset(1,-1)
+ o.known=o:CreateTexture(nil,"OVERLAY")
+ o.known:SetPoint("BOTTOMLEFT",o,"BOTTOMLEFT",1,1);o.known:SetTexture(TICK);o.known:SetVertexColor(.25,1,.3)
+ o.known:Hide();o.need:Hide()
+ -- Disenchant Icons (2026-12-30): the Disenchant spell's icon, top left,
+ -- on green, blue and purple gear an Enchanter can take apart. (Bottom left
+ -- it had to be tiny to clear the item level: Squirt, 2 Jan 2027.)
+ o.dis=o:CreateTexture(nil,"OVERLAY")
+ o.dis:SetPoint("TOPLEFT",o,"TOPLEFT",2,-2);o.dis:SetTexCoord(.08,.92,.08,.92)
+ o.dis:Hide()
+ -- Appearance Icons (2026-12-30): the transmogrifier's icon, bottom left, on
+ -- gear whose look you haven't collected yet.
+ o.look=o:CreateTexture(nil,"OVERLAY")
+ o.look:SetPoint("BOTTOMLEFT",o,"BOTTOMLEFT",1,1);o.look:SetTexture("Interface\\Minimap\\Tracking\\Transmogrifier")
+ o.look:Hide()
  marks[button]=o
  return o
 end
@@ -362,6 +382,103 @@ local function UpColour(loc,class,sub)
  return UP
 end
 -- Faded with the item while a bag search leaves it out.
+-- Already Known (2026-12-30): the game's own "Already known" line on the
+-- item's tooltip (a recipe, mount, pet or book you have), kept per link
+-- until your spells change. nil while the tooltip isn't ready.
+local knownLinks={}
+local function Known(bag,slot,link)
+ local saved=knownLinks[link];if saved~=nil then return saved end
+ local get=C_TooltipInfo and C_TooltipInfo.GetBagItem
+ if type(get)~="function"then return end
+ local ok,data=pcall(get,bag,slot)
+ if not ok or not Public(data)or type(data)~="table"or type(data.lines)~="table"then return end
+ local want=ITEM_SPELL_KNOWN or "Already known"
+ local found=false
+ for i=2,math.min(#data.lines,30)do
+  local text=type(data.lines[i])=="table"and data.lines[i].leftText
+  if not Public(text)then return end
+  if text==want then found=true;break end
+ end
+ knownLinks[link]=found
+ return found
+end
+-- The extra marks on any item (gear or not): Required Levels, Already Known,
+-- and with Unusable Items Tint, the red icon on anything you can't use.
+-- True when something showed, so the mark stays up.
+-- Appearance Icons: the game's "You haven't collected this appearance" line
+-- on the item's tooltip, kept per link until your collection changes.
+local unseenLinks={}
+local function Unseen(bag,slot,link)
+ local saved=unseenLinks[link];if saved~=nil then return saved end
+ local get=C_TooltipInfo and C_TooltipInfo.GetBagItem
+ if type(get)~="function"then return end
+ local ok,data=pcall(get,bag,slot)
+ if not ok or not Public(data)or type(data)~="table"or type(data.lines)~="table"then return end
+ local want=TRANSMOGRIFY_TOOLTIP_APPEARANCE_UNKNOWN or "You haven't collected this appearance"
+ local found=false
+ for i=2,#data.lines do
+  local text=type(data.lines[i])=="table"and data.lines[i].leftText
+  if not Public(text)then return end
+  if text==want then found=true;break end
+ end
+ unseenLinks[link]=found
+ return found
+end
+-- Whether you're an Enchanter (skill line 333), read again when skills change.
+local enchanter
+local function Enchanter()
+ if enchanter~=nil then return enchanter end
+ enchanter=false
+ if type(GetProfessions)=="function"and type(GetProfessionInfo)=="function"then
+  local a,b=GetProfessions()
+  for _,index in ipairs({a or false,b or false})do
+   if index then local _,_,_,_,_,_,line=GetProfessionInfo(index);if line==333 then enchanter=true end end
+  end
+ end
+ return enchanter
+end
+local function Extras(button,o,info,bag,slot,link,id,minLevel,gear)
+ local w=Width(button)
+ local shown=false
+ local level=Number(UnitLevel,"player")
+ if E:GetSetting("bagRequiredLevel")and type(minLevel)=="number"and minLevel>1 and level and minLevel>level then
+  local size=math.max(8,TextSize(w)-3)
+  if not o.need:SetFont(FONT,size,OUTLINE)then o.need:SetFont(FALLBACK,size,OUTLINE)end
+  o.need:SetText(tostring(minLevel));o.need:SetTextColor(1,.25,.2)
+  o.need:Show();shown=true
+ else
+  o.need:Hide()
+ end
+ if E:GetSetting("bagKnownMark")and Known(bag,slot,link)then
+  local size=math.floor(w*22/SLOT+.5)
+  o.known:SetSize(size,size);o.known:Show();shown=true
+ else
+  o.known:Hide()
+ end
+ local q=Clean(info.quality)
+ if gear and E:GetSetting("bagDisenchantMark")and type(q)=="number"and q>=2 and q<=4 and Enchanter()then
+  local size=math.floor(w*19/SLOT+.5)
+  o.dis:SetTexture(C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(13262)or 132853)
+  o.dis:SetSize(size,size);o.dis:Show();shown=true
+ else
+  o.dis:Hide()
+ end
+ if gear and E:GetSetting("bagAppearanceMark")and Unseen(bag,slot,link)then
+  local size=math.floor(w*15/SLOT+.5)
+  o.look:SetSize(size,size);o.look:Show();shown=true
+ else
+  o.look:Hide()
+ end
+ if not gear then
+  if E:GetSetting("bagUnusableTint")and not Junk(button)and Clean(info.isLocked)~=true and not Usable(bag,slot,link,id,minLevel)then
+   Tint(o,w,IconOf(info.iconFileID));shown=true
+  else
+   o.tint:Hide()
+  end
+ end
+ return shown
+end
+
 local function Fade(button,o)
  local ok,matches=false
  if type(button.GetMatchesSearch)=="function"then ok,matches=pcall(button.GetMatchesSearch,button)end
@@ -382,7 +499,15 @@ local function Paint(button)
  local link=info and Clean(info.hyperlink)
  local loc,id,icon,class,sub
  if type(link)=="string"then loc,id,icon,class,sub=EquipLoc(link)end
- if not loc or not(SLOTS[loc]or HANDS[loc])then Hide(button);return end
+ if not loc or not(SLOTS[loc]or HANDS[loc])then
+  -- Not gear: only the extra marks, should any be ticked and apply.
+  if type(link)~="string"or not(E:GetSetting("bagRequiredLevel")or E:GetSetting("bagKnownMark")or E:GetSetting("bagUnusableTint"))then Hide(button);return end
+  local o=Mark(button);if not o then return end
+  local _,minLevel=ItemInfo(link)
+  o.level:Hide();o.arrow:Hide()
+  if Extras(button,o,info,bag,slot,link,Clean(info.itemID),minLevel,false)then Fade(button,o);o:Show()else o:Hide()end
+  return
+ end
  local level=Level(link)
  if not level then pending=true;Hide(button);return end
  local o=Mark(button);if not o then return end
@@ -419,6 +544,7 @@ local function Paint(button)
  else
   o.arrow:Hide()
  end
+ Extras(button,o,info,bag,slot,link,id,minLevel,true)
  Fade(button,o)
  o:Show()
 end
@@ -578,7 +704,7 @@ local function OnEvent(_,event,name)
   -- A frame later, so the bag addon has finished its own setup.
   if BAG_ADDONS[name]then C_Timer.After(0,function()JoinBagAddons();M:PaintAll()end)end
  elseif FORGET[event]then
-  usable={};Queue()
+  usable={};knownLinks={};unseenLinks={};enchanter=nil;Queue()
   -- Your new level can reach the tooltips a moment after the event.
   if event=="PLAYER_LEVEL_UP"then C_Timer.After(1,function()usable={};M:PaintAll()end)end
  elseif event=="GET_ITEM_INFO_RECEIVED"then

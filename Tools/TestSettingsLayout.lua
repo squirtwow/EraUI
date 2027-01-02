@@ -22,7 +22,7 @@ local EXPECTED = {
  {group = "LOOK", tabs = {
   {"appearance", "Appearance", "How EraUI looks: the style, Dark Mode and class colours.", {
    {"style", "Style", {{"STYLE", {"appearanceChoice", "presets"}}, {"FRAME STYLE", {"flatBars", "thickFrames", "thickFrameRings", "thickFrameParty",
-    "thickFrameEdge", "thickAuraBorders", "oldDebuffBorders", "roundedCastBars", "partyOutline"}}}},
+    "thickFrameEdge", "thickAuraBorders", "thickDebuffSize", "oldDebuffBorders", "roundedCastBars", "partyOutline"}}}},
    {"dark", "Dark Mode", {{"DARKNESS", {"darkModeDarkness", "darkenClassColours"}},
     {"BORDERS", {"darkAuraBorders", "darkAuraShadows", "darkDebuffLines"}},
     {"BARS AND WINDOWS", {"darkMenuBar", "darkBagButtons", "darkBagAddonSlots", "darkWindows", "blackPages"}}}},
@@ -99,10 +99,10 @@ local EXPECTED = {
     {"DEFENCE", {"statTrackerArmor", "statTrackerDodge", "statTrackerParry", "statTrackerBlock"}},
     {"OTHER", {"statTrackerSpeed", "statTrackerDurability"}}}}}},
   {"bags", "Bags & Vendors", "Bags, loot and merchants.", {
-   {"bagsloot", "Bags & Loot", {{"BAGS", {"bagsBank", "bagSpace", "bagItemLevels", "bagArrowArmourColour", "bagBigCounts"}}}},
+   {"bagsloot", "Bags & Loot", {{"BAGS", {"bagsBank", "bagSpace", "bagItemLevels", "bagArrowArmourColour", "bagBigCounts", "bagRequiredLevel", "bagUnusableTint", "bagKnownMark", "bagDisenchantMark", "bagAppearanceMark"}}}},
    {"bank", "Bank & Marks", {{"BANK AND MARKS", {"itemMarks", "bankButtons", "bankViewer"}}}},
-   {"vendors", "Vendors", {{"VENDORS", {"merchantSkin", "merchantSearch", "autoSellJunk", "autoRepair", "ammoRestock", "ammoRestockTarget", "ammoRestockAuto", "vendorPrice", "junkValueSummary", "durabilityWarning"}}}},
-   {"loottools", "Loot & Tools", {{"LOOT", {"lootWindow", "fastAutoLoot", "discardCheapestJunk", "cheapestItems", "openClams", "openContainers"}}, {"BAG TOOLS", {"itemLock", "disenchantButton", "autoWeaponBuff"}}}}}},
+   {"vendors", "Vendors", {{"VENDORS", {"merchantSkin", "merchantSearch", "wideVendor", "bulkBuy", "bulkRestock", "autoSellJunk", "autoRepair", "ammoRestock", "ammoRestockTarget", "ammoRestockAuto", "vendorPrice", "junkValueSummary", "durabilityWarning"}}}},
+   {"loottools", "Loot & Tools", {{"LOOT", {"lootWindow", "fastAutoLoot", "discardCheapestJunk", "cheapestItems", "openClams", "openContainers", "lootLog"}}, {"BAG TOOLS", {"itemLock", "disenchantButton", "autoWeaponBuff"}}}}}},
  }},
  {group = "SOCIAL", tabs = {
   {"chat", "Chat & Names", "Chat, names and EraUI's own messages.", {
@@ -268,7 +268,8 @@ local PARENT = {
  bagArrowArmourColour = "bagItemLevels",
  bagBigCounts = "bagItemLevels",
 
- openContainers = "openClams",
+ bagRequiredLevel = "bagItemLevels", bagUnusableTint = "bagItemLevels", bagKnownMark = "bagItemLevels", bagDisenchantMark = "bagItemLevels", bagAppearanceMark = "bagItemLevels",
+ openContainers = "openClams", bulkRestock = "bulkBuy", thickDebuffSize = "thickAuraBorders",
 
 }
 local FOLDED = {
@@ -300,7 +301,8 @@ local LEADS = {["1.6.0"] = {"flatBars", "darkDebuffLines", "darkWindows"},
   "actionRings", "nameInChat"}, ["1.8.4"] = {"bagArrowArmourColour", "bagBigCounts"}, ["1.8.7"] = {"plainNameStrip"},
   ["1.8.8"] = {"chatArrowKeys", "darkBagAddonSlots"},
  ["1.12.0"] = {"rougeFrames", "classColourHealth", "darkNameStrip"},
- ["1.13.0"] = {"queueHelper", "profCooldowns", "flightTimes", "mobTypePlates", "currencyBar", "itemLock", "combatAlert", "whiteZoneName"}}
+ ["1.13.0"] = {"queueHelper", "profCooldowns", "flightTimes", "mobTypePlates", "currencyBar", "itemLock", "combatAlert", "whiteZoneName"},
+ ["1.13.1"] = {"thickDebuffSize", "bagRequiredLevel", "bagUnusableTint", "bagKnownMark", "bagDisenchantMark", "bagAppearanceMark", "wideVendor", "bulkBuy", "lootLog"}}
 local TIGHT = {}
 -- The options saying "just added" for an account that updated from this version.
 local function NewSince(from)
@@ -2405,8 +2407,9 @@ do
  E.settings.rougeHide, E.settings.rougeButtons, E.settings.rougeAuras, E.settings.rougeMisc = true, true, true, true
  E.settings.classColourHealth = true -- NPC Reaction Colours folds under it
  E.settings.openClams = true -- All Containers folds under it
+ E.settings.bulkBuy = true -- Restock Saved Items folds under it
  -- Also Ammo Restock's two folded rows: on its page's list, hidden while it's off.
-local ONE_OF = {abilityTrailSeconds = true, abilityTrailBorderColour = true, ammoRestockTarget = true, ammoRestockAuto = true}
+local ONE_OF = {abilityTrailSeconds = true, abilityTrailBorderColour = true, ammoRestockTarget = true, ammoRestockAuto = true, thickDebuffSize = true}
  equal(#f.groupHeadings, 4, "four groups")
  local icons, abouts, index = {}, {}, 0
  for g, group in ipairs(EXPECTED) do
@@ -3298,7 +3301,7 @@ do
  -- 1.8.2: Open Clams. 1.8.3: Ability Trail, Plain AddOn List, Hide Zzz in
  -- Cities, Class-coloured Friends, Thank for Buffs, Action Rings and Name
  -- in Chat.
- for _, version in ipairs({"1.6.0", "1.7.0", "1.7.1", "1.7.3", "1.8.0", "1.8.2", "1.8.3", "1.8.4", "1.8.7", "1.8.8", "1.12.0", "1.13.0"}) do releases[version] = true end
+ for _, version in ipairs({"1.6.0", "1.7.0", "1.7.1", "1.7.3", "1.8.0", "1.8.2", "1.8.3", "1.8.4", "1.8.7", "1.8.8", "1.12.0", "1.13.0", "1.13.1"}) do releases[version] = true end
  local leads = {}
  for key, version in pairs(Nav.ADDED) do
   equal(f.checks[key] ~= nil, true, key .. ": a release added a row that exists")
@@ -3394,7 +3397,7 @@ do
    looked = looked + 1
   end
  end
- equal(newCount, 44, "updated from 1.5.5: the forty-four options of 1.6.0, 1.7.0, 1.7.1, 1.7.3, 1.8.0, 1.8.2, 1.8.3, 1.8.4, 1.8.7, 1.8.8, 1.12.0 and 1.13.0 say just added")
+ equal(newCount, 53, "updated from 1.5.5: the fifty-three options of 1.6.0, 1.7.0, 1.7.1, 1.7.3, 1.8.0, 1.8.2, 1.8.3, 1.8.4, 1.8.7, 1.8.8, 1.12.0, 1.13.0 and 1.13.1 say just added")
  equal(looked == worded and looked == newCount, true, "every row with words checked (" .. looked .. ": the just added ones; nothing is coming soon or experimental)")
  -- Clean Minimap's Style row: its name and "just added" stop short of its
  -- Hover and Drawer buttons (the glyph widths, never under the game's), as
@@ -3674,6 +3677,7 @@ do
  E.settings.actionFlyouts = true
  E.settings.ammoRestock = true
  E.settings.plateDebuffGroups = true
+ E.settings.thickAuraBorders = true
  E.settings.rougeFrames, E.settings.rougeExtras, E.settings.rougeButtons, E.settings.rougeAuras = true, true, true, true
  local sliders = 0
  for key, row in pairs(f.checks) do
@@ -3693,9 +3697,9 @@ do
    sliders = sliders + 1
   end
  end
- equal(sliders, 37, "every slider row measured (RougeUI Inspired's Text Size, Darkness, Plate Darkness, Menu Darkness, Health and Power Number Size, Shield Opacity, Border Brightness and Target Aura Size, Darkness, damage text size, seven cursor sliders, the drawer's icons per row, the Stat Tracker's Panel Size"
+ equal(sliders, 38, "every slider row measured (RougeUI Inspired's Text Size, Darkness, Plate Darkness, Menu Darkness, Health and Power Number Size, Shield Opacity, Border Brightness and Target Aura Size, Darkness, damage text size, seven cursor sliders, the drawer's icons per row, the Stat Tracker's Panel Size"
   .. " and Stats per Line, Square Minimap's Square Size, Ability Trail's Speed, Travel Distance and Show For, Action Rings' Ring Size, Healer Mana's"
-  .. " Bar Width, Size and Low Mana Colour, Dispel Squares' Square Size and Squares per Row, the Trinket Bar's Icon Size and Icons per Row, Ammo Restock's Ammo to Carry, Debuff Sizes on Nameplates'"
+  .. " Bar Width, Size and Low Mana Colour, Dispel Squares' Square Size and Squares per Row, the Trinket Bar's Icon Size and Icons per Row, Ammo Restock's Ammo to Carry, Debuff Thickness, Debuff Sizes on Nameplates'"
   .. " Large, Medium and Small Size; its lines' sliders in their own block)")
  E.settings.cursorRing, E.settings.cursorCastRing, E.settings.cursorTrail = nil, nil, nil
  E.settings.cleanMinimap, E.settings.cleanMinimapStyle = nil, nil

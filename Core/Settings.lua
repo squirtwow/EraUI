@@ -105,7 +105,7 @@ end
 -- Folded options: hidden, not greyed, until their switch is on, then shown
 -- right after it. The AFK Screen's options stay unfolded: it is on by default.
 local FOLDS = {
-    openContainers="openClams",
+    openContainers="openClams", bulkRestock="bulkBuy", thickDebuffSize="thickAuraBorders",
     cursorRingClassColour="cursorRing", cursorRingSize="cursorRing", cursorRingThickness="cursorRing",
     cursorCastClassColour="cursorCastRing", cursorCastSize="cursorCastRing", cursorCastOpacity="cursorCastRing",
     cursorCastColour="cursorCastRing",
@@ -121,6 +121,7 @@ local FOLDS = {
     -- Arrow Colour by Armour and Big Bag Numbers, under Bag Item Levels.
     bagArrowArmourColour="bagItemLevels",
     bagBigCounts="bagItemLevels",
+    bagRequiredLevel="bagItemLevels", bagUnusableTint="bagItemLevels", bagKnownMark="bagItemLevels", bagDisenchantMark="bagItemLevels", bagAppearanceMark="bagItemLevels",
     -- RougeUI Inspired: each group's options under its own tick (Squirt, 29 Dec 2026).
     rougeFramesBars="rougeFrames", rougeFramesDarkness="rougeFrames", rougeFramesName="rougeFrames", rougeFramesHealth="rougeFrames", rougeFramesNumbers="rougeFrames", rougeFramesText="rougeFrames", rougeFramesRing="rougeFrames", rougeFramesShield="rougeFrames", rougeFramesElite="rougeFrames",
     rougeFramesOutline="rougeExtras", rougeFramesPlate="rougeExtras", rougeFramesPlateDark="rougeExtras", rougeFramesYou="rougeExtras", rougeFramesHealthSize="rougeExtras", rougeFramesPowerSize="rougeExtras", rougeFramesFont="rougeExtras", rougeFramesShieldFade="rougeExtras", rougeFramesPowerCustom="rougeExtras", rougeFramesCombat="rougeExtras", rougeFramesTicker="rougeExtras", rougeFramesPartyText="rougeExtras", rougeFramesPowerColour="rougeFramesPowerCustom",
@@ -486,6 +487,15 @@ local settingHelp = {
     bagItemLevels = "Item levels on bag gear, in quality colours, with a green arrow on upgrades. Not the bank yet. Works in popular bag addons too.",
     bagArrowArmourColour = "Upgrade arrows on armour show its type: cloth purple, leather orange, mail blue, plate silver. Weapons, jewellery and cloaks stay green.",
     bagBigCounts = "Stack counts and cooldowns in your bags in the same big number as item levels.",
+    bagRequiredLevel = "Shows on an item in your bags the level it needs, in red while yours is lower.",
+    bagUnusableTint = "Tints red anything in your bags you can't use, not just gear: recipes, items for another class and the like.",
+    bagKnownMark = "A green tick on recipes, mounts, pets and books in your bags that you already know.",
+    bagDisenchantMark = "The Disenchant icon on green, blue and purple gear in your bags, while you're an Enchanter.",
+    bagAppearanceMark = "The transmogrifier's icon on gear in your bags whose look you haven't collected yet, so you wear it once before selling it.",
+    wideVendor = "Shows 20 items on each page of a vendor's window instead of 10, in a window about twice as wide.",
+    bulkBuy = "Shift-click an item at a vendor for a bigger buying box: type how many, or pick a stack or the most you can. Save keeps your usual amount.",
+    bulkRestock = "Tops up everything you pressed Save on in the buying box as you open a vendor that sells it. Hold Shift to skip.",
+    lootLog = "Shows what you loot in a few lines with icons that fade one at a time, like a small chat window of loot alone. Drag it anywhere.",
     characterItemLevels = "Item levels on the gear you wear, in quality colours, in EraUI's character window or Blizzard's. They match Bag Item Levels.",
     statTracker = "A small panel of the stats you tick, updating as buffs, gear and levels change them. Drag it anywhere; it stays on screen.",
     statTrackerLayout = "List puts each stat on a line of its own. One line puts them all side by side in a single bar.",
@@ -546,6 +556,7 @@ local settingHelp = {
     darkWindows = "Darkens the red buttons, pop-ups, window edges and book pages Dark Mode left light, with the Darkness slider. Gold text stays gold.",
     blackPages = "Near black spellbook and Professions pages instead of Dark Windows' brown-grey. Names keep their gold and text stays readable.",
     flatBars = "A plain, even fill instead of Classic's shaded one on unit-frame and cast bars. Their colours stay. Works with Classic or Dark Mode.",
+    thickDebuffSize = "How thick the coloured line round your debuffs is. The dark edge stays the same. Thicker covers more of the icon.",
     thickAuraBorders = "Thick dark borders round your own buffs and debuffs, debuffs lined in their colour. Works with Classic or Dark Mode. Wins over the other aura borders.",
     rougeFrames = "RougeUI's dark frames, with xyzkang's blessing, for you, your target and focus. Wins over Thick Frames. Needs Unit Frames.",
     rougeFramesBars = "Thick edges and a tall health bar, Asuri's metal ring and slim bars, or the classic frame darkened.",
@@ -997,7 +1008,11 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
         end
         -- Thick Aura Borders: its own switch, Classic or Dark Mode, at once.
         if key=="thickAuraBorders" then
+            if parent.RefreshFolds then parent:RefreshFolds() end
             if EraUI.modules.AuraStyle then EraUI.modules.AuraStyle:RefreshBorders() end
+            -- A RougeUI Inspired skin leaves your auras to them, or takes them back.
+            local tweaks=EraUI.modules.RougeTweaks
+            if tweaks and tweaks.RefreshAuras then tweaks:RefreshAuras() end
             EraUI:Status("Thick Aura Borders "..(value and "enabled." or "disabled."))
             return
         end
@@ -1494,6 +1509,35 @@ local function MakeCheck(parent, label, key, icon, summary, unavailable)
             EraUI:Status("Bag Item Levels: Arrow Colour by Armour "..(value and "on." or "off."))
             return
         end
+        if key=="bagRequiredLevel" or key=="bagUnusableTint" or key=="bagKnownMark" then
+            if EraUI.modules.BagItemLevels then EraUI.modules.BagItemLevels:Refresh() end
+            local names={bagRequiredLevel="Required Levels",bagUnusableTint="Unusable Items Tint",bagKnownMark="Already Known"}
+            EraUI:Status("Bag Item Levels: "..names[key].." "..(value and "on." or "off."))
+            return
+        end
+        if key=="bagDisenchantMark" or key=="bagAppearanceMark" then
+            if EraUI.modules.BagItemLevels then EraUI.modules.BagItemLevels:Refresh() end
+            EraUI:Status("Bag Item Levels: "..(key=="bagAppearanceMark" and "Appearance Icons " or "Disenchant Icons ")..(value and "on." or "off."))
+            return
+        end
+        if key=="lootLog" then
+            if EraUI.modules.LootExtras then
+                EraUI.modules.LootExtras:Refresh()
+                if value then EraUI.modules.LootExtras.Place() end
+            end
+            EraUI:Status("Loot Log "..(value and "enabled." or "disabled."))
+            return
+        end
+        if key=="bulkRestock" then
+            EraUI:Status("Restock Saved Items "..(value and "enabled." or "disabled."))
+            return
+        end
+        if key=="wideVendor" or key=="bulkBuy" then
+            if FOLD_PARENTS[key] and parent.RefreshFolds then parent:RefreshFolds() end
+            if EraUI.modules.MerchantExtras then EraUI.modules.MerchantExtras:Refresh() end
+            EraUI:Status((key=="wideVendor" and "Wide Vendor Window " or "Bulk Buy ")..(value and "enabled." or "disabled."))
+            return
+        end
         if key=="bagBigCounts" then
             if EraUI.modules.BagItemLevels then EraUI.modules.BagItemLevels:Refresh() end
             EraUI:Status("Bag Item Levels: Big Bag Numbers "..(value and "on." or "off."))
@@ -1818,6 +1862,14 @@ local function BuildLookRows(frame)
     party.searchText = party.searchText .. " party group classic party frames thick frames frame style"
     local thick = MakeCheck(frame, "Thick Aura Borders", "thickAuraBorders", nil, "Thick dark borders round your own buffs and debuffs. Works with Classic or Dark Mode.", false)
     thick.searchText = thick.searchText .. " thick border outline edge frame aura buff debuff icon frame style"
+    local thickSize = Rows.Slider(frame, "thickDebuffSize", "Debuff Thickness", {low = 1, high = 6, step = 1,
+        read = function() return tonumber(EraUI:GetSavedSetting("thickDebuffSize")) or 2 end,
+        save = function(value)
+            EraUI:SetSetting("thickDebuffSize", value)
+            if EraUI.modules.AuraStyle then EraUI.modules.AuraStyle:RefreshBorders() end
+        end})
+    thickSize.searchText = "thick aura borders border debuff debuffs thickness size width colour color"
+    thickSize.summary = "How thick your debuffs' colour is."
     local oldDebuffs = MakeCheck(frame, "Classic Debuff Borders", "oldDebuffBorders", nil, "Your debuffs in the old 1.x border, a little thicker.", false)
     oldDebuffs.searchText = oldDebuffs.searchText .. " old 1.x vanilla debuff border type red aura icon frame style"
     -- RougeUI Inspired, a sub-tab of its own: the switch, its choices, its ticks.
@@ -2065,6 +2117,16 @@ local function BuildToggleRows(frame)
     armourArrow.searchText = armourArrow.searchText .. " upgrade arrow arrows armour armor type cloth leather mail plate bag bags color"
     -- Big Bag Numbers, folded under it too.
     local bigCounts = MakeCheck(frame, "Big Bag Numbers", "bagBigCounts", nil, "Stack counts and cooldowns as big as item levels.", false)
+    local needLevel = MakeCheck(frame, "Required Levels", "bagRequiredLevel", nil, "The level an item needs, red while yours is lower.", false)
+    needLevel.searchText = needLevel.searchText .. " level requirement bags"
+    local redTint = MakeCheck(frame, "Unusable Items Tint", "bagUnusableTint", nil, "Anything you can't use tinted red.", false)
+    redTint.searchText = redTint.searchText .. " unusable red tint cannot use bags"
+    local knownTick = MakeCheck(frame, "Already Known", "bagKnownMark", nil, "A green tick on recipes and mounts you know.", false)
+    knownTick.searchText = knownTick.searchText .. " known recipe mount pet learned tick"
+    local disTick = MakeCheck(frame, "Disenchant Icons", "bagDisenchantMark", nil, "Mark gear you can disenchant.", false)
+    disTick.searchText = disTick.searchText .. " disenchant enchanting enchanter bags"
+    local lookTick = MakeCheck(frame, "Appearance Icons", "bagAppearanceMark", nil, "Mark gear whose look you haven't collected.", false)
+    lookTick.searchText = lookTick.searchText .. " transmog appearance collection look wardrobe"
     bigCounts.searchText = bigCounts.searchText .. " stack stacks count counts cooldown cooldowns number numbers font bag bags"
     MakeCheck(frame, "Loot Window", "lootWindow", nil, "Classic loot window and item rows.", false)
     MakeCheck(frame, "Faster Auto-loot", "fastAutoLoot", nil, "Loot immediately. Hold Shift for manual looting; inactive in combat.", false)
@@ -2075,6 +2137,8 @@ local function BuildToggleRows(frame)
     clams.searchText = clams.searchText .. " clam clams open opener shell pearl auto open container"
     local boxes = MakeCheck(frame, "All Containers", "openContainers", nil, "Sacks, pouches and picked lockboxes open too.", false)
     boxes.searchText = boxes.searchText .. " container sack pouch lockbox box open auto"
+    local logRow = MakeCheck(frame, "Loot Log", "lootLog", nil, "What you loot, in a few fading lines.", false)
+    logRow.searchText = logRow.searchText .. " loot log received items list"
     local lockRow = MakeCheck(frame, "Item Lock", "itemLock", nil, "Alt-right-click to lock bag items.", false)
     lockRow.searchText = lockRow.searchText .. " lock protect sell delete padlock bags"
     local disRow = MakeCheck(frame, "Disenchant Button", "disenchantButton", nil, "A Disenchant button on your backpack.", false)
@@ -2084,6 +2148,12 @@ local function BuildToggleRows(frame)
     MakeCheck(frame, "Merchant", "merchantSkin", nil, "Classic merchant and buyback windows.", false)
     local shop = MakeCheck(frame, "Merchant Search", "merchantSearch", nil, "A search box at vendors.", false)
     shop.searchText = shop.searchText .. " search find filter vendor merchant item buy"
+    local wide = MakeCheck(frame, "Wide Vendor Window", "wideVendor", nil, "20 items a page, twice as wide.", false)
+    wide.searchText = wide.searchText .. " vendor merchant wide pages items"
+    local bulk = MakeCheck(frame, "Bulk Buy", "bulkBuy", nil, "Shift-click to buy many at once.", false)
+    bulk.searchText = bulk.searchText .. " vendor merchant buy stack many amount max"
+    local restock = MakeCheck(frame, "Restock Saved Items", "bulkRestock", nil, "Buys what you saved back up to its amount.", false)
+    restock.searchText = restock.searchText .. " vendor merchant auto buy food water drink reagents saved amount top up"
     MakeCheck(frame, "Auto-sell Junk", "autoSellJunk", nil, "Sell grey items at merchants.", false)
     MakeCheck(frame, "Auto-repair", "autoRepair", nil, "Repair using your own gold.", false)
     -- Ammo Restock, its amount and its auto-buy tick folded under it.

@@ -121,6 +121,31 @@ DebuffFrame:UpdateAuraButtons()
 equal(debuff.Icon.dimensionReads,0,"recycled resized icon also uses native anchoring")
 debuff.buttonInfo.debuffType=secret;DebuffFrame:UpdateAuraButtons()
 equal(debuff.DebuffBorder.atlas,"NativeTypeBorder","restricted debuff type keeps native border")
+-- Trexy, 2 Jan 2027: a slot's last debuff left its tint on the next one's border.
+do
+ local aura=E.modules.AuraStyle
+ local function Tint()return table.concat({debuff.DebuffBorder.colour[1],debuff.DebuffBorder.colour[2],debuff.DebuffBorder.colour[3]},",")end
+ debuff.buttonInfo={debuffType="Magic",auraInstanceID=71};DebuffFrame:UpdateAuraButtons()
+ equal(Tint()~="1,1,1",true,"a magic debuff is tinted")
+ local blue=Tint()
+ debuff.buttonInfo={debuffType=secret,auraInstanceID=72};DebuffFrame:UpdateAuraButtons()
+ equal(Tint(),"1,1,1","a hidden type after it: the old tint comes off the game's border")
+ equal(aura.TypeColour(debuff),nil,"a hidden type gives a skin no colour")
+ debuff.buttonInfo={debuffType=secret,auraInstanceID=secret};DebuffFrame:UpdateAuraButtons()
+ equal(Tint(),"1,1,1","nor when the aura's id is hidden too")
+ debuff.buttonInfo={debuffType=secret,auraInstanceID=71};DebuffFrame:UpdateAuraButtons()
+ equal(Tint(),blue,"the same magic debuff, hidden once the fight starts, stays blue")
+ debuff.buttonInfo={debuffType="Poison",auraInstanceID=73}
+ local r,g,b=aura.TypeColour(debuff)
+ equal(r..","..g..","..b,BORDER_COLOURS.Poison.r..","..BORDER_COLOURS.Poison.g..","..BORDER_COLOURS.Poison.b,"a skin gets the poison colour from the debuff itself")
+ equal(aura.ClassicDebuffs(),false,"Classic Debuff Borders off")
+ E.settings.oldDebuffBorders=true;equal(aura.ClassicDebuffs(),true,"on: the skins leave debuffs to it")
+ E.settings.unitFrames=false;equal(aura.ClassicDebuffs(),false,"needs Unit Frames");E.settings.unitFrames=true
+ local asked=0;E.modules.RougeTweaks={RefreshAuras=function()asked=asked+1 end}
+ aura:RefreshDebuffArt();equal(asked,1,"switching it redraws the skin at once")
+ E.modules.RougeTweaks=nil;E.settings.oldDebuffBorders=false
+ debuff.buttonInfo={debuffType=secret}
+end
 -- Where the border colour comes from: the game's AuraUtil first, the old
 -- DebuffTypeColor where a client still has it, then plain red.
 local function Border(kind,r,g,b,label)

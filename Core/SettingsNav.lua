@@ -53,7 +53,7 @@ local TABS = {
     appearance = {name = "Appearance", icon = "Interface\\Icons\\INV_Misc_Desecrated_ClothShoulder",
         about = "How EraUI looks: the style, Dark Mode and class colours.", subs = {
             {id = "style", name = "Style", sections = {S("Style", {"appearanceChoice", "presets"}),
-                S("Frame style", {"flatBars", "thickFrames", "thickFrameRings", "thickFrameParty", "thickFrameEdge", "thickAuraBorders",
+                S("Frame style", {"flatBars", "thickFrames", "thickFrameRings", "thickFrameParty", "thickFrameEdge", "thickAuraBorders", "thickDebuffSize",
                     "oldDebuffBorders", "roundedCastBars", "partyOutline"})}},
             {id = "dark", name = "Dark Mode", sections = {
                 S("Darkness", {"darkModeDarkness", "darkenClassColours"}),
@@ -178,15 +178,15 @@ local TABS = {
             S("Other", {"statTrackerSpeed", "statTrackerDurability"})}},
     bags = {name = "Bags & Vendors", icon = "Interface\\Icons\\INV_Misc_Bag_08",
         about = "Bags, loot and merchants.", subs = {
-            {id = "bagsloot", name = "Bags & Loot", sections = {S("Bags", {"bagsBank", "bagSpace", "bagItemLevels", "bagArrowArmourColour", "bagBigCounts"}),
+            {id = "bagsloot", name = "Bags & Loot", sections = {S("Bags", {"bagsBank", "bagSpace", "bagItemLevels", "bagArrowArmourColour", "bagBigCounts", "bagRequiredLevel", "bagUnusableTint", "bagKnownMark", "bagDisenchantMark", "bagAppearanceMark"}),
                 -- Loot Reminder (Modules/LootReminder.lua).
                 S("Loot reminder", {"lootReminder", "lootReminderSound"})}},
             {id = "bank", name = "Bank & Marks", sections = {S("Bank and marks", {"itemMarks", "bankButtons", "bankViewer"})}},
-            {id = "vendors", name = "Vendors", sections = {S("Vendors", {"merchantSkin", "merchantSearch", "autoSellJunk", "autoRepair",
+            {id = "vendors", name = "Vendors", sections = {S("Vendors", {"merchantSkin", "merchantSearch", "wideVendor", "bulkBuy", "bulkRestock", "autoSellJunk", "autoRepair",
                 "ammoRestock", "ammoRestockTarget", "ammoRestockAuto", "vendorPrice", "junkValueSummary", "durabilityWarning"})}},
             -- Loot & Tools (2026-12-30): the loot window and its extras, and the bag tools.
             {id = "loottools", name = "Loot & Tools", sections = {S("Loot", {"lootWindow", "fastAutoLoot", "discardCheapestJunk",
-                "cheapestItems", "openClams", "openContainers"}), S("Bag tools", {"itemLock", "disenchantButton", "autoWeaponBuff"})}},
+                "cheapestItems", "openClams", "openContainers", "lootLog"}), S("Bag tools", {"itemLock", "disenchantButton", "autoWeaponBuff"})}},
             -- Gold Tracker (Modules/GoldTracker.lua): its switch, then its
             -- options, shown only while it is on (SHOWN_WITH).
             {id = "goldtracker", name = "Gold Tracker", sections = {S("Gold tracker", {"goldTracker", "goldTrackerOpen",
@@ -319,6 +319,8 @@ Added("1.8.8", {"chatArrowKeys", "darkBagAddonSlots"})
 Added("1.12.0", {"rougeFrames", "classColourHealth", "darkNameStrip"})
 -- 1.13.0: What's new leads to eight of its new options.
 Added("1.13.0", {"queueHelper", "profCooldowns", "flightTimes", "mobTypePlates", "currencyBar", "itemLock", "combatAlert", "whiteZoneName"})
+-- 1.13.1: each new option, Restock Saved Items with Bulk Buy.
+Added("1.13.1", {"thickDebuffSize", "bagRequiredLevel", "bagUnusableTint", "bagKnownMark", "bagDisenchantMark", "bagAppearanceMark", "wideVendor", "bulkBuy", "bulkRestock", "lootLog"})
 Nav.ADDED = ADDED
 -- Rows with no room for "just added" and their other words between their
 -- name and their buttons (Tools/TestSettingsLayout measures every row that

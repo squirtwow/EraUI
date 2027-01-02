@@ -193,8 +193,9 @@ end
 
 -- One slot in the skin: a border of EraUI's (on owner, round anchor), the
 -- game's frame art (normal) faded, the icon's edge cropped; RougeUI and
--- Lorti add a soft shadow. debuff: the debuff art, in the colour the game
--- gave its own border (its type's), that border faded under it.
+-- Lorti add a soft shadow. debuff: the debuff art in its type's colour, the
+-- game's border faded under it. While the game hides the type (in a fight) the
+-- game's own border shows instead: it always has the right colour.
 local function DressSlot(owner, theme, info)
     local own = themed[owner]
     local anchor, icon, normal = info.anchor or owner, info.icon, info.normal
@@ -225,20 +226,19 @@ local function DressSlot(owner, theme, info)
         own.border:SetPoint("TOPLEFT", anchor, "TOPLEFT", -1, 1)
         own.border:SetPoint("BOTTOMRIGHT", anchor, "BOTTOMRIGHT", 1, -1)
     end
+    local known = true
     if info.debuff then
-        local r, g, b = 0.8, 0, 0
-        local game = info.gameBorder
-        if game and game.GetVertexColor then
-            local gr, gg, gb = game:GetVertexColor()
-            if not (Secret(gr) or Secret(gg) or Secret(gb)) and type(gr) == "number" then r, g, b = gr, gg, gb end
-        end
-        own.border:SetVertexColor(r, g, b)
-        Fade(game, true)
+        local auras = EraUI.modules.AuraStyle
+        local r, g, b
+        if auras and auras.TypeColour then r, g, b = auras.TypeColour(owner) end
+        if r then own.border:SetVertexColor(r, g, b) end
+        known = r ~= nil
+        Fade(info.gameBorder, known)
     else
         local bright = Brightness()
         own.border:SetVertexColor(bright, bright, bright)
     end
-    own.border:SetShown(not info.follow or (icon and icon:IsShown()) or false)
+    own.border:SetShown(known and (not info.follow or (icon and icon:IsShown())) or false)
     Fade(normal, true)
     if icon and icon.SetTexCoord then
         if theme == "lorti" then icon:SetTexCoord(0.1, 0.9, 0.1, 0.9) else icon:SetTexCoord(0.06, 0.94, 0.06, 0.94) end
@@ -295,7 +295,15 @@ end
 -- protected, so this runs at once).
 local function SkinAuras()
     local theme = Theme()
+    -- Classic Debuff Borders draws the debuffs' borders itself.
+    local auras = EraUI.modules.AuraStyle
+    local classic = auras and auras.ClassicDebuffs and auras.ClassicDebuffs()
+    -- Thick Aura Borders draws them all: a skin's on top would be a second
+    -- border inside it (Squirt, 2 Jan 2027).
+    local thick = auras and auras.ThickAuras and auras.ThickAuras()
+    local undressed = false
     for _, row in ipairs({ BuffFrame or false, DebuffFrame or false }) do
+        local skin = not thick and not (classic and row == DebuffFrame) and theme or nil
         for _, button in ipairs(row and row.auraFrames or {}) do
             local icon = button.Icon or button.icon
             if icon then
@@ -303,11 +311,15 @@ local function SkinAuras()
                 -- file) gets no border: it would show as an empty square.
                 local file = icon.GetTexture and icon:GetTexture()
                 local empty = not Secret(file) and (file == nil or file == "" or file == 0)
-                DressSlot(button, not empty and theme or nil, { icon = icon, anchor = icon, debuff = row == DebuffFrame,
+                if thick and themed[button] then undressed = true end
+                DressSlot(button, not empty and skin or nil, { icon = icon, anchor = icon, debuff = row == DebuffFrame,
                     gameBorder = row == DebuffFrame and (button.DebuffBorder or button.Border) or nil })
             end
         end
     end
+    -- The skin gave back the icon's crop and the game's border, which the
+    -- thick borders had set: once more over them.
+    if undressed and auras.RefreshBorders then auras:RefreshBorders() end
 end
 
 local function ThemeButtons()

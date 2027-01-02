@@ -217,7 +217,9 @@ check(E.ReleaseVersion()=="1.12.0" and E.PreviousRelease()=="1.11.1","1.12.0: it
 E.version="1.13.0"
 check(E.ReleaseVersion()=="1.13.0" and E.PreviousRelease()=="1.12.0","1.13.0: its own notes, and 1.12.0 before it")
 E.version="1.13.1"
-check(E.ReleaseVersion()=="1.13.0" and E.PreviousRelease()=="1.13.0","a version newer than every note: the newest notes, and they're the release before")
+check(E.ReleaseVersion()=="1.13.1" and E.PreviousRelease()=="1.13.0","1.13.1: its own notes, and 1.13.0 before it")
+E.version="1.13.2"
+check(E.ReleaseVersion()=="1.13.1" and E.PreviousRelease()=="1.13.1","a version newer than every note: the newest notes, and they're the release before")
 E.version="1.5.5"
 check(E.ReleaseVersion()=="1.5.5" and E.PreviousRelease()=="1.5.4","an older release: its own, and the one under it")
 E.version="dev"

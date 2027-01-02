@@ -6,6 +6,23 @@ local _, EraUI = ...
 
 local UPDATES = {
     {
+        version = "1.13.1",
+        sections = {
+            { "Added", {
+                "Added Debuff Thickness for Thick Aura Borders.",
+                "Added Required Levels, Already Known, Unusable Items Tint, Disenchant Icons and Appearance Icons to Bag Item Levels.",
+                "Added Wide Vendor Window.",
+                "Added Bulk Buy, with saved amounts and Restock Saved Items.",
+                "Added Loot Log.",
+            } },
+            { "Fixed", {
+                "Fixed debuff borders showing white or the wrong colour with a RougeUI Inspired skin on.",
+                "Fixed Classic Debuff Borders not showing with a RougeUI Inspired skin on.",
+                "Fixed Thick Aura Borders doubling up with a RougeUI Inspired skin on.",
+            } },
+        },
+    },
+    {
         version = "1.13.0",
         sections = {
             { "Note", {

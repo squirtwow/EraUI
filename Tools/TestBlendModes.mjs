@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import {join,relative,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {arrowTGA,SIZE} from './GenerateBagArrow.mjs';
+import {arrowTGA,tickTGA,SIZE} from './GenerateBagArrow.mjs';
 import {glowTGA,GLOW_SIZE} from './GenerateLogoGlow.mjs';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const SKIP=new Set(['.git','.github','Tools']);
@@ -61,6 +61,9 @@ test('the scan catches a MOD blend', () => {
  assert.doesNotMatch(code('-- once SetBlendMode("MOD")'),/["']MOD["']/);
 });
 
+test('Already Known ships its tick art exactly as Tools/GenerateBagArrow.mjs draws it', () => {
+ assert.ok(readFileSync(join(root,'Media/BagTick.tga')).equals(tickTGA()),'Media/BagTick.tga is out of date: run node Tools/GenerateBagArrow.mjs');
+});
 test('Bag Item Levels ships its arrow art exactly as Tools/GenerateBagArrow.mjs draws it', () => {
  const shipped=readFileSync(join(root,'Media/BagArrow.tga'));
  assert.ok(shipped.equals(arrowTGA()),'Media/BagArrow.tga is out of date: run node Tools/GenerateBagArrow.mjs');

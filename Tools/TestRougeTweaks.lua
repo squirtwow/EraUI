@@ -227,6 +227,68 @@ settings.rougeTargetAuraSize = 100
 Tweaks:Refresh()
 equal(row.scale, 1, "back to 100: scale 1")
 
+-- 6b. The skins on your debuffs (Trexy, 2 Jan 2027: white borders, a poison in blue).
+do
+    local made
+    local bad = Region({ Icon = Region({ GetTexture = function() return 136016 end }), DebuffBorder = Region() })
+    function bad:CreateTexture() made = Region(); return made end
+    function bad:GetFrameLevel() return 5 end
+    function bad:UpdateDuration() end
+    function bad.DebuffBorder:GetVertexColor() return .2, .6, 1 end -- the last debuff's tint
+    _G.DebuffFrame.auraFrames = { bad }
+    local colour, classic = { 0, .6, 0 }, false
+    local thick, passes = false, 0
+    E.modules.AuraStyle = {
+        ThickAuras = function() return thick end,
+        RefreshBorders = function()
+            passes = passes + 1
+            -- As the real one leaves a typed debuff: the game's border hidden.
+            if thick then bad.DebuffBorder:SetAlpha(0) end
+        end,
+        TypeColour = function() if colour then return colour[1], colour[2], colour[3] end end,
+        ClassicDebuffs = function() return classic end,
+    }
+    for _, skin in ipairs({ "roug", "mod", "modern", "lorti" }) do
+        settings.rougeButtonTheme = skin
+        colour, classic = { 0, .6, 0 }, false
+        Tweaks:RefreshAuras()
+        equal(made.colour, "0.00,0.60,0.00", skin .. ": a poison is green, whatever tint is on the game's border")
+        equal(made.shown, true, skin .. ": its border shows")
+        equal(bad.DebuffBorder.alpha, 0, skin .. ": the game's is hidden under it")
+        colour = nil
+        Tweaks:RefreshAuras()
+        equal(made.shown, false, skin .. ": a hidden type: the skin's border goes")
+        equal(bad.DebuffBorder.alpha, 1, skin .. ": and the game's own shows")
+        colour = { .6, 0, 1 }
+        Tweaks:RefreshAuras()
+        equal(made.shown, true, skin .. ": readable again: the skin's is back")
+        classic = true
+        Tweaks:RefreshAuras()
+        equal(made.shown, false, skin .. ": Classic Debuff Borders wins on debuffs")
+        equal(bad.DebuffBorder.alpha, 1, skin .. ": its border shows")
+        -- Thick Aura Borders (Squirt, 2 Jan 2027: two borders, one in the other).
+        classic = false
+        Tweaks:RefreshAuras()
+        equal(made.shown, true, skin .. ": the skin's border again")
+        thick, passes = true, 0
+        Tweaks:RefreshAuras()
+        equal(made.shown, false, skin .. ": Thick Aura Borders wins, no second border")
+        equal(passes, 1, skin .. ": and its borders are set again over what the skin gave back")
+        equal(bad.DebuffBorder.alpha, 0, skin .. ": so the game's stays hidden")
+        Tweaks:RefreshAuras()
+        equal(passes, 1, skin .. ": only the once")
+        equal(bad.DebuffBorder.alpha, 0, skin .. ": and the skin leaves it alone from then")
+        thick = false
+        Tweaks:RefreshAuras()
+        equal(made.shown, true, skin .. ": Thick Aura Borders off: the skin is back")
+        equal(bad.DebuffBorder.alpha, 0, skin .. ": over the game's border")
+    end
+    settings.rougeButtonTheme = "none"
+    Tweaks:RefreshAuras()
+    equal(bad.DebuffBorder.alpha, 1, "skin off: the game's border stays")
+    _G.DebuffFrame.auraFrames, E.modules.AuraStyle = {}, nil
+end
+
 -- 7. Auto Ready Check.
 settings.rougeAutoReady = true
 Fire("READY_CHECK", "party1")

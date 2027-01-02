@@ -231,6 +231,33 @@ local function OldColour(dispel)
  return .8,0,0
 end
 M.OldColour=OldColour
+-- The types EraUI has read, by aura (used here and by Thin Debuff Colours below).
+local TYPES_KEPT=100
+local types,oldTypes,typeCount={},{},0 -- auraInstanceID -> dispel type (false: none)
+local function RememberType(id,dispel)
+ if types[id]==nil then
+  if typeCount>=TYPES_KEPT then oldTypes,types,typeCount=types,{},0 end
+  typeCount=typeCount+1
+ end
+ types[id]=dispel or false
+end
+-- Whether the type of the debuff a button shows can be told, and the type
+-- (nil for none). Read only while it is public; secret values are never
+-- compared or kept.
+local function DebuffType(info)
+ if type(info)~="table"then return false end
+ local dispel,id=info.debuffType,info.auraInstanceID
+ local known=Public(id)and id~=nil
+ if Public(dispel)then
+  if known then RememberType(id,dispel)end
+  return true,dispel
+ end
+ if not known then return false end
+ local seen=types[id]
+ if seen==nil then seen=oldTypes[id];if seen~=nil then RememberType(id,seen)end end
+ if seen==nil then return false end
+ return true,seen or nil
+end
 local function StyleButton(button)
  if not button or button.isAuraAnchor then return end
  owners[button]=true
@@ -239,9 +266,13 @@ local function StyleButton(button)
  local kind=button.auraType
  if not border or not Public(kind)or(kind~="Debuff"and kind~="DeadlyDebuff")then return end
  local info=button.buttonInfo
- local dispel=info and info.debuffType
+ local known,dispel=true,nil
+ if info then known,dispel=DebuffType(info)end
  -- Keep the native border when its type is restricted; never infer a dispel.
- if not Public(dispel)then return end
+ -- The game draws that border in its type's own colours and never sets a tint,
+ -- so the tint EraUI gave the slot's last debuff comes off (Trexy, 2 Jan 2027:
+ -- a poison with a magic debuff's blue).
+ if not known then border:SetVertexColor(1,1,1);return end
  local old=E:GetSetting("oldDebuffBorders")
  local reach=old and OLD_REACH or 3
  if old then
@@ -307,7 +338,13 @@ local TONES={{2,0,.05,.05,.06,"BACKGROUND",-8},LINE}
 local BRONZE={.55,.46,.27}
 local THICK_LINE={-2,3,0,0,0,"ARTWORK",2}
 local THICK={{2,0,.05,.05,.06,"BACKGROUND",-8},{0,2,.05,.05,.06,"ARTWORK",1},THICK_LINE}
-local TYPED_LINE=4 -- a debuff's type line ends 4 units in, not 3
+-- Debuff Thickness (/era, under Thick Aura Borders): how wide a debuff's type
+-- line is, 1 to 6 units, 2 by default. The dark edge stays as it is; the line
+-- grows inward over the icon.
+local function TypeWidth()
+ local size=tonumber(E:GetSetting("thickDebuffSize"))or 2
+ return math.max(1,math.min(6,math.floor(size+.5)))
+end
 -- The four strips of a band: top, bottom, left and right, each pinned by two
 -- icon corners. Corners are covered twice; every strip is opaque.
 local function Band(o,i)
@@ -410,14 +447,14 @@ local function Tone(ring,dim)
  if ring.typed then return end
  if ring.bronze then Paint(ring,BRONZE[1],BRONZE[2],BRONZE[3])else Paint(ring,LINE[3]*dim,LINE[4]*dim,LINE[5]*dim)end
 end
--- A thick ring's line: 1 unit wide, or 2 in a debuff's type colour. Our own
--- strips are pinned again only when the width changes, which only follows
--- the native border's own change (Debuff, below): a protected button (not
--- how Forever builds them) has already waited for combat to end by then.
-local function Widen(ring,wide,button)
- if ring.wide==wide then return end
- ring.wide=wide
- for side,edge in ipairs(Band(THICK_LINE[1],wide and TYPED_LINE or THICK_LINE[2]))do
+-- A thick ring's line: 1 unit wide, or Debuff Thickness in a debuff's type
+-- colour. Our own strips are pinned again only when the width changes, with
+-- the native border's own change (Debuff, below) or the slider; a protected
+-- button (not how Forever builds them) waits for combat to end.
+local function Widen(ring,width,button)
+ if ring.width==width or Locked(button)then return end
+ ring.width=width
+ for side,edge in ipairs(Band(THICK_LINE[1],width-THICK_LINE[1]))do
   local strip=ring.line[side]
   strip:ClearAllPoints();Pin(strip,button.Icon,edge)
  end
@@ -426,7 +463,7 @@ end
 local function TypeLine(ring,r,g,b,button)
  ring.typed=r~=nil or nil
  if r then Paint(ring,r,g,b)else Tone(ring,ring.dim)end
- if ring.thick then Widen(ring,r~=nil,button)end
+ if ring.thick then Widen(ring,r and TypeWidth()or 1,button)end
 end
 -- While its ring shows, the icon's art is zoomed in a little (the .07 trim
 -- EraUI's own icons use) so its bright built-in bevel is cut off and the
@@ -447,7 +484,7 @@ local function Show(button,state,key,on,dim)
   if not on or Locked(button)then return end
   local tones,line=TONES,LINE
   ring={line={}};state[key]=ring
-  if key=="thick"then tones,line,ring.thick,ring.wide=THICK,THICK_LINE,true,false end
+  if key=="thick"then tones,line,ring.thick,ring.width=THICK,THICK_LINE,true,1 end
   for _,tone in ipairs(tones)do
    for _,edge in ipairs(Band(tone[1],tone[2]))do
     local strip=button:CreateTexture(nil,tone[6],nil,tone[7])
@@ -464,6 +501,7 @@ local function Show(button,state,key,on,dim)
   ring.on=on
   for _,strip in ipairs(ring)do strip:SetShown(on)end
  end
+ if ring.thick and ring.typed then Widen(ring,TypeWidth(),button)end
 end
 -- One pass over an aura button. on: Dark Aura Borders; thick: Thick Aura
 -- Borders, which wins (Dark Aura Borders' ring hides while it shows); shade:
@@ -527,32 +565,6 @@ end
 -- shows the right colour. The ring that shows takes the colour; the other
 -- (hidden) keeps its plain line.
 local typed=setmetatable({}, {__mode="k"}) -- debuff button: its border hidden for a type line
-local TYPES_KEPT=100
-local types,oldTypes,typeCount={},{},0 -- auraInstanceID -> dispel type (false: none)
-local function RememberType(id,dispel)
- if types[id]==nil then
-  if typeCount>=TYPES_KEPT then oldTypes,types,typeCount=types,{},0 end
-  typeCount=typeCount+1
- end
- types[id]=dispel or false
-end
--- Whether the type of the debuff a button shows can be told, and the type
--- (nil for none). Read only while it is public; secret values are never
--- compared or kept.
-local function DebuffType(info)
- if type(info)~="table"then return false end
- local dispel,id=info.debuffType,info.auraInstanceID
- local known=Public(id)and id~=nil
- if Public(dispel)then
-  if known then RememberType(id,dispel)end
-  return true,dispel
- end
- if not known then return false end
- local seen=types[id]
- if seen==nil then seen=oldTypes[id];if seen~=nil then RememberType(id,seen)end end
- if seen==nil then return false end
- return true,seen or nil
-end
 -- Hides a debuff's native border; one already hidden is left alone.
 local function HideBorder(border)
  local alpha=border:GetAlpha()
@@ -634,7 +646,19 @@ end
 function M:RefreshDebuffArt()
  for _,button in ipairs(DebuffFrame and DebuffFrame.auraFrames or{})do StyleButton(button)end
  self:RefreshBorders()
+ local tweaks=E.modules and E.modules.RougeTweaks
+ if tweaks and tweaks.RefreshAuras then tweaks:RefreshAuras()end
 end
+-- For the RougeUI Inspired skins (Modules/RougeTweaks.lua): a debuff button's
+-- type colour, or nothing while the game hides the type; and whether Classic
+-- Debuff Borders draws the debuffs' borders, so a skin leaves them alone.
+function M.TypeColour(button)
+ local known,dispel=DebuffType(button.buttonInfo)
+ if known then return DebuffColour(dispel)end
+end
+function M.ClassicDebuffs()return(Enabled()and E:GetSetting("oldDebuffBorders"))and true or false end
+-- And whether Thick Aura Borders draws every aura's border (it wins).
+M.ThickAuras=ThickBorders
 function M:RefreshBorders()
  local on,shade,dim,thick=DarkBorders(),DarkShadows(),Dim(),ThickBorders();pending=false
  local rows,consolidated=Rows()
